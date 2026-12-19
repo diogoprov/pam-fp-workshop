@@ -54,5 +54,52 @@ Baixado em 2026-12-18: `raw_data.zip` (7,2 GB), `strong_labels.zip`,
 - O pacote é depositado no Zenodo, com um zip por sítio e um comum; o
   `LEIA-ME-pacote.md` vai dentro do zip comum.
 
-[A DEFINIR: dicionário das tabelas de seleção e contagens de predições,
-depois do script 03.]
+## Tabelas de seleção do BirdNET (saída de 03)
+
+Uma tabela por sítio, `birdnet/<sítio>/BirdNET_SelectionTable.txt`
+(separada por tabulação, formato de tabela de seleção do Raven), ao lado de
+`birdnet.analyze-params.csv` com os parâmetros da análise. Configuração:
+BirdNET-Analyzer 3.0.0, base BirdNET 3.0, classificador customizado
+`anuraset_4spp.tflite`, janelas de 3 s sem sobreposição, escore mínimo 0,1
+(baixo de propósito, para o curso ter escores baixos e altos), sensibilidade
+1,0, sem filtro de espécies por local ou semana.
+
+| Coluna | Conteúdo |
+|---|---|
+| `Selection` | número da linha dentro da tabela do sítio, a partir de 1 |
+| `Begin Time (s)`, `End Time (s)` | tempo acumulado ao longo das gravações do sítio, como o Raven espera (0 a 12.925,6 s); para o tempo dentro da gravação use `File Offset (s)` |
+| `Common Name` | código do AnuraSet: `BOAFAB`, `DENMIN`, `LEPLAT`, `PHYCUV` |
+| `Scientific Name` | *Boana faber*, *Dendropsophus minutus*, *Leptodactylus latrans*, *Physalaemus cuvieri* |
+| `Species Code` | `<nome científico>_<código>`, como o classificador nomeia as classes (ex.: `Boana faber_BOAFAB`) |
+| `Confidence` | escore do classificador, 0,1 a 1,0 (mediana 0,42) |
+| `View`, `Channel` | constantes (`Spectrogram 1`, `1`) |
+| `File Offset (s)` | início da janela dentro da gravação: 0, 3, …, 57 s; 43 linhas em 60 s, porque algumas gravações passam um pouco de 60 s e a última janela tem cerca de 0,02 s |
+| `Low Freq (Hz)`, `High Freq (Hz)` | constantes (0 e 11.025 Hz, a frequência de Nyquist a 22,05 kHz) |
+| `Begin Path` | caminho do áudio; nas tabelas do pacote do Zenodo ele é relativo (`anuraset-curso/audio/<sítio>/<gravação>.flac`), e no disco local é absoluto |
+
+Nenhuma coluna tem NA. Uma predição ausente não é um zero: significa escore
+abaixo de 0,1 naquela janela e espécie.
+
+Predições (9.534 no total) por sítio e espécie:
+
+| Sítio | BOAFAB | DENMIN | LEPLAT | PHYCUV | Gravações com predição |
+|---|---|---|---|---|---|
+| INCT17 | 3 | 2465 | 89 | 420 | 168 de 173 |
+| INCT20955 | 1042 | 458 | 2723 | 374 | 212 de 217 |
+| INCT4 | 978 | 112 | 99 | 0 | 92 de 95 |
+| INCT41 | 63 | 4 | 15 | 689 | 87 de 119 |
+
+Por faixa de escore:
+
+| Espécie | [0,1; 0,5) | [0,5; 0,9) | [0,9; 1] |
+|---|---|---|---|
+| BOAFAB | 1150 | 483 | 453 |
+| DENMIN | 1559 | 539 | 941 |
+| LEPLAT | 1635 | 917 | 374 |
+| PHYCUV | 877 | 271 | 335 |
+
+Compare com o `gabarito.csv`: há predições em células sítio × espécie sem
+nenhum evento anotado (por exemplo, BOAFAB em INCT17 e DENMIN em INCT4). São
+candidatas a falsos positivos, e é isso que a validação das práticas 2 a 4
+mede. Contagens de 2026-12-19, lidas das tabelas em
+`~/Data/anuraset/derived/curso/birdnet/`.

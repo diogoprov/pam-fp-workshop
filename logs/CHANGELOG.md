@@ -103,3 +103,7 @@
 ## 2026-12-19 11:51 America/Campo_Grande — Prática 10 na trilha exemplo
 
 - `praticas/10-matrizes-de-comunidade.qmd`: dados de exemplo do sheepdog para todos; `cell_status(..., detections = det)` com nota sobre a versão 3.4.1.9001; seção 6 reescrita com o `cell_status()` novo (sem filtro manual nem referência à issue aberta).
+
+## 2026-12-19 11:58 America/Campo_Grande — Dicionário das tabelas do BirdNET
+
+- `data-raw/README.md`: dicionário das tabelas de seleção (saída de 03) e contagens de predições por sítio, espécie e faixa de escore, no lugar do `[A DEFINIR]`.
