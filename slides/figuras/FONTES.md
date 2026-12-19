@@ -1,0 +1,30 @@
+# Figuras dos slides: origem e licença
+
+Copiadas em 19/12/2026. Ao refazer uma figura na origem, copie de novo e atualize esta tabela.
+
+## Esquemas novos do curso
+
+`esquema_*.png` foram desenhados por `slides/figuras/R/esquemas.R`. Os ícones vêm de uma cópia de `data-raw/schematic_icons.R` do sheepdog (`R/icones_sheepdog.R`, commit `1447622`). Os valores desses esquemas são ilustrativos, não dados.
+
+Para redesenhar, rode a partir da raiz:
+
+```
+Rscript slides/figuras/R/esquemas.R
+```
+
+## Vinhetas e site dos pacotes
+
+| Arquivo | Origem | Licença |
+|---|---|---|
+| `sheepdog_*.png` | `pkgdown/assets/figures/` do sheepdog (diogoprov/sheepdog, commit `1447622`), esquemas baseados nos desenhos de Larissa S. M. Sugai | GPL-3 (pacote) |
+| `sheepdog_pipeline.png` | `man/figures/pipeline.png` do sheepdog | GPL-3 |
+| `sheepdog_sampling-designs.svg` | `vignettes/figures/` do sheepdog | GPL-3 |
+| `crywolf_*-dag.png` | `vignettes/` do crywolf (commit `34d89cf`) | GPL-3 |
+
+## Preprints e artigos (CC BY 4.0, atribuição na legenda de cada slide)
+
+| Arquivo | Fonte |
+|---|---|
+| `crywolf-preprint_fig1_dag.png` … `fig7_curiango.png` | Provete, Rhinehart, Piatti & Sugai (2026), bioRxiv, doi:10.64898/2026.12.11.773427, Figs. 1–7. Os arquivos vêm de `manuscript/figures/` do compêndio fpcalib (commit `5658bf7`). A Fig. 2 é a versão enxuta (`Fig2_simulation_scheme_lean`). |
+| `sheepdog-preprint_fig1_fluxo.png`, `sheepdog-preprint_fig2_curiango.png` | Provete, Piatti & Sugai (2026), EcoEvoRxiv, doi:10.32942/x2h99s, Figs. 1 e 2, extraídas do PDF do preprint com `pdfimages` |
+| `piatti2026_fig3_desempenho.jpg`, `piatti2026_fig4_efeitos.png` | Piatti et al. (2026), *Journal of Avian Biology*, e03737, doi:10.1002/jav.03737, Figs. 3 e 4, extraídas do PDF publicado (CC BY 4.0, conferido no Crossref) |

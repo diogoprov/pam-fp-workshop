@@ -4,6 +4,7 @@ subtitle: "Aula 2 · Mini-curso sheepdog + crywolf"
 format:
   revealjs:
     theme: simple
+    css: estilo.css
     slide-number: true
     html-math-method: katex
     logo: ../assets/crywolf-logo.png
@@ -15,47 +16,77 @@ execute:
 
 ## Onde paramos
 
-- Dia 1: detecções do BirdNET, uma amostra validada, escores calibrados,
+![](figuras/esquema_fluxo_curso.png){fig-align="center"}
+
+- Dia 1: detecções do BirdNET, uma amostra revisada, escores calibrados,
   históricos de detecção exportados pelo sheepdog.
-- Hoje: um modelo que **usa** a parte validada para estimar a ocupação sem
+- Hoje: um modelo que **usa** a parte verificada para estimar a ocupação sem
   supor zero falsos positivos.
 
-## O modelo de múltiplos métodos
+## Por que um sítio vazio parece ocupado
 
-Estado latente e método automático:
+![](figuras/sheepdog_occupancy_mixture.png){.r-stretch fig-align="center"}
+
+- Sítios vazios também acumulam noites com detecção (falsos positivos).
+- Na faixa roxa, só o número de detecções não diz se o sítio está ocupado.
+
+::: {.credito}
+Esquema do site do sheepdog. Valores ilustrativos.
+:::
+
+## A saída: dois métodos
+
+![](figuras/esquema_dois_metodos.png){.r-stretch fig-align="center"}
+
+- **Confirmação de sítios** (Miller et al. 2011; Chambert et al. 2015): o
+  ouvinte anota gravações sorteadas **independentemente** do classificador.
+- **Confirmação de observações** (Chambert et al. 2015): o ouvinte confere
+  uma parte das próprias detecções.
+
+## O modelo, parte 1: estado e classificador
 
 $$
-z_i \sim \text{Bernoulli}(\psi_i), \qquad \text{logit}(\psi_i) = \mathbf{X}_i \boldsymbol{\beta}
+z_i \sim \text{Bernoulli}(\psi_i), \qquad \text{logit}(\psi_i) = \beta_0 + \beta_1 x_i
 $$
 
 $$
-y^{\text{aut}}_{ik} \sim \text{Bernoulli}\big(z_i\, p_{11,ik} + (1 - z_i)\, p_{10,i}\big)
+y_{ij} \mid z_i \sim \text{Bernoulli}\big(z_i\, p_{11,ij} + (1 - z_i)\, p_{10,i}\big)
 $$
 
-- $p_{11}$: detectar a espécie quando ela está presente.
-- $p_{10}$: "detectar" a espécie num sítio **desocupado** (falso positivo).
+![](figuras/sheepdog_occupancy_model.png){fig-align="center" width="55%"}
 
-## O método verificado
+## O modelo, parte 2: o ouvinte
 
 $$
-y^{\text{ver}}_{im} \sim \text{Bernoulli}(z_i\, r_{11})
+v_{ik} \mid z_i \sim \text{Bernoulli}(z_i\, r_{11})
 $$
 
-- O especialista não comete falsos positivos: num sítio vazio, a detecção
-  verificada é sempre 0.
-- É isso que separa $p_{11}$ de $p_{10}$. Sem verificação, $p_{10}$ só é
-  identificado pelas prioris.
+- Num sítio vazio, a detecção verificada é **sempre** 0.
+- É isso que separa $p_{11}$ de $p_{10}$: o ramo verificado **ancora** a taxa
+  de falsos positivos.
+- Sem verificação, $p_{10}$ só é identificado pelas prioris.
 
 ## Por que `fp_gap`
 
 $$
-\text{logit}(p_{10,i}) = (\alpha_1 - \text{fp\_gap}) + \mathbf{X}^{fp}_i \boldsymbol{\gamma}
+\text{logit}(p_{10,i}) = \alpha_0 - \Delta + \gamma_{FP} W_i, \qquad \Delta > 0
 $$
 
 - Sem restrição, o modelo pode trocar os rótulos: "ocupado" com $p_{11}$ baixo
   e "vazio" com $p_{10}$ alto descrevem os mesmos dados.
-- `fp_gap > 0` mantém $p_{11} > p_{10}$ na referência (covariáveis em 0) e
+- O intervalo $\Delta$ (`fp_gap`) mantém $p_{11} > p_{10}$ na referência e
   resolve a troca.
+- Com $\gamma_{FP} = 0$, a taxa é constante.
+
+## O modelo inteiro
+
+![](figuras/crywolf-preprint_fig1_dag.png){.r-stretch fig-align="center"}
+
+::: {.credito}
+Provete, Rhinehart, Piatti & Sugai (2026), bioRxiv, Fig. 1, CC BY 4.0.
+Hexágonos: prioris; elipses amarelas: parâmetros; caixas azuis: covariáveis;
+octógonos: os dois processos de observação.
+:::
 
 ## No crywolf
 
@@ -81,15 +112,139 @@ loo::loo_compare(loo(m0), loo(m1))
 2. **Adequação:** checagem preditiva posterior (`fp_ppc()`).
 3. **Prioris:** checagem preditiva a priori (`fp_prior_predictive()`).
 
-Só depois disso olhamos para $\boldsymbol{\beta}$.
+Só depois disso olhamos para $\beta_1$.
 
-## O que a verificação resolve, e o que não resolve
+# E se os falsos positivos acompanham o gradiente?
 
-- **Resolve:** falsos positivos homogêneos entre sítios.
-- **Não resolve sozinha:** falsos positivos que acompanham o gradiente de
-  ocupação. Mais verificação não tira o viés.
-- **Ajuda:** `fp = ~ x` mais um correlato medido da fonte da confusão
-  (Provete et al., em preparação).
+## A pergunta
+
+![](figuras/esquema_verificar_mais.png){.r-stretch fig-align="center"}
+
+::: {.credito}
+Valores ilustrativos.
+:::
+
+::: notes
+Exemplo: o classificador confunde a espécie com outra que vive nas áreas mais
+úmidas. A "ocupação" sobe com a umidade, mesmo sem a espécie responder a ela.
+:::
+
+## O estudo de simulação
+
+![](figuras/crywolf-preprint_fig2_esquema.png){.r-stretch fig-align="center"}
+
+::: {.credito}
+Provete, Rhinehart, Piatti & Sugai (2026), bioRxiv, Fig. 2, CC BY 4.0.
+300 sítios, 20 ocasiões, $\beta_1 = -0{,}8$; três cenários de falsos positivos;
+0 a 90% dos sítios verificados.
+:::
+
+## Calibrado só com falsos positivos homogêneos
+
+![](figuras/crywolf-preprint_fig3_cobertura.png){.r-stretch fig-align="center"}
+
+::: {.credito}
+Provete et al. (2026), bioRxiv, Fig. 3, CC BY 4.0. Cinza: modelo bayesiano
+(crywolf); laranja: occuFP (unmarked).
+:::
+
+::: notes
+Homogêneo: cobertura 0,95 para p10 e 0,96 para beta1. Heterogêneo ao acaso:
+cobertura de p10 cai a 0, mas a de beta1 fica em 0,81. Confusão estruturada:
+0,04 e 0,05. O occuFP se comporta igual: não é um problema de implementação.
+:::
+
+## Intervalos estreitos, e errados
+
+![](figuras/crywolf-preprint_fig4_intervalos.png){.r-stretch fig-align="center"}
+
+::: {.credito}
+Provete et al. (2026), bioRxiv, Fig. 4, CC BY 4.0. Cinza: o intervalo contém o
+valor verdadeiro; vermelho: não contém.
+:::
+
+::: notes
+Sob confusão estruturada, o viés de beta1 foi +0,43 (p10 = 0,05) e +0,91
+(p10 = 0,20): o efeito verdadeiro de -0,8 virou cerca de +0,11. E os intervalos
+ficaram até um pouco mais estreitos que no cenário homogêneo (0,50–0,53 contra
+0,55–0,59). Nada no ajuste avisa que algo deu errado.
+:::
+
+## Verificar mais não resolve; modelar $p_{10}$ resolve
+
+![](figuras/crywolf-preprint_fig5_verificacao.png){.r-stretch fig-align="center"}
+
+::: {.credito}
+Provete et al. (2026), bioRxiv, Fig. 5, CC BY 4.0.
+:::
+
+::: {.pequeno}
+- Taxa constante: de 10% a 90% de sítios verificados, a cobertura de $\beta_1$
+  foi de 0,08 a 0,20 ($p_{10} = 0{,}05$) e ficou em 0,00 ($p_{10} = 0{,}20$).
+- `fp = ~ w` (o gradiente que confunde): cobertura 0,90–0,97.
+- `fp = ~ x` (a covariável de ocupação): recupera parte; o viés cai 34–62%.
+:::
+
+## Quão forte precisa ser a confusão?
+
+![](figuras/crywolf-preprint_fig6_intensidade.png){.r-stretch fig-align="center"}
+
+::: {.credito}
+Provete et al. (2026), bioRxiv, Fig. 6, CC BY 4.0.
+:::
+
+::: notes
+Com efeito fraco (gamma_FP de 0,25 ou 0,5), o modelo constante cobre 94–96%
+em qualquer correlação, inclusive quando p10 depende de x. Falha a partir de
+gamma_FP = 1, e mais rápido quanto mais w acompanha x.
+:::
+
+## Os dados avisam?
+
+- **LOO** preferiu `fp = ~ x` por mais de 4 unidades de ELPD em 94–100% das
+  réplicas com confusão forte, contra no máximo 1% com falsos positivos
+  homogêneos.
+- A **checagem preditiva** acusou que $p_{10}$ varia entre sítios, mas não se
+  a variação acompanha o gradiente.
+- Pôr `fp = ~ x` **quase não custou** precisão quando os falsos positivos eram
+  homogêneos.
+- Um efeito aleatório de sítio em $p_{10}$ (`random_fp = TRUE`) recuperou mais
+  que `fp = ~ x`, sem chegar à cobertura nominal.
+
+::: {.credito}
+Provete et al. (2026), bioRxiv.
+:::
+
+## No curiango
+
+![](figuras/crywolf-preprint_fig7_curiango.png){.r-stretch fig-align="center"}
+
+::: {.credito}
+Provete et al. (2026), bioRxiv, Fig. 7, CC BY 4.0.
+:::
+
+::: notes
+No limiar 0,2, o efeito da temperatura trocou de sinal (0,17; IC 95% 0,05 a
+0,29). Modelando p10 com temperatura e umidade, os falsos positivos subiram
+com a temperatura (0,25 no logito) e o efeito caiu para 0,10, com intervalo
+que inclui zero, mas não voltou aos valores negativos dos limiares mais altos.
+:::
+
+## Recomendações
+
+1. Sorteie as gravações verificadas **ao acaso**, independentemente do
+   classificador, e registre a probabilidade de inclusão (sheepdog).
+2. Espalhe os sítios verificados ao longo do gradiente de ocupação e de
+   qualquer gradiente suspeito de confusão.
+3. Ponha no processo de falsos positivos as covariáveis de ocupação e qualquer
+   correlato medido da confusão.
+4. Compare os modelos por LOO.
+5. Cheque o desenho por simulação: `fp_calibrate_fit()`,
+   `fp_verification_curve()`.
+
+::: {.credito}
+Provete et al. (2026), bioRxiv, Discussão.
+:::
 
 ## Fechar o ciclo
 
@@ -104,9 +259,9 @@ sel <- sheepdog::select_directed(pred, unidades, n_units = 10, threshold = 0.5)
 - `fp_threshold_sweep()`: que limiar do classificador usar.
 - `fp_calibrate_fit()`: o desenho real recupera os parâmetros?
 
-## Referências
+## Referências {.referencias}
 
-- Chambert, T., Miller, D. A. W., & Nichols, J. D. (2015). *Ecology*, 96,
-  332–339. doi:10.1890/14-1507.1
-- Miller, D. A. et al. (2011). *Ecology*, 92, 1422–1428.
-  doi:10.1890/10-1396.1
+- Chambert, T., Miller, D. A. W. & Nichols, J. D. (2015). Modeling false positive detections in species occurrence data under different study designs. *Ecology*, 96, 332–339. doi:10.1890/14-1507.1
+- Miller, D. A. et al. (2011). Improving occupancy estimation when two types of observational error occur: non-detection and species misidentification. *Ecology*, 92, 1422–1428. doi:10.1890/10-1396.1
+- Piatti, L. et al. (2026). Methodological choices influence ecological inference in passive acoustic monitoring of a Neotropical nightjar. *Journal of Avian Biology*, 2026, e03737. doi:10.1002/jav.03737
+- Provete, D. B., Rhinehart, T., Piatti, L. & Sugai, L. S. M. (2026). Verifying more is not enough when false positives strongly track the environmental gradient in occupancy models. bioRxiv. doi:10.64898/2026.12.11.773427

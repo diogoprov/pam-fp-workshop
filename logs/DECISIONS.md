@@ -93,3 +93,13 @@ conta) dá 8 espécies e segue até `community_matrices_draws()` (112 células,
 15 variam entre sorteios; frequência média de dias com detecção 0,3–6%).
 O El Silencio não será empacotado nem depositado no Zenodo. Os dois
 comportamentos de `cell_status()` foram levados ao sheepdog (issue #198).
+
+## 2026-12-19 11:10 America/Campo_Grande — Números dos slides vêm só dos preprints
+
+Os números citados nos slides (coberturas, vieses, frações de variância) foram
+tirados do texto dos preprints (bioRxiv doi:10.64898/2026.12.11.773427;
+EcoEvoRxiv doi:10.32942/x2h99s), não dos resumos antigos do CLAUDE.md do
+crywolf, que trazem números de versões anteriores da simulação. Figuras de
+terceiros só entram com licença CC BY conferida no Crossref; por ora, só
+Piatti et al. 2026 (PDF local). Os esquemas novos usam valores ilustrativos,
+marcados como tal em cada slide.

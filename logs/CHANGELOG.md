@@ -81,3 +81,11 @@
 ## 2026-12-19 11:00 America/Campo_Grande — Citação do preprint na prática 8
 
 - `praticas/08-taxa-fp-loo-predicao.qmd`: placeholder trocado pelo DOI do bioRxiv (10.64898/2026.12.11.773427, conferido no Crossref); números antigos da simulação trocados pela síntese do resumo do preprint.
+
+## 2026-12-19 11:10 America/Campo_Grande — Slides reescritos com esquemas e figuras dos preprints
+
+- Aulas 1 e 2 reescritas; versões anteriores arquivadas em `archive/slides-v1/`.
+- Novo deck `slides/03-relatar-e-estender.qmd` (encerramento), no menu e no cronograma.
+- `slides/figuras/`: figuras das vinhetas do sheepdog e do crywolf, dos dois preprints (bioRxiv e EcoEvoRxiv) e de Piatti et al. 2026 (CC BY); origem e licença em `FONTES.md`.
+- `slides/figuras/R/esquemas.R`: cinco esquemas novos no estilo de ícones do sheepdog (cópia dos ícones em `R/icones_sheepdog.R`).
+- `slides/estilo.css`: estilo comum dos decks.

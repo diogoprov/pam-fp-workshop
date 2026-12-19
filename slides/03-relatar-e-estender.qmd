@@ -1,0 +1,103 @@
+---
+title: "Relatar e estender"
+subtitle: "Encerramento · Mini-curso sheepdog + crywolf"
+format:
+  revealjs:
+    theme: simple
+    css: estilo.css
+    slide-number: true
+    html-math-method: katex
+    logo: ../assets/crywolf-logo.png
+    footer: "[pam-fp-workshop](https://provetelab.org/pam-fp-workshop/)"
+execute:
+  echo: true
+  eval: false
+---
+
+## O que relatar: a validação {.smaller}
+
+- **Classificador:** versão, configurações, lista de espécies, escore mínimo.
+  Mudar qualquer uma muda a escala do escore.
+- **Desenho da revisão:** como os clipes foram sorteados, estratos, rodadas,
+  probabilidade de inclusão de cada clipe.
+- **Revisão:** às cegas ou não, quantos revisores, concordância.
+- **Calibração:** modelo escolhido e por quê, priori, checagem contra os
+  clipes revisados (`calibration_ppc()`).
+- **Limiar**, se houver: precisão e recall juntos, com o intervalo.
+
+## O que relatar: o modelo {.smaller}
+
+Sete pontos da vinheta *Reporting a crywolf analysis*, que segue o BARG
+(Kruschke 2021) e o checklist de Davis & Kay (2023):
+
+1. O modelo e por quê.
+2. As prioris, com uma razão para cada uma.
+3. Computação: cadeias, iterações, R-hat, ESS, divergências.
+4. Adequação e comparação: checagem preditiva, LOO.
+5. A posterior: médias e intervalos de crédito.
+6. Sensibilidade às prioris.
+7. Dados e código.
+
+## Comunidades: duas rotas
+
+![](figuras/sheepdog_schematic_draws.png){.r-stretch fig-align="center"}
+
+- **Históricos calibrados** (sheepdog): uma matriz sítio × espécie por sorteio
+  da calibração, para ordenações e índices (`community_matrices_draws()`).
+- **Ocupação multiespécies** (crywolf): o mesmo modelo de observação para
+  várias espécies.
+
+::: notes
+Prática 10. Lembrar o El Silencio: com gravações curtas, o núcleo de espécies
+não se forma; a matriz pede detecções suficientes por célula.
+:::
+
+## Várias espécies de uma vez
+
+![](figuras/crywolf_multispecies-dag-mixed.png){.r-stretch fig-align="center"}
+
+::: {.credito}
+Vinheta *Several species at once* do crywolf. `fp_occu_ms()`;
+`fp_richness()`; `fp_state_draws()` passa os estados a um GLLVM ou Hmsc.
+:::
+
+## De uma noite para a outra
+
+![](figuras/crywolf_dynamic-dag.png){.r-stretch fig-align="center"}
+
+::: {.credito}
+Vinheta *Use from one night to the next* do crywolf. `fp_occu_dyn()`;
+`fp_occu_ms_dyn()` (experimental) para várias espécies.
+:::
+
+## Outras extensões
+
+- **Detecção que depende da abundância:** `fp_occu_rn()` (Royle-Nichols).
+- **Efeitos aleatórios de sítio** na taxa de falsos positivos
+  (`random_fp = TRUE`) e na detecção (`random_det = TRUE`).
+- **Sem limiar:** modelos que usam o escore direto, como o de escore contínuo
+  (Rhinehart et al. 2022) e o de classificação-ocupação (Ogawa et al. 2025).
+- **Comparar com o unmarked:** `fp_to_unmarked()` e a vinheta *Coming from
+  unmarked::occuFP*.
+
+## Clínica: o seu desenho
+
+Para cada participante, em duplas:
+
+1. Qual é a ocasião e qual é a unidade do modelo?
+2. Os clipes revisados vieram de um desenho com probabilidade de inclusão?
+3. Que gradiente pode carregar a confusão do classificador?
+4. O que você mediria para pôr no processo de falsos positivos?
+
+## Onde continuar
+
+- sheepdog: <https://provetelab.org/sheepdog/>
+- crywolf: <https://provetelab.org/crywolf/>
+- Material do curso: <https://provetelab.org/pam-fp-workshop/>
+
+## Referências {.referencias}
+
+- Davis, A. J. & Kay, S. (2023). Writing statistical methods for ecologists. *Ecosphere*, 14, e4539. doi:10.1002/ecs2.4539
+- Kruschke, J. K. (2021). Bayesian analysis reporting guidelines. *Nature Human Behaviour*, 5, 1282–1291. doi:10.1038/s41562-021-01177-7
+- Ogawa, R. et al. (2025). A classification-occupancy model based on automatically identified species data. *Ecology*, 106, e70086. doi:10.1002/ecy.70086
+- Rhinehart, T. A., Turek, D. & Kitzes, J. (2022). A continuous-score occupancy model that incorporates uncertain machine learning output from autonomous biodiversity surveys. *Methods in Ecology and Evolution*, 13, 1778–1789. doi:10.1111/2041-210x.13905

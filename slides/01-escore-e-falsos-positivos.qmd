@@ -1,9 +1,10 @@
 ---
-title: "Escore, validação e falsos positivos"
-subtitle: "Aula 1 · Mini-curso sheepdog + crywolf"
+title: "Do escore à probabilidade"
+subtitle: "Aula 1 · Escore, validação e falsos positivos · Mini-curso sheepdog + crywolf"
 format:
   revealjs:
     theme: simple
+    css: estilo.css
     slide-number: true
     logo: ../assets/sheepdog-logo.png
     footer: "[pam-fp-workshop](https://provetelab.org/pam-fp-workshop/)"
@@ -13,99 +14,223 @@ execute:
   eval: false
 ---
 
-## O problema
+## O caminho dos dois dias
 
-- O BirdNET devolve, para cada janela de 3 s, um **escore** entre 0 e 1 por classe.
-- Com um limiar, o escore vira detecção/não detecção.
-- Toda detecção acima do limiar pode ser **falsa**: outra espécie, ruído, chuva,
-  inseto.
-- Em ocupação, uma única detecção falsa num sítio vazio já o marca como ocupado.
+![](figuras/esquema_fluxo_curso.png){fig-align="center"}
+
+- Hoje: das gravações aos históricos de detecção, com o **sheepdog**.
+- Amanhã: ocupação com falsos positivos e comunidades, com o **crywolf**.
 
 ::: notes
-Perguntar à turma: quantos já validaram detecções? Como escolheram o limiar?
+Rodada rápida antes: quem já validou detecções? Como escolheu o limiar?
 :::
 
-## O escore não é uma probabilidade
+## O BirdNET devolve um escore, não uma detecção
+
+- Para cada janela de 3 s, um **escore** entre 0 e 1 por classe
+  (Kahl et al. 2021).
+- Um limiar transforma o escore em detecção / não detecção.
+- Toda detecção acima do limiar pode ser **falsa**: outra espécie, ruído,
+  chuva, inseto.
+
+. . .
+
+Em ocupação, **uma** detecção falsa num sítio vazio basta para marcá-lo como
+ocupado.
+
+## Uma detecção falsa basta
+
+![](figuras/esquema_fp_sitio_vazio.png){.r-stretch fig-align="center"}
+
+::: {.credito}
+Valores ilustrativos.
+:::
+
+::: notes
+Modelos de ocupação padrão supõem zero falsos positivos. Com 20 noites por
+sítio, a chance de pelo menos uma detecção falsa num sítio vazio cresce rápido,
+mesmo com taxa baixa por noite.
+:::
+
+## Verdadeiros e falsos se sobrepõem no escore
+
+![](figuras/sheepdog_score_overlap.png){.r-stretch fig-align="center"}
 
 - O escore é a saída do classificador, **não** a probabilidade de a detecção
   estar certa.
-- O mesmo escore significa precisões diferentes entre espécies, sítios e
-  classificadores.
-- Para virar probabilidade, ele precisa ser **calibrado** com detecções
-  validadas: regressão logística do veredito (verdadeiro/falso) sobre o escore
-  (Wood & Kahl 2024).
+- O mesmo escore significa precisões diferentes entre espécies, sítios e meses.
 
-## Precisão e recall
+::: {.credito}
+Esquema do site do sheepdog.
+:::
 
-| | Espécie presente no clipe | Ausente |
-|---|---|---|
-| **Detecção acima do limiar** | verdadeiro positivo | **falso positivo** |
-| **Abaixo do limiar** | falso negativo | verdadeiro negativo |
+## O limiar troca precisão por recall
 
+![](figuras/esquema_limiar.png){.r-stretch fig-align="center"}
+
+::: {.pequeno}
 - **Precisão** = VP / (VP + FP): das detecções, quantas são reais.
 - **Recall** = VP / (VP + FN): dos cantos, quantos foram detectados.
-- Subir o limiar troca recall por precisão. Nenhum limiar zera os falsos
-  positivos sem perder muitos verdadeiros.
+:::
 
-## O que falsos positivos fazem com a ocupação
+::: {.credito}
+Valores ilustrativos.
+:::
 
-- Modelos de ocupação padrão supõem **zero** falsos positivos.
-- Com falsos positivos, a ocupação é superestimada.
-- Pior: se a taxa de falsos positivos **acompanha o gradiente ambiental**, o
-  efeito da covariável sobre a ocupação fica enviesado.
-- Exemplo: o classificador confunde a espécie com outra que vive nas áreas mais
-  úmidas. A "ocupação" sobe com a umidade, mesmo sem a espécie responder a ela.
+## Um caso real: o curiango no Pantanal
 
-## A saída: dois métodos
+![](figuras/piatti2026_fig3_desempenho.jpg){.r-stretch fig-align="center"}
 
-Desenho de **múltiplos métodos** (Miller et al. 2011):
+::: {.credito}
+Piatti et al. (2026), *J. Avian Biol.*, Fig. 3, CC BY 4.0. BirdNET (azul)
+contra um classificador treinado para a espécie (vermelho).
+:::
 
-- **Método automático** (BirdNET): muitas ocasiões, pode errar nas duas
-  direções.
-- **Método verificado** (especialista ouve o clipe): poucas ocasiões, sem
-  falsos positivos.
-- O modelo usa a parte verificada para separar a detecção verdadeira (p₁₁) da
-  falsa (p₁₀).
+::: notes
+O classificador próprio discrimina melhor (AUC 0,971 contra 0,869, na figura),
+mas os dois perdem recall à medida que o limiar sobe.
+:::
 
-Variante: **confirmação de observações** (Chambert et al. 2015), em que parte
-das próprias detecções automáticas é conferida.
+## O limiar muda a ecologia
 
-## Verificar mais nem sempre basta
+![](figuras/piatti2026_fig4_efeitos.png){.r-stretch fig-align="center"}
 
-Resultados de simulação (Provete et al., em preparação):
+::: {.credito}
+Piatti et al. (2026), *J. Avian Biol.*, Fig. 4, CC BY 4.0. Efeitos de
+temperatura, umidade e lua sobre o estado noturno, por classificador e limiar.
+:::
 
-- Falsos positivos **homogêneos**: o modelo de taxa constante é calibrado.
-- Falsos positivos que **acompanham o gradiente**: a cobertura do declive cai a
-  0,08–0,20 (p₁₀ = 0,05), e verificar até 90% dos sítios não resolve.
-- Pôr a covariável de ocupação no submodelo de falsos positivos (`fp = ~ x`)
-  reduz o viés em 34–62%; pôr um correlato medido da confusão ajuda mais.
+::: notes
+A escolha do limiar e do classificador mexeu nos efeitos ambientais estimados.
+É a pergunta que motiva os dois pacotes: quanto da "ecologia" vem do
+classificador?
+:::
 
-**Moral:** o desenho da validação e a estrutura do modelo importam mais que a
-quantidade de clipes.
+## Calibrar: do escore à probabilidade
 
-## O pipeline do curso
+![](figuras/sheepdog_schematic_curve.png){.r-stretch fig-align="center"}
 
-1. **sheepdog**: amostrar clipes → validar → calibrar → históricos de detecção.
-2. **crywolf**: ocupação com falsos positivos → onde validar na próxima rodada.
-3. Volta ao sheepdog: `select_directed()` sorteia a segunda rodada.
+- Regressão logística do veredito (verdadeiro / falso) sobre o logito do escore
+  (Wood & Kahl 2024).
+- No sheepdog: interceptos e inclinações por espécie e sítio, comparados por
+  validação cruzada; no brms, com priori explícita.
+
+## Que clipes revisar?
+
+![](figuras/sheepdog_schematic_selection.png){.r-stretch fig-align="center"}
+
+::: {.pequeno}
+- `"top"`: os maiores escores. Confirma presença, mas **não é amostra
+  probabilística** e tem menos falsos positivos que o conjunto.
+- `"random_detections"`, `"random_recordings"`, `"score_bands"`: cada clipe
+  leva a sua **probabilidade de inclusão**.
+:::
+
+## Por que a probabilidade de inclusão importa {.smaller}
+
+- Os modelos que corrigem falsos positivos supõem que os clipes revisados
+  **representam** as predições.
+- Isso só vale quando os clipes foram sorteados num desenho conhecido.
+- Clipes escolhidos pelo escore, ou depois de ouvir, inflam a precisão.
+
+. . .
+
+No curiango, 239 minutos foram acrescentados pelo escore para ter mais
+presenças. Eles ficaram de fora da calibração, porque a probabilidade de
+inclusão deles é desconhecida (Provete, Piatti & Sugai 2026).
+
+## Revisar em rodadas
+
+![](figuras/sheepdog_schematic_rounds.png){.r-stretch fig-align="center"}
+
+- A segunda rodada deixa de fora o que já foi sorteado: as rodadas juntas
+  continuam sendo uma amostra aleatória simples de cada estrato.
+- `review_support()` diz onde revisar mais.
+
+## A revisão
+
+![](figuras/sheepdog_schematic_review.png){fig-align="center" width="75%"}
+
+![](figuras/sheepdog_schematic_reviewers.png){fig-align="center" width="75%"}
+
+::: {.credito}
+`run_app(blind = TRUE)` esconde o escore e o desenho do revisor.
+:::
+
+## Uma calibração que se confere
+
+![](figuras/sheepdog-preprint_fig2_curiango.png){.r-stretch fig-align="center"}
+
+::: {.credito}
+Provete, Piatti & Sugai (2026), EcoEvoRxiv, Fig. 2, CC BY 4.0.
+:::
+
+::: notes
+(a) Os dois classificadores reproduzem a fração total de verdadeiros positivos
+(0,083 observado contra 0,084 previsto no classificador próprio; 0,458 contra
+0,458 no BirdNET), mas calibration_ppc() marcou meses que fogem: a
+probabilidade de ser verdadeiro parece seguir a atividade de canto.
+(b) Fração da variância posterior de cada parâmetro que vem da calibração.
+:::
+
+## Quanto da incerteza vem do classificador?
+
+- Cada versão dos históricos sorteia cada predição como verdadeira com a sua
+  probabilidade (`occasion_draws()`).
+- Ajustar o modelo a cada versão e juntar as posteriores leva a incerteza da
+  calibração até a ocupação.
+- No curiango, a calibração respondeu por **63%** (classificador próprio) e
+  **84%** (BirdNET, com 59 clipes revisados) da variância posterior do
+  intercepto da ocupação.
+
+::: {.credito}
+Provete, Piatti & Sugai (2026), EcoEvoRxiv.
+:::
+
+## Se você precisa de um limiar
+
+![](figuras/sheepdog_thresholds.png){.r-stretch fig-align="center"}
+
+::: {.pequeno}
+- `suggest_thresholds()`: menor escore em que a precisão ponderada atinge a
+  meta, por sítio × espécie.
+- `threshold_bootstrap()`: intervalo e limiar conservador.
+- `warning_signs()`: heterogeneidade que o modelo ecológico terá de absorver.
+:::
+
+## Das detecções às noites
+
+![](figuras/sheepdog_schematic_nights.png){.r-stretch fig-align="center"}
+
+- A ocasião é a noite; a unidade do modelo pode ser o sítio ou o sítio-noite.
+- `detection_history()` e `export_occupancy_data()` levam tudo ao crywolf.
+
+## O que o sheepdog entrega
+
+![](figuras/sheepdog-preprint_fig1_fluxo.png){.r-stretch fig-align="center"}
+
+::: {.credito}
+Provete, Piatti & Sugai (2026), EcoEvoRxiv, Fig. 1, CC BY 4.0.
+:::
+
+## Para levar às práticas
+
+1. Sorteie os clipes num desenho com probabilidade de inclusão conhecida.
+2. Revise às cegas e em rodadas.
+3. Calibre, e confira a calibração contra os clipes revisados.
+4. Leve a incerteza da calibração adiante, em vez de jogá-la fora no limiar.
 
 ```r
 library(sheepdog)
 det <- read_selection_tables("dados/birdnet")
-clipes <- select_clips(det, sampling_mode = "random_detections")
+clipes <- select_clips(det, sampling_mode = "random_detections",
+                       occasion_unit = "file", threshold = 0.1)
 ```
 
-## Referências
+## Referências {.referencias}
 
-- Cañas, J. S. et al. (2023). A dataset for benchmarking Neotropical anuran
-  calls identification in passive acoustic monitoring. *Scientific Data*, 10,
-  771. doi:10.1038/s41597-023-02666-2
-- Chambert, T., Miller, D. A. W., & Nichols, J. D. (2015). Modeling false
-  positive detections in species occurrence data under different study designs.
-  *Ecology*, 96, 332–339. doi:10.1890/14-1507.1
-- Miller, D. A. et al. (2011). Improving occupancy estimation when two types of
-  observational error occur: non-detection and species misidentification.
-  *Ecology*, 92, 1422–1428. doi:10.1890/10-1396.1
-- Wood, C. M., & Kahl, S. (2024). Guidelines for appropriate use of BirdNET
-  scores and other detector outputs. *Journal of Ornithology*, 165, 777–782.
-  doi:10.1007/s10336-024-02144-5
+- Cañas, J. S. et al. (2023). A dataset for benchmarking Neotropical anuran calls identification in passive acoustic monitoring. *Scientific Data*, 10, 771. doi:10.1038/s41597-023-02666-2
+- Kahl, S. et al. (2021). BirdNET: A deep learning solution for avian diversity monitoring. *Ecological Informatics*, 61, 101236. doi:10.1016/j.ecoinf.2021.101236
+- Piatti, L. et al. (2026). Methodological choices influence ecological inference in passive acoustic monitoring of a Neotropical nightjar. *Journal of Avian Biology*, 2026, e03737. doi:10.1002/jav.03737
+- Provete, D. B., Piatti, L. & Sugai, L. S. M. (2026). sheepdog: probability-based validation and Bayesian calibration of automated acoustic detections for occupancy models. EcoEvoRxiv. doi:10.32942/x2h99s
+- Wood, C. M. & Kahl, S. (2024). Guidelines for appropriate use of BirdNET scores and other detector outputs. *Journal of Ornithology*, 165, 777–782. doi:10.1007/s10336-024-02144-5

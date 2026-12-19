@@ -10,7 +10,7 @@ Site: <https://provetelab.org/pam-fp-workshop/>
 | Pasta / arquivo | O que tem |
 |---|---|
 | `index.qmd`, `cronograma.qmd`, `preparacao.qmd`, `dados.qmd` | Páginas do site (Quarto) |
-| `slides/` | Aulas em Quarto revealjs |
+| `slides/` | Aulas em Quarto revealjs (Aula 1, Aula 2, encerramento); figuras em `slides/figuras/`, com a origem e a licença de cada uma em `slides/figuras/FONTES.md` e os esquemas novos em `slides/figuras/R/esquemas.R` |
 | `praticas/` | Roteiros das práticas |
 | `preparacao/checar_instalacao.R` | Script que os participantes rodam antes do curso |
 | `data-raw/` | Scripts numerados que montam o recorte do AnuraSet (ver `data-raw/README.md`) |

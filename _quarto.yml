@@ -37,9 +37,11 @@ website:
       - text: Slides
         menu:
           - href: slides/01-escore-e-falsos-positivos.qmd
-            text: "Aula 1: escore, validação e falsos positivos"
+            text: "Aula 1: do escore à probabilidade"
           - href: slides/02-ocupacao-com-falsos-positivos.qmd
             text: "Aula 2: ocupação com falsos positivos"
+          - href: slides/03-relatar-e-estender.qmd
+            text: "Encerramento: relatar e estender"
       - text: Práticas
         menu:
           - href: praticas/index.qmd
