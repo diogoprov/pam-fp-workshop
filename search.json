@@ -105,6 +105,90 @@
     "text": "5. Formulário\nResponda o formulário de inscrição sobre os seus dados (espécies, número de sítios e gravadores, versão do BirdNET, covariáveis). Ele ajuda a montar as duplas e a clínica do dia 2. [A DEFINIR: link do formulário]"
   },
   {
+    "objectID": "praticas/09-fechar-o-ciclo.html",
+    "href": "praticas/09-fechar-o-ciclo.html",
+    "title": "Prática 9: fechar o ciclo",
+    "section": "",
+    "text": "Usar o modelo ajustado para decidir os próximos passos do estudo:\n\nonde validar na próxima rodada (validação dirigida);\nque limiar usar no classificador;\nse o desenho atual responde à pergunta, por simulação a partir do ajuste.\n\nFunções: fp_review_priority(), sheepdog::select_directed(), fp_threshold_sweep(), fp_calibrate_fit(), fp_verification_curve(). Vinhetas: Choosing a classifier threshold, Simulating data, checking calibration, and how much to verify, Planning a study.\n\nlibrary(crywolf)\nlibrary(dplyr)\n\n\n\n\n\n\n\nNotaEsta prática é mais pesada\n\n\n\nAs seções 2 e 3 ajustam vários modelos. Na aula, use os valores pequenos que estão no código (poucas réplicas, uma fração das noites); em casa, aumente."
+  },
+  {
+    "objectID": "praticas/09-fechar-o-ciclo.html#objetivo",
+    "href": "praticas/09-fechar-o-ciclo.html#objetivo",
+    "title": "Prática 9: fechar o ciclo",
+    "section": "",
+    "text": "Usar o modelo ajustado para decidir os próximos passos do estudo:\n\nonde validar na próxima rodada (validação dirigida);\nque limiar usar no classificador;\nse o desenho atual responde à pergunta, por simulação a partir do ajuste.\n\nFunções: fp_review_priority(), sheepdog::select_directed(), fp_threshold_sweep(), fp_calibrate_fit(), fp_verification_curve(). Vinhetas: Choosing a classifier threshold, Simulating data, checking calibration, and how much to verify, Planning a study.\n\nlibrary(crywolf)\nlibrary(dplyr)\n\n\n\n\n\n\n\nNotaEsta prática é mais pesada\n\n\n\nAs seções 2 e 3 ajustam vários modelos. Na aula, use os valores pequenos que estão no código (poucas réplicas, uma fração das noites); em casa, aumente."
+  },
+  {
+    "objectID": "praticas/09-fechar-o-ciclo.html#onde-validar-na-próxima-rodada",
+    "href": "praticas/09-fechar-o-ciclo.html#onde-validar-na-próxima-rodada",
+    "title": "Prática 9: fechar o ciclo",
+    "section": "1. Onde validar na próxima rodada",
+    "text": "1. Onde validar na próxima rodada\nO modelo diz, para cada sítio, a probabilidade posterior \\(q\\) de estar ocupado. fp_review_priority() dá a cada sítio um tamanho \\(q(1 - q)\\): máximo (0,25) onde o modelo está mais em dúvida, zero onde os dados já decidem. Sítios com presença já confirmada ficam de fora.\nAqui usamos a exportação de exemplo do crywolf (ou a sua, da prática 6).\n\ndir_export &lt;- system.file(\"extdata\", \"sheepdog-export\", package = \"crywolf\")\nx &lt;- fp_read_sheepdog(dir_export, species = \"phy_cuv\")\nauto &lt;- fp_aggregate(x$occasions, x$detections, threshold = 0.5,\n                     by = c(\"site\", \"occasion_id\"), validation = x$validation)\nm_export &lt;- fp_occu(fp_data(auto, x$sites), random_recorder = FALSE,\n                    chains = 4, parallel_chains = 4, threads_per_chain = 1,\n                    seed = 1)\n\nunidades &lt;- fp_review_priority(m_export,\n                               species_code = unique(x$detections$species_code),\n                               validation = x$validation)\nunidades\n\n\n\n\n\n\n\nAvisoA exportação de exemplo não tem verificação aleatória\n\n\n\nOs clipes revisados do exemplo são todos top, e fp_read_sheepdog() os descarta (prática 6). Sem método verificado, a taxa de falsos positivos fica identificada só pelas prioris, e o crywolf avisa. Aqui o modelo serve só para mostrar o fluxo; com os seus dados, use uma rodada aleatória antes da dirigida.\n\n\nNo sheepdog, select_directed() sorteia os sítios com probabilidade proporcional ao tamanho e escolhe uma ocasião de cada um. As probabilidades de inclusão ficam no manifesto, como nos outros desenhos.\nA exportação de exemplo do crywolf vem dos dados de exemplo do sheepdog, então as predições são as desse exemplo. Com os seus dados, use as suas.\n\ndir_birdnet &lt;- file.path(system.file(\"extdata\", \"example\", package = \"sheepdog\"),\n                         \"birdnet\")   # ⚙️ as predições do seu estudo\ndet &lt;- sheepdog::read_selection_tables(dir_birdnet)\nrodada2 &lt;- sheepdog::select_directed(det, unidades, n_units = 3,\n                                     threshold = 0.5, seed = 2026)\nrodada2\nattr(rodada2, \"units\")   # guarde junto do manifesto\n\n\n\n\n\n\n\nDicaPor que dá para ajustar o modelo com a rodada dirigida\n\n\n\nOs tamanhos dependem só de dados que o novo ajuste também terá. Assim, um modelo ajustado a todas as rodadas condiciona em tudo o que escolheu os sítios, e fp_occu() usa os clipes sem pesos. Estimativas de desenho, como a precisão do classificador, continuam precisando dos pesos 1 / inclusion_prob. Os detalhes estão em ?fp_review_priority."
+  },
+  {
+    "objectID": "praticas/09-fechar-o-ciclo.html#que-limiar-usar",
+    "href": "praticas/09-fechar-o-ciclo.html#que-limiar-usar",
+    "title": "Prática 9: fechar o ciclo",
+    "section": "2. Que limiar usar",
+    "text": "2. Que limiar usar\nO limiar muda \\(p_{11}\\), \\(p_{10}\\) e, se os falsos positivos seguem as condições da noite, o declive de ocupação. fp_threshold_sweep() ajusta o mesmo modelo em vários limiares e compara.\n\npasso &lt;- 10   # ⚙️ 1 noite em cada 10, para caber na aula\nnoites  &lt;- curiango$nights[seq(1, nrow(curiango$nights), by = passo), ]\nminutos &lt;- filter(curiango$minutes, site_night %in% noites$site_night)\n\nocasioes &lt;- data.frame(file = paste(minutos$site_night,\n                                    format(minutos$time, \"%Y%m%d_%H%M\")),\n                       site_night = minutos$site_night)\ndeteccoes &lt;- data.frame(file = ocasioes$file, confidence = minutos$conf_custom)\nverificados &lt;- curiango$verified |&gt;\n  filter(test_set &lt; 3, site_night %in% noites$site_night) |&gt;\n  select(site_night, y)\n\nvarredura &lt;- fp_threshold_sweep(ocasioes, deteccoes,\n                                thresholds = c(0.2, 0.4, 0.6, 0.8),\n                                sites = noites, verified = verificados,\n                                site = \"site_night\", occ = ~ 1, fp = ~ 1,\n                                random_recorder = FALSE, chains = 2,\n                                threads_per_chain = 1)\nvarredura\nplot(varredura)\n\nCom os clipes revisados no sheepdog, os limiares \"MaxF1\" e \"MaxPrecision\" saem da validação (argumento validation). Veja a vinheta Choosing a classifier threshold."
+  },
+  {
+    "objectID": "praticas/09-fechar-o-ciclo.html#o-desenho-responde-à-pergunta",
+    "href": "praticas/09-fechar-o-ciclo.html#o-desenho-responde-à-pergunta",
+    "title": "Prática 9: fechar o ciclo",
+    "section": "3. O desenho responde à pergunta?",
+    "text": "3. O desenho responde à pergunta?\nfp_calibrate_fit() simula dados com o desenho real do ajuste (os mesmos sítios, covariáveis, ocasiões e verificação), usando os parâmetros estimados como verdade. Depois ajusta os modelos candidatos a cada conjunto simulado e mede viés e cobertura.\n\ncal &lt;- fp_calibrate_fit(m1, models = list(constante = ~ 1),   # `m1` da prática 6\n                        reps = 5,                                 # ⚙️ 50 ou mais em casa\n                        fit_args = list(chains = 2, threads_per_chain = 1))\nsummary(cal)\nplot(cal, parameter = \"occ_rh\")\n\nPara planejar antes de coletar, fp_verification_curve() faz o mesmo com dados simulados do zero, variando a fração de sítios verificados:\n\ncurva &lt;- fp_verification_curve(p10 = 0.05, conf_effect = 1.5, conf_cor = 0.7,\n                               models = list(constante = ~ 1, fp_em_x = ~ x),\n                               frac_verified = c(0.1, 0.5, 0.9),\n                               reps = 2,   # ⚙️ ~4 min no M5; 50 ou mais em casa\n                               fit_args = list(chains = 2, threads_per_chain = 1))\ncurva\n\nA vinheta Simulating data, checking calibration, and how much to verify mostra a versão completa (800 ajustes, pré-computada): com confusão estruturada, a cobertura do declive no modelo de taxa constante não melhora com mais verificação."
+  },
+  {
+    "objectID": "praticas/09-fechar-o-ciclo.html#para-discutir",
+    "href": "praticas/09-fechar-o-ciclo.html#para-discutir",
+    "title": "Prática 9: fechar o ciclo",
+    "section": "Para discutir",
+    "text": "Para discutir\n\nNa sua próxima campanha, você gastaria horas de escuta em mais validação aleatória, em validação dirigida, ou em medir covariáveis dos falsos positivos?\nO limiar que maximiza o F1 é o melhor para o modelo de ocupação?\nQue resultado de fp_calibrate_fit() faria você desconfiar do declive estimado?"
+  },
+  {
+    "objectID": "praticas/07-convergencia-e-checagens.html",
+    "href": "praticas/07-convergencia-e-checagens.html",
+    "title": "Prática 7: convergência e adequação antes de interpretar",
+    "section": "",
+    "text": "Antes de ler qualquer coeficiente, confirmar duas coisas:\n\no amostrador convergiu: R-hat, ESS, divergências, traços;\no modelo reproduz os dados: checagem preditiva a priori e a posteriori.\n\nFunções: summary(), plot(), fp_prior_predictive(), fp_ppc(). Vinhetas: Introduction to crywolf (seções de convergência e checagem preditiva), Reporting a crywolf analysis.\n\nlibrary(crywolf)\nlibrary(dplyr)\nlibrary(ggplot2)\n# os objetos `d` e `m1` da prática 6"
+  },
+  {
+    "objectID": "praticas/07-convergencia-e-checagens.html#objetivo",
+    "href": "praticas/07-convergencia-e-checagens.html#objetivo",
+    "title": "Prática 7: convergência e adequação antes de interpretar",
+    "section": "",
+    "text": "Antes de ler qualquer coeficiente, confirmar duas coisas:\n\no amostrador convergiu: R-hat, ESS, divergências, traços;\no modelo reproduz os dados: checagem preditiva a priori e a posteriori.\n\nFunções: summary(), plot(), fp_prior_predictive(), fp_ppc(). Vinhetas: Introduction to crywolf (seções de convergência e checagem preditiva), Reporting a crywolf analysis.\n\nlibrary(crywolf)\nlibrary(dplyr)\nlibrary(ggplot2)\n# os objetos `d` e `m1` da prática 6"
+  },
+  {
+    "objectID": "praticas/07-convergencia-e-checagens.html#o-que-as-prioris-implicam",
+    "href": "praticas/07-convergencia-e-checagens.html#o-que-as-prioris-implicam",
+    "title": "Prática 7: convergência e adequação antes de interpretar",
+    "section": "1. O que as prioris implicam",
+    "text": "1. O que as prioris implicam\nA checagem preditiva a priori sorteia parâmetros das prioris, simula dados com o mesmo desenho e compara com os dados observados. Se os dados observados caem fora do que as prioris permitem, as prioris (ou o modelo) estão em desacordo com o estudo.\n\npp &lt;- fp_prior_predictive(d, occ = ~ temp + rh + moon, fp = ~ 1,\n                          random_recorder = FALSE, ndraws = 200, seed = 1)\npp\nplot(pp)\n\n\nfp_priors()   # as prioris padrão, na escala logito\n\nNo curiango, a ocupação ingênua e as taxas de detecção observadas caem na cauda inferior do que as prioris padrão permitem: elas esperam bem mais detecções do que o classificador produz. Isso não impede o ajuste, porque os dados dominam, mas é o tipo de coisa a reportar e a pensar ao escolher prioris para um estudo novo."
+  },
+  {
+    "objectID": "praticas/07-convergencia-e-checagens.html#diagnósticos-do-amostrador",
+    "href": "praticas/07-convergencia-e-checagens.html#diagnósticos-do-amostrador",
+    "title": "Prática 7: convergência e adequação antes de interpretar",
+    "section": "2. Diagnósticos do amostrador",
+    "text": "2. Diagnósticos do amostrador\n\nsummary(m1)\n\nO que olhar:\n\n\n\n\n\n\n\n\nDiagnóstico\nQuer\nSe não\n\n\n\n\nR-hat\n≤ 1,01\ncadeias não concordam: mais iterações, reparametrizar, prioris\n\n\nESS bulk e tail\n&gt; 400\npoucas amostras efetivas: mais iterações\n\n\nDivergências\n0\ngeometria difícil: adapt_delta = 0.99, prioris mais informativas\n\n\n\n\nplot(m1)                                            # intervalos\nplot(m1, type = \"trace\", pars = c(\"occ_rh\", \"fp_gap\"))\nplot(m1, type = \"rank\",  pars = c(\"occ_rh\", \"fp_gap\"))\n\n\nExercício: ver um ajuste ruim\nRode com poucas iterações e compare R-hat, ESS e os traços com os de m1.\n\nm_curto &lt;- fp_occu(d, occ = ~ temp + rh + moon, fp = ~ 1,\n                   chains = 4, parallel_chains = 4, threads_per_chain = 1,\n                   iter_warmup = 50, iter_sampling = 50, seed = 1)\nsummary(m_curto)\nplot(m_curto, type = \"trace\", pars = c(\"occ_rh\", \"fp_gap\"))"
+  },
+  {
+    "objectID": "praticas/07-convergencia-e-checagens.html#o-modelo-reproduz-os-dados",
+    "href": "praticas/07-convergencia-e-checagens.html#o-modelo-reproduz-os-dados",
+    "title": "Prática 7: convergência e adequação antes de interpretar",
+    "section": "3. O modelo reproduz os dados?",
+    "text": "3. O modelo reproduz os dados?\nfp_ppc() sorteia o estado de ocupação de cada sítio da sua condicional, simula novos dados e compara uma discrepância por sítio (Freeman-Tukey) entre dados observados e simulados. O p-valor bayesiano perto de 0,5 é bom; perto de 0 ou 1 indica falta de ajuste.\n\nppc &lt;- fp_ppc(m1, seed = 1)\nppc\nplot(ppc)\nplot(ppc, type = \"counts\")\n\nO mesmo para o método verificado:\n\nfp_ppc(m1, method = \"verified\", seed = 1)\n\nppc$y e ppc$yrep são compatíveis com o bayesplot, para outras figuras:\n\nbayesplot::ppc_bars(ppc$y, ppc$yrep) +\n  labs(x = \"Detecções automáticas por sítio-noite\", y = \"Sítios-noite\")\n\n\n\n\n\n\n\nAvisoNo curiango, o modelo de taxa constante falha na checagem\n\n\n\nO p-valor do método automático sai perto de 0: a discrepância dos dados observados (cerca de 160) fica acima da dos dados simulados (cerca de 122) em quase todos os sorteios. Uma taxa de falsos positivos que muda com as condições da noite (prática 8) ou um efeito aleatório de sítio na taxa (random_fp = TRUE) ou na detecção (random_det = TRUE) são candidatos. Veja a vinheta Detection and false positives that vary among sites and occasions.\n\n\n\n\n\n\n\n\nImportanteChecagem que passa não prova o modelo\n\n\n\nUm p-valor bayesiano bom diz que o modelo reproduz a discrepância escolhida. Não diz que os falsos positivos são constantes ao longo do gradiente. É isso que a prática 8 investiga."
+  },
+  {
+    "objectID": "praticas/07-convergencia-e-checagens.html#para-discutir",
+    "href": "praticas/07-convergencia-e-checagens.html#para-discutir",
+    "title": "Prática 7: convergência e adequação antes de interpretar",
+    "section": "Para discutir",
+    "text": "Para discutir\n\nAlgum diagnóstico de m1 pediria mais iterações?\nO p-valor do método automático e o do verificado contam a mesma história?\nO que você reportaria no artigo sobre convergência e adequação? (Veja a vinheta Reporting.)"
+  },
+  {
     "objectID": "praticas/05-historicos-e-exportacao.html",
     "href": "praticas/05-historicos-e-exportacao.html",
     "title": "Prática 5: históricos de detecção e exportação para o crywolf",
@@ -319,7 +403,7 @@
     "href": "index.html#instrutores",
     "title": "Falsos positivos em monitoramento acústico passivo",
     "section": "Instrutores",
-    "text": "Instrutores\nDiogo B. Provete. [A DEFINIR: afiliação e demais instrutores]"
+    "text": "Instrutores\n\nDiogo B. Provete (ORCID 0000-0002-0097-0651). Universidade Federal de Mato Grosso do Sul, Campo Grande, Brasil; Gothenburg Global Biodiversity Centre, Suécia.\nLiliana Piatti (ORCID 0000-0001-6324-1723). Universidade Federal de Mato Grosso do Sul, Campo Grande, Brasil."
   },
   {
     "objectID": "praticas/02-desenho-amostral.html",
@@ -427,11 +511,95 @@
     "text": "Para discutir\n\nA curva estimada com os clipes da turma chega perto da verdadeira? Onde erra mais: escores baixos ou altos? Em que espécies?\nO limiar que dá precisão 0,95 é o mesmo em todos os sítios? O que isso significa para um limiar único no estudo todo?\nQuantos clipes a mais você revisaria, e em que células, para melhorar a curva? (Volte à curva de esforço da prática 2.)"
   },
   {
+    "objectID": "praticas/06-modelo-taxa-constante.html",
+    "href": "praticas/06-modelo-taxa-constante.html",
+    "title": "Prática 6: o modelo de ocupação com falsos positivos de taxa constante",
+    "section": "",
+    "text": "Montar os dados do desenho de múltiplos métodos e ajustar o primeiro modelo: ocupação com covariáveis, detecção verdadeira constante e taxa de falsos positivos constante.\nFunções: fp_read_sheepdog(), fp_aggregate(), fp_data(), fp_occu(), coef(). Vinhetas: Introduction to crywolf, Case study: the Common Pauraque in the Pantanal.\n\nlibrary(crywolf)\nlibrary(dplyr)\nlibrary(ggplot2)\nset.seed(2026)\n\n\n\n\n\n\n\nNotaTempo de ajuste\n\n\n\nthreads_per_chain = 1 deixa os resultados reprodutíveis com a mesma seed. Com 4 cadeias em paralelo e 1 noite em cada 4 (passo &lt;- 4), cada ajuste do curiango levou menos de 1 minuto num MacBook Pro M5; com todas as noites (passo &lt;- 1), cerca de 2 a 3 minutos. Em máquinas mais lentas, use passo &lt;- 8."
+  },
+  {
+    "objectID": "praticas/06-modelo-taxa-constante.html#objetivo",
+    "href": "praticas/06-modelo-taxa-constante.html#objetivo",
+    "title": "Prática 6: o modelo de ocupação com falsos positivos de taxa constante",
+    "section": "",
+    "text": "Montar os dados do desenho de múltiplos métodos e ajustar o primeiro modelo: ocupação com covariáveis, detecção verdadeira constante e taxa de falsos positivos constante.\nFunções: fp_read_sheepdog(), fp_aggregate(), fp_data(), fp_occu(), coef(). Vinhetas: Introduction to crywolf, Case study: the Common Pauraque in the Pantanal.\n\nlibrary(crywolf)\nlibrary(dplyr)\nlibrary(ggplot2)\nset.seed(2026)\n\n\n\n\n\n\n\nNotaTempo de ajuste\n\n\n\nthreads_per_chain = 1 deixa os resultados reprodutíveis com a mesma seed. Com 4 cadeias em paralelo e 1 noite em cada 4 (passo &lt;- 4), cada ajuste do curiango levou menos de 1 minuto num MacBook Pro M5; com todas as noites (passo &lt;- 1), cerca de 2 a 3 minutos. Em máquinas mais lentas, use passo &lt;- 8."
+  },
+  {
+    "objectID": "praticas/06-modelo-taxa-constante.html#trilha-a-a-sua-exportação-do-sheepdog",
+    "href": "praticas/06-modelo-taxa-constante.html#trilha-a-a-sua-exportação-do-sheepdog",
+    "title": "Prática 6: o modelo de ocupação com falsos positivos de taxa constante",
+    "section": "Trilha A: a sua exportação do sheepdog",
+    "text": "Trilha A: a sua exportação do sheepdog\nSe você exportou os seus dados na prática 5, comece por aqui. Sem dados próprios, use a exportação de exemplo que vem no crywolf.\n\ndir_export &lt;- \"export_sheepdog\"   # ⚙️ a sua pasta da prática 5\n# dir_export &lt;- system.file(\"extdata\", \"sheepdog-export\", package = \"crywolf\")\n\nx &lt;- fp_read_sheepdog(dir_export, species = \"phy_cuv\")   # ⚙️ a sua espécie\nnames(x)\n\nfp_aggregate() aplica o limiar e resume as detecções por ocasião. A ocasião aqui é a gravação (occasion_id), e o sítio é o ponto de gravação.\n\nauto &lt;- fp_aggregate(x$occasions, x$detections, threshold = 0.5,\n                     by = c(\"site\", \"occasion_id\"), validation = x$validation)\nd_export &lt;- fp_data(auto, x$sites)\nd_export\n\n\n\n\n\n\n\nAvisoClipes top-score não entram como verificados\n\n\n\nO método verificado supõe que as ocasiões verificadas não foram escolhidas pelo que o classificador registrou. Por isso fp_read_sheepdog() descarta, com um aviso, os clipes revisados no desenho top. Os desenhos random_recordings e random_detections da prática 2 servem.\n\n\nCom poucos sítios, o modelo de ocupação fica fraco. No AnuraSet são só 4. Por isso, a partir daqui, seguimos com o curiango."
+  },
+  {
+    "objectID": "praticas/06-modelo-taxa-constante.html#trilha-b-o-curiango-no-pantanal",
+    "href": "praticas/06-modelo-taxa-constante.html#trilha-b-o-curiango-no-pantanal",
+    "title": "Prática 6: o modelo de ocupação com falsos positivos de taxa constante",
+    "section": "Trilha B: o curiango no Pantanal",
+    "text": "Trilha B: o curiango no Pantanal\nO conjunto curiango (Piatti et al. 2026, CC BY 4.0) vem no crywolf. São gravações de 1 minuto em 7 sítios, com os escores de um classificador treinado para o curiango (Nyctidromus albicollis) e do BirdNET, e um conjunto de minutos anotados por especialista.\n\nstr(curiango, max.level = 1)\n\nA unidade de ocupação é o sítio-noite: supomos que a espécie está ou não está no sítio durante uma noite (fechamento dentro da noite). A ocasião é o minuto gravado.\n\n1. Escolher o que entra\n\npasso  &lt;- 4      # ⚙️ 1 noite em cada `passo`, para o ajuste caber na aula\nlimiar &lt;- 0.40   # ⚙️ limiar do classificador próprio (MaxF1 em Piatti et al. 2026)\nzs &lt;- function(v) as.numeric(scale(v))   # padroniza as covariáveis\n\nnoites  &lt;- curiango$nights[seq(1, nrow(curiango$nights), by = passo), ]\nminutos &lt;- filter(curiango$minutes, site_night %in% noites$site_night)\n\nOs minutos anotados vêm de três conjuntos de teste. Os conjuntos 1 e 2 foram sorteados sem olhar os escores. O conjunto 3 foi escolhido porque o classificador detectou a espécie, e por isso viola a suposição do método verificado (veja ?curiango). Ele fica de fora.\n\nverificados &lt;- curiango$verified |&gt;\n  filter(test_set &lt; 3, site_night %in% noites$site_night)\ncount(curiango$verified, test_set, y)\n\n\n\n2. Montar o fp_data\nTrês tabelas: as ocasiões automáticas (uma linha por minuto, y = detecção acima do limiar), as covariáveis por sítio-noite e as ocasiões verificadas.\n\nauto &lt;- data.frame(site_night = minutos$site_night,\n                   y = as.integer(minutos$conf_custom &gt;= limiar))\nsitios &lt;- data.frame(site_night = noites$site_night,\n                     temp = zs(noites$temp), rh = zs(noites$rh),\n                     moon = zs(log(noites$moon)))\nver &lt;- data.frame(site_night = verificados$site_night, y = verificados$y)\n\nd &lt;- fp_data(auto, sitios, ver, site = \"site_night\")\nd\n\n\n\n3. O modelo\n\\[\n\\begin{aligned}\nz_i &\\sim \\text{Bernoulli}(\\psi_i), & \\text{logit}(\\psi_i) &= \\beta_0 + \\beta_1\\,\\text{temp}_i + \\beta_2\\,\\text{rh}_i + \\beta_3\\,\\text{moon}_i \\\\\ny^{\\text{aut}}_{ik} &\\sim \\text{Bernoulli}(z_i\\,p_{11} + (1 - z_i)\\,p_{10}) & & \\\\\ny^{\\text{ver}}_{im} &\\sim \\text{Bernoulli}(z_i\\,r_{11}) & &\n\\end{aligned}\n\\]\n\n\\(p_{11}\\): probabilidade de detecção pelo classificador num minuto, dado que a espécie está presente.\n\\(p_{10}\\): probabilidade de falso positivo num minuto, dado que a espécie está ausente.\n\\(r_{11}\\): detecção pelo especialista; o método verificado não tem falsos positivos.\nfp_gap \\(&gt; 0\\) garante \\(p_{11} &gt; p_{10}\\) e resolve a troca de rótulos.\n\n\n\n4. Ajustar\n\nm1 &lt;- fp_occu(d, occ = ~ temp + rh + moon, det = ~ 1, fp = ~ 1,\n              chains = 4, parallel_chains = 4, threads_per_chain = 1,\n              seed = 1)\nm1\n\n\ncoef(m1, \"occ\")\nsummary(m1)$table |&gt;\n  filter(variable %in% c(\"p11_ref\", \"p10_ref\", \"p_verified\", \"fp_gap\"))\n\n\n\n5. Comparar com a ocupação ingênua\nA ocupação ingênua é a fração de sítios-noite com pelo menos uma detecção acima do limiar.\n\ningenua &lt;- auto |&gt;\n  summarise(detectou = any(y == 1), .by = site_night) |&gt;\n  summarise(ocupacao_ingenua = mean(detectou))\ningenua\n\n# ocupação média estimada pelo modelo (logito médio, covariáveis na média)\nplogis(coef(m1)[[\"occ_(Intercept)\"]])"
+  },
+  {
+    "objectID": "praticas/06-modelo-taxa-constante.html#para-discutir",
+    "href": "praticas/06-modelo-taxa-constante.html#para-discutir",
+    "title": "Prática 6: o modelo de ocupação com falsos positivos de taxa constante",
+    "section": "Para discutir",
+    "text": "Para discutir\n\nCom \\(p_{10}\\) perto de 0,5% por minuto, qual a chance de ao menos um falso positivo numa noite com cerca de 56 minutos gravados? Calcule 1 - (1 - p10)^56.\nPor que a ocupação ingênua fica tão longe da estimada?\nO que muda se você usar o limiar 0,95 (MaxPrecision)? Refaça os passos 2 e 4 e compare p10_ref e occ_rh."
+  },
+  {
+    "objectID": "praticas/08-taxa-fp-loo-predicao.html",
+    "href": "praticas/08-taxa-fp-loo-predicao.html",
+    "title": "Prática 8: modelar a taxa de falsos positivos, comparar e predizer",
+    "section": "",
+    "text": "Testar se a taxa de falsos positivos muda com as condições da noite e ver quanto isso muda a resposta ecológica. Comparar três modelos por LOO e traduzir o escolhido em efeitos e predições.\nFunções: fp_occu(fp = ~ ...), loo(), fp_effects(), predict(), fp_sites(). Vinhetas: Introduction to crywolf (seções sobre modelar a taxa e LOO), Choosing a classifier threshold (falsos positivos que seguem as condições da noite).\n\nlibrary(crywolf)\nlibrary(dplyr)\nlibrary(ggplot2)\n# os objetos `d`, `noites` e `m1` da prática 6"
+  },
+  {
+    "objectID": "praticas/08-taxa-fp-loo-predicao.html#objetivo",
+    "href": "praticas/08-taxa-fp-loo-predicao.html#objetivo",
+    "title": "Prática 8: modelar a taxa de falsos positivos, comparar e predizer",
+    "section": "",
+    "text": "Testar se a taxa de falsos positivos muda com as condições da noite e ver quanto isso muda a resposta ecológica. Comparar três modelos por LOO e traduzir o escolhido em efeitos e predições.\nFunções: fp_occu(fp = ~ ...), loo(), fp_effects(), predict(), fp_sites(). Vinhetas: Introduction to crywolf (seções sobre modelar a taxa e LOO), Choosing a classifier threshold (falsos positivos que seguem as condições da noite).\n\nlibrary(crywolf)\nlibrary(dplyr)\nlibrary(ggplot2)\n# os objetos `d`, `noites` e `m1` da prática 6"
+  },
+  {
+    "objectID": "praticas/08-taxa-fp-loo-predicao.html#por-que-a-taxa-importa",
+    "href": "praticas/08-taxa-fp-loo-predicao.html#por-que-a-taxa-importa",
+    "title": "Prática 8: modelar a taxa de falsos positivos, comparar e predizer",
+    "section": "1. Por que a taxa importa",
+    "text": "1. Por que a taxa importa\nSe os falsos positivos ficam mais comuns justamente onde a covariável de ocupação é alta (chuva, vento, coro de outras espécies), um modelo de taxa constante atribui esses falsos positivos à ocupação. O declive sai enviesado, e verificar mais não resolve: no estudo de simulação de Provete et al. (preprint no bioRxiv, [CITAR: DOI do preprint]), a cobertura do declive ficou entre 0,00 e 0,20 mesmo com 90% dos sítios verificados. Pôr a covariável de ocupação na taxa de falsos positivos reduziu o viés em 34 a 62%.\n\\[\n\\text{logit}(p_{10,i}) = (\\alpha_1 - \\text{fp\\_gap}) + \\gamma_1\\,\\text{temp}_i + \\gamma_2\\,\\text{rh}_i + \\gamma_3\\,\\text{moon}_i\n\\]"
+  },
+  {
+    "objectID": "praticas/08-taxa-fp-loo-predicao.html#três-modelos",
+    "href": "praticas/08-taxa-fp-loo-predicao.html#três-modelos",
+    "title": "Prática 8: modelar a taxa de falsos positivos, comparar e predizer",
+    "section": "2. Três modelos",
+    "text": "2. Três modelos\n\nargs &lt;- list(chains = 4, parallel_chains = 4, threads_per_chain = 1, seed = 1)\n\n# padrão: ignora os falsos positivos\nm0 &lt;- do.call(fp_occu, c(list(d, occ = ~ temp + rh + moon, fp = NULL), args))\n# m1: taxa constante (prática 6)\n# m2: taxa com as covariáveis da noite\nm2 &lt;- do.call(fp_occu, c(list(d, occ = ~ temp + rh + moon,\n                               fp = ~ temp + rh + moon), args))\nsummary(m2)\n\n\nUma cadeia presa\nCom passo &lt;- 4 e seed = 1, o m2 sai com R-hat perto de 1,5 e ESS de poucas unidades. Antes de mexer em qualquer coisa, olhe cada cadeia:\n\nas_draws_df(m2) |&gt;\n  as.data.frame() |&gt;\n  summarise(p11 = mean(p11_ref), fp_gap = mean(fp_gap), occ_rh = mean(occ_rh),\n            .by = .chain)\n\n# log-densidade média de cada cadeia\nlp &lt;- m2$fit$draws(\"lp__\", format = \"df\")\ntapply(lp$lp__, lp$.chain, mean)\n\nUma cadeia ficou num modo secundário: \\(p_{11}\\) perto de 0,03, fp_gap perto de zero (detecção verdadeira quase igual à falsa) e muitos mais sítios-noite ocupados. A log-densidade dela fica umas 260 unidades abaixo da das outras, então esse modo tem massa posterior desprezível. A cadeia só caiu nele porque começou longe. Mais iterações, adapt_delta maior e prioris mais estreitas para fp_gap não resolveram. Pontos iniciais mais perto de zero, na escala não restrita, resolveram:\n\nm2 &lt;- do.call(fp_occu, c(list(d, occ = ~ temp + rh + moon,\n                               fp = ~ temp + rh + moon, init = 0.5), args))\nsummary(m2)\ncoef(m2, \"fp\")\n\n\n\n\n\n\n\nImportanteA lição\n\n\n\nO R-hat avisou. Sem ele, a média das quatro cadeias teria dado um declive de umidade de −1,05 em vez de −0,65. Nunca interprete um ajuste com R-hat acima de 1,01.\n\n\nOs declives de ocupação nos três modelos:\n\ndeclives &lt;- list(padrao = m0, constante = m1, covariaveis = m2) |&gt;\n  purrr::imap(\\(m, nome) {\n    summary(m)$table |&gt;\n      filter(startsWith(variable, \"occ_\"), variable != \"occ_(Intercept)\") |&gt;\n      transmute(modelo = nome, variable, mean, lower, upper)\n  }) |&gt;\n  purrr::list_rbind()\n\nggplot(declives, aes(mean, modelo)) +\n  geom_vline(xintercept = 0, linetype = \"dashed\") +\n  geom_pointrange(aes(xmin = lower, xmax = upper)) +\n  facet_wrap(~ variable, scales = \"free_x\") +\n  labs(x = \"Declive (escala logito, covariável padronizada)\", y = NULL) +\n  theme_minimal()"
+  },
+  {
+    "objectID": "praticas/08-taxa-fp-loo-predicao.html#comparar-por-loo",
+    "href": "praticas/08-taxa-fp-loo-predicao.html#comparar-por-loo",
+    "title": "Prática 8: modelar a taxa de falsos positivos, comparar e predizer",
+    "section": "3. Comparar por LOO",
+    "text": "3. Comparar por LOO\nlog_lik é por sítio-noite (com \\(z\\) marginalizado), então loo() é leave-one-site-out.\n\nloo::loo_compare(list(padrao = loo(m0), constante = loo(m1),\n                 covariaveis = loo(m2)))\n\n\n\n\n\n\n\nAvisoPareto k\n\n\n\nSe loo() avisa que há valores de Pareto \\(k\\) acima de 0,7, a aproximação falhou para esses sítios-noite, e a diferença entre os modelos fica incerta. loo(m, reloo = TRUE) reajusta o modelo sem cada um desses sítios, o que é exato mas lento (um ajuste por sítio). No curiango com passo &lt;- 4, o modelo de taxa constante teve 2 sítios-noite nessa situação.\n\n\n\n\n\n\n\n\nNotaLOO não é o único critério\n\n\n\nO modelo padrão ignora o processo de falsos positivos. Mesmo que ele “ganhe” no LOO, ele estima outra coisa: a probabilidade de o classificador registrar a espécie, não a de a espécie estar presente."
+  },
+  {
+    "objectID": "praticas/08-taxa-fp-loo-predicao.html#efeitos-e-predição",
+    "href": "praticas/08-taxa-fp-loo-predicao.html#efeitos-e-predição",
+    "title": "Prática 8: modelar a taxa de falsos positivos, comparar e predizer",
+    "section": "4. Efeitos e predição",
+    "text": "4. Efeitos e predição\nfp_effects() varia uma covariável e fixa as demais em 0 (a média, já que estão padronizadas).\n\nplot(fp_effects(m2, \"rh\"))                   # ocupação\nplot(fp_effects(m2, \"rh\", process = \"fp\"))   # taxa de falsos positivos\n\nPara o eixo na escala original, passe transform, que desfaz a padronização:\n\nef &lt;- fp_effects(m2, \"rh\",\n                 transform = \\(z) z * sd(noites$rh) + mean(noites$rh))\nplot(ef, xlab = \"Umidade relativa (%)\")\n\npredict() para combinações escolhidas das covariáveis:\n\nnovas &lt;- data.frame(temp = 0, rh = c(-1, 0, 1), moon = 0)\npredict(m2, novas)                    # ocupação\npredict(m2, novas, process = \"fp\")    # p10\n\nE a probabilidade de cada sítio-noite estar ocupado, dados os dados:\n\nsitios_post &lt;- fp_sites(m2)\nhead(sitios_post)\nplot(sitios_post)"
+  },
+  {
+    "objectID": "praticas/08-taxa-fp-loo-predicao.html#para-discutir",
+    "href": "praticas/08-taxa-fp-loo-predicao.html#para-discutir",
+    "title": "Prática 8: modelar a taxa de falsos positivos, comparar e predizer",
+    "section": "Para discutir",
+    "text": "Para discutir\n\nCompare o declive da lua (occ_moon) no modelo padrão e nos dois modelos com falsos positivos. Por que ele muda tanto?\nO declive da umidade muda entre os modelos? Em que direção, e por quê?\nQue outras covariáveis poderiam explicar os falsos positivos no seu estudo? Medidas por gravação (vento, chuva, índices acústicos) ou por sítio?\nRepita a análise com o BirdNET (conf_birdnet, limiar 0,10). O classificador genérico tem mais ou menos falsos positivos? A taxa depende mais das condições da noite?"
+  },
+  {
     "objectID": "praticas/index.html",
     "href": "praticas/index.html",
     "title": "Práticas",
     "section": "",
-    "text": "Cada prática tem três trilhas com o mesmo código: dados do curso (o recorte do AnuraSet), seus dados e exemplo (dados simulados que vêm no sheepdog, sem áudio, para quem estiver sem internet). A ordem segue o cronograma. As práticas 6 a 9 (crywolf) estão em construção.\n\n\n\nPrática\nTema\nPacote\n\n\n\n\n1\nLer as saídas do BirdNET e inventariar as gravações\nsheepdog\n\n\n2\nDesenho da amostra de validação\nsheepdog\n\n\n3\nEscuta e concordância entre revisores\nsheepdog\n\n\n4\nCalibração dos escores e limiares\nsheepdog\n\n\n5\nHistóricos de detecção e exportação para o crywolf\nsheepdog\n\n\n6\nAjuste do modelo de taxa constante\ncrywolf\n\n\n7\nConvergência e checagens preditivas\ncrywolf\n\n\n8\nModelar a taxa de falsos positivos; LOO; predição\ncrywolf\n\n\n9\nSegunda rodada dirigida, quanto verificar, limiar\ncrywolf + sheepdog"
+    "text": "Cada prática tem três trilhas com o mesmo código: dados do curso (o recorte do AnuraSet), seus dados e exemplo (dados simulados que vêm no sheepdog, sem áudio, para quem estiver sem internet). A ordem segue o cronograma. No dia 2, a trilha do curso usa o curiango (Piatti et al. 2026), que vem no crywolf.\n\n\n\nPrática\nTema\nPacote\n\n\n\n\n1\nLer as saídas do BirdNET e inventariar as gravações\nsheepdog\n\n\n2\nDesenho da amostra de validação\nsheepdog\n\n\n3\nEscuta e concordância entre revisores\nsheepdog\n\n\n4\nCalibração dos escores e limiares\nsheepdog\n\n\n5\nHistóricos de detecção e exportação para o crywolf\nsheepdog\n\n\n6\nAjuste do modelo de taxa constante\ncrywolf\n\n\n7\nConvergência e checagens preditivas\ncrywolf\n\n\n8\nModelar a taxa de falsos positivos; LOO; predição\ncrywolf\n\n\n9\nSegunda rodada dirigida, quanto verificar, limiar\ncrywolf + sheepdog"
   },
   {
     "objectID": "slides/01-escore-e-falsos-positivos.html#o-problema",
