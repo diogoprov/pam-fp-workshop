@@ -99,3 +99,7 @@
 ## 2026-12-19 11:20 America/Campo_Grande — Figuras de Rhinehart et al. 2022 e Ogawa et al. 2025 no encerramento
 
 - Três slides novos ("Sem limiar") no deck de encerramento: `rhinehart2022_fig1_mistura.png`, `ogawa2025_fig1a_modelos.png` (painel recortado) e `ogawa2025_fig3_mapas.png`, CC BY 4.0; extraídas dos PDFs que o Diogo baixou; registradas em `FONTES.md`.
+
+## 2026-12-19 11:51 America/Campo_Grande — Prática 10 na trilha exemplo
+
+- `praticas/10-matrizes-de-comunidade.qmd`: dados de exemplo do sheepdog para todos; `cell_status(..., detections = det)` com nota sobre a versão 3.4.1.9001; seção 6 reescrita com o `cell_status()` novo (sem filtro manual nem referência à issue aberta).

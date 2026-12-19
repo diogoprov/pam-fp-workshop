@@ -107,3 +107,24 @@ marcados como tal em cada slide.
 ## 2026-12-19 11:15 America/Campo_Grande — Recomendações do artigo de limiares na Aula 1
 
 Decisão do Diogo: a Aula 1 ganha um slide com as oito recomendações do Box 2 do manuscrito de limiares (Sugai, Piatti & Provete, em preparação, alvo Ecol Appl), em forma qualitativa e sem números nem figuras, porque o manuscrito ainda não tem preprint. Números e figuras entram depois do preprint.
+
+## 2026-12-19 11:51 America/Campo_Grande — Prática 10 roda na trilha exemplo para todos
+
+Teste da prática 10 na trilha AnuraSet (rodada 1 da prática 2: 82 clipes,
+`random_detections`, limiar 0,5; veredictos do gabarito, só para teste): a
+calibração brms convergiu (R-hat 1,00, ESS ≥ 940, 0 divergências), mas
+`suggest_core_species()` devolveu vazio e `community_matrices_draws()` parou
+com erro. Com o sheepdog 3.4.1.9001 (PR #199, `detections` e
+`min_confidence = 0.5`), o núcleo continuou vazio com `min_n = 15` e teve uma
+espécie (BOAFAB) com `min_n = 10` ou 5: o sorteio da prática 2 deixa células
+sítio × espécie com 0 a 2 clipes. Decisão do Diogo: a prática 10 usa os dados
+de exemplo do sheepdog para todos (núcleo de 5 espécies, com ou sem
+`detections`), sem mudar o desenho da prática 2. Alternativa rejeitada:
+estratificar o sorteio da prática 2 por sítio × espécie, que aumentaria a
+carga de escuta e exigiria testar de novo as práticas 2 a 4.
+
+A seção 6 (El Silencio) passa a usar `cell_status(..., detections = det_els)`
+em vez do filtro manual. Resultado idêntico ao filtro: 3, 4 e 8 espécies com
+`min_n` 15, 10 e 5; com 5, as mesmas 8 espécies e a mesma matriz (112
+células, 15 variam). Das 55 células "fewer than min_n" com `min_n = 15`, 29
+têm menos de 15 detecções no total.

@@ -19,20 +19,22 @@ calibração, resumida por média e intervalo.
 [*From detections to community analyses*](https://provetelab.org/sheepdog/articles/community-matrices.html),
 [*Choosing a route*](https://provetelab.org/sheepdog/articles/choosing-a-route.html).
 
+Esta prática usa os **dados de exemplo do sheepdog**, também para quem veio
+pela trilha do AnuraSet. Uma rodada de cerca de 80 clipes em 4 sítios não
+sustenta um núcleo de espécies: no teste com o recorte do curso, o núcleo saiu
+vazio com `min_n = 15` e com uma única espécie com `min_n = 10`. A seção 6
+mostra o mesmo limite num conjunto maior. Com os seus dados, troque as duas
+linhas marcadas com ⚙️.
+
 ```{r}
 library(sheepdog)
 library(dplyr)
 library(ggplot2)
 
-dir_birdnet <- "anuraset-curso/birdnet"   # ⚙️ ou a pasta dos seus dados
-det <- read_selection_tables(dir_birdnet)
-arquivos <- list.files("validacao", "validation_by_clip\\.csv$",
-                       recursive = TRUE, full.names = TRUE)
-val <- read_validations(arquivos)
-# trilha "exemplo":
-# ex  <- system.file("extdata", "example", package = "sheepdog")
-# det <- read_selection_tables(file.path(ex, "birdnet"))
-# val <- read_validations(list.files(file.path(ex, "validation"), full.names = TRUE))
+ex  <- system.file("extdata", "example", package = "sheepdog")
+det <- read_selection_tables(file.path(ex, "birdnet"))   # ⚙️ seus dados
+val <- read_validations(list.files(file.path(ex, "validation"),
+                                   full.names = TRUE))   # ⚙️ suas validações
 ```
 
 ## 1. Duas rotas até a comunidade
@@ -42,7 +44,7 @@ val <- read_validations(arquivos)
 | **Históricos calibrados** (esta prática) | calibração dos escores (sheepdog) | frequência de noites com detecção confiável por sítio × mês × espécie | muitas espécies, poucos sítios; descrição e ordenação |
 | **Ocupação multiespécies** | modelo com falsos positivos (crywolf) | probabilidade de ocupação por sítio × estação × espécie | muitos sítios, validação aleatória; inferência sobre ocupação |
 
-O AnuraSet tem 4 sítios, então aqui vamos pela primeira rota. A segunda está
+O exemplo tem 4 sítios, então aqui vamos pela primeira rota. A segunda está
 no fim da página.
 
 ## 2. Calibração bayesiana
@@ -79,14 +81,26 @@ sítio × espécie cuja curva nunca chega a `p_min`, ou com poucos clipes
 revisados, não sustenta detecções confiáveis.
 
 ```{r}
-status <- cell_status(fit_b, val, p_min = 0.95, min_n = 15)
+status <- cell_status(fit_b, val, p_min = 0.95, min_n = 15, detections = det)
+count(status, status, reason)
 status |>
   select(species, site, status) |>
   tidyr::pivot_wider(names_from = site, values_from = status)
 
 nucleo <- suggest_core_species(status)
-nucleo
+nucleo   # boa_ran, ela_bic, lep_fus, lep_pod, phy_cuv
 ```
+
+Com `detections`, uma célula sem nenhuma detecção do classificador vira
+`"not_detected"` e não tira a espécie do núcleo: ali a frequência de noites
+com detecção é zero por construção. Se o seu sorteio usou um limiar (o
+`limiar` da prática 2), passe `min_confidence = limiar`, porque células só com
+detecções abaixo dele nunca recebem clipe.
+
+::: {.callout-note}
+`detections` e `min_confidence` entraram no sheepdog 3.4.1.9001, ainda fora
+do CRAN. Com a versão do CRAN, tire o argumento: no exemplo o núcleo é o mesmo.
+:::
 
 ## 4. Uma matriz por sorteio
 
@@ -181,64 +195,46 @@ rota no [El Silencio Multi-Taxonomic](https://doi.org/10.5281/zenodo.17064353)
 (Colômbia, 7 sítios, abril e maio de 2023), com o BirdNET 3.0 padrão e uma
 lista de 94 táxons. As anotações do conjunto fizeram o papel do revisor. As
 gravações são arquivos de 1 minuto, cerca de 4 minutos por dia, e isso deixa
-poucas detecções por célula sítio × espécie. Mesmo depois de seis rodadas de
-validação guiadas por `review_support()` (2.473 clipes),
-`suggest_core_species()` não devolve nenhuma espécie:
+poucas detecções por célula sítio × espécie. Depois de seis rodadas de
+validação guiadas por `review_support()` (2.473 clipes):
 
 ```{r}
-status_els <- cell_status(fit_els, val_els, p_min = 0.95, min_n = 5)
+status_els <- cell_status(fit_els, val_els, p_min = 0.95, min_n = 15,
+                          detections = det_els)
 count(status_els, status, reason, sort = TRUE)
-#> unreliable       no reviewed clip                                 243
-#> probably_absent  no true positive among the reviewed clips        200
-#> unreliable       does not reach p_min within the reviewed scores   42
-#> unreliable       fewer than min_n reviewed clips                   41
-#> reliable         reaches p_min                                     34
+#> not_detected     no detection by the classifier                          243
+#> probably_absent  no true positive among the reviewed clips               200
+#> unreliable       fewer than min_n reviewed clips                          55
+#> unreliable       all detections reviewed; no true positive reaches p_min  22
+#> reliable         reaches p_min                                            21
+#> unreliable       does not reach p_min within the reviewed scores          17
+#> reliable         all detections reviewed; a true positive reaches p_min    2
 suggest_core_species(status_els)
-#> character(0)
+#> 3 espécies
 ```
 
-Há dois motivos:
-
-- 243 das 560 células não têm nenhuma detecção do BirdNET. Sem clipe
-  revisado, `cell_status()` não distingue ausência de perda, e a célula fica
-  "unreliable".
-- Algumas células foram revisadas por inteiro e mesmo assim têm menos de
-  `min_n` clipes.
-
-Os dois comportamentos estão registrados na
-[issue #198 do sheepdog](https://github.com/diogoprov/sheepdog/issues/198).
+Quase metade das 560 células não tem nenhuma detecção do BirdNET
+(`"not_detected"`); elas não contam contra a espécie. O que segura o núcleo
+são as 55 células com menos de 15 clipes revisados. Em 29 delas o BirdNET fez
+menos de 15 detecções no total, então nenhuma rodada a mais chega a
+`min_n = 15`: com 4 minutos por dia, falta material para revisar.
 
 ### O núcleo escolhido pelo analista
 
-A documentação de `cell_status()` deixa a escolha final com o analista. Uma
-saída é baixar `min_n` para 5 e não contar contra a espécie as células onde o
-BirdNET nunca a detectou. Ali a frequência de noites com detecção é zero por
-construção, e o risco é um falso negativo do classificador, que a calibração
-não mede.
+A documentação de `cell_status()` deixa a escolha de `min_n` com o analista.
+Baixar `min_n` aumenta o núcleo, ao custo de curvas apoiadas em poucos clipes:
 
 ```{r}
-# células sem nenhuma detecção do BirdNET (det_els: as tabelas do BirdNET)
-n_det <- det_els |>
-  count(site, species_code, name = "n_det") |>
-  left_join(mapa_pastas, by = "species_code") |>  # species_code → species_folder
-  select(site, species = species_folder, n_det)
-
-nucleo_els <- status_els |>
-  left_join(n_det, by = c("site", "species")) |>
-  mutate(n_det = coalesce(n_det, 0L)) |>
-  filter(!(status == "unreliable" & n_det == 0)) |>
-  summarise(ok = all(status != "unreliable"),
-            n_reliable = sum(status == "reliable"),
-            .by = species) |>
-  filter(ok, n_reliable > 0) |>
-  pull(species)
+status_els5 <- cell_status(fit_els, val_els, p_min = 0.95, min_n = 5,
+                           detections = det_els)
+nucleo_els <- suggest_core_species(status_els5)
 nucleo_els
 #> 8 espécies: Leptodactylus fragilis, Coereba flaveola, Cantorchilus leucotis,
 #> Saltator maximus, Poliocrania exsul, Pteroglossus torquatus,
 #> Poecilotriccus sylvia, Vanellus chilensis
 ```
 
-Com `min_n = 15` o mesmo critério dá 2 espécies; com 10, dá 3. O resto da rota
+Com `min_n = 15` são 3 espécies; com 10, 4. O resto da rota
 é igual. Só muda `dawn_hour = 0`, porque o El Silencio grava ao amanhecer e ao
 entardecer, e a ocasião é o dia de calendário:
 
