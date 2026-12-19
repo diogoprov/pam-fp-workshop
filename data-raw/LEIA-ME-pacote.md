@@ -48,4 +48,5 @@ CC BY, a licença do depósito original do AnuraSet. Ao usar, cite:
 - Cañas, J. S., et al. (2023). A dataset for benchmarking Neotropical anuran
   calls identification in passive acoustic monitoring. *Scientific Data*, 10,
   771. https://doi.org/10.1038/s41597-023-02666-2
-- este depósito (DOI na página do Zenodo).
+- este depósito: Provete, D. B., & Piatti, L. (2026). anuraset-curso. Zenodo.
+  https://doi.org/10.5281/zenodo.25403124

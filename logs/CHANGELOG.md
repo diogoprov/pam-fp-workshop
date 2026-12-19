@@ -47,3 +47,9 @@
   à parte, quando existir.
 - Novo `data-raw/04_empacotar.py` e `data-raw/LEIA-ME-pacote.md`.
 - `dados.qmd`: seção de download (DOI a definir).
+
+## 2026-12-18 23:40 America/Campo_Grande — Rascunho no Zenodo
+
+- `data-raw/05_zenodo_deposito.R` (zen4R 0.10.6): criou o rascunho 25403124 com DOI
+  reservado 10.5281/zenodo.25403124 (não publicado); id em
+  `data-raw/zenodo-deposito.txt`. Rodar de novo sobe os zips que faltam.

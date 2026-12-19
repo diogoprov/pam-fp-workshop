@@ -46,7 +46,7 @@ de ocupação entre sítios. A ocupação fica com o curiango.
 
 ### Baixar
 
-O pacote fica no Zenodo [A DEFINIR: DOI do depósito], dividido em um zip
+O pacote fica no Zenodo ([doi:10.5281/zenodo.25403124](https://doi.org/10.5281/zenodo.25403124); disponível quando o depósito for publicado), dividido em um zip
 comum (gabarito, classificador, LEIA-ME) e um zip por sítio, com o áudio em
 FLAC (sem perda):
 
