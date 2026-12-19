@@ -10,3 +10,6 @@
 *.zip
 
 **/*.quarto_ipynb
+
+# logs de execução dos scripts de data-raw (ficam só no disco)
+/logs/*.log

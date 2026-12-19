@@ -107,3 +107,8 @@
 ## 2026-12-19 11:58 America/Campo_Grande — Dicionário das tabelas do BirdNET
 
 - `data-raw/README.md`: dicionário das tabelas de seleção (saída de 03) e contagens de predições por sítio, espécie e faixa de escore, no lugar do `[A DEFINIR]`.
+
+## 2026-12-19 12:01 America/Campo_Grande — Depósito do Zenodo publicado; logs fora do git
+
+- Depósito 10.5281/zenodo.25403124 publicado pelo Diogo (v1.0.0, CC BY 4.0); md5 dos 6 arquivos conferidos contra os zips locais. `dados.qmd` sem o aviso de rascunho, com o tamanho real do zip comum (75 MB) e a citação do depósito.
+- `.gitignore`: `/logs/*.log` (logs de execução dos scripts de data-raw ficam só no disco).
