@@ -105,32 +105,165 @@
     "text": "5. Formulário\nResponda o formulário de inscrição sobre os seus dados (espécies, número de sítios e gravadores, versão do BirdNET, covariáveis). Ele ajuda a montar as duplas e a clínica do dia 2. [A DEFINIR: link do formulário]"
   },
   {
-    "objectID": "index.html",
-    "href": "index.html",
-    "title": "Falsos positivos em monitoramento acústico passivo",
+    "objectID": "praticas/05-historicos-e-exportacao.html",
+    "href": "praticas/05-historicos-e-exportacao.html",
+    "title": "Prática 5: históricos de detecção e exportação para o crywolf",
     "section": "",
-    "text": "Mini-curso prático de 2 dias (ou 1 dia) para quem já faz monitoramento acústico passivo (PAM) e já roda o BirdNET. O curso segue um pipeline completo:\nCada participante sai com o pipeline rodado nos próprios dados ou num conjunto público equivalente, o recorte do AnuraSet."
+    "text": "Fechar o dia 1 com os dois produtos que o dia 2 usa:\n\nhistóricos de detecção por noite, a partir das detecções calibradas;\na pasta de exportação que o crywolf lê com fp_read_sheepdog(): ocasiões, detecções, escores, validação e sítios, num formato documentado.\n\nFunções: score_detections(), detection_history(), summarise_history(), export_occupancy_data(). Vinheta: Integration with crywolf.\n\nlibrary(sheepdog)\nlibrary(dplyr)\n\ndir_birdnet &lt;- \"anuraset-curso/birdnet\"   # ⚙️ ou a pasta dos seus dados\ndet &lt;- read_selection_tables(dir_birdnet)\narquivos &lt;- list.files(\"validacao\", \"validation_by_clip\\\\.csv$\",\n                       recursive = TRUE, full.names = TRUE)\nval &lt;- read_validations(arquivos)\n\n# o modelo escolhido na prática 4\nmodelos &lt;- calibration_models()\ncv &lt;- compare_calibration_models(val, modelos, k_folds = 5, seed = 2026)\nfit &lt;- fit_calibration(val, modelos[[select_calibration_model(cv, k_folds = 5)]])"
   },
   {
-    "objectID": "index.html#público",
-    "href": "index.html#público",
-    "title": "Falsos positivos em monitoramento acústico passivo",
-    "section": "Público",
-    "text": "Público\n\nExperiência com PAM e com a saída do BirdNET, seja do modelo pré-treinado ou de um classificador customizado.\nR básico, no estilo tidyverse.\nIdealmente, dados próprios: tabelas de seleção do BirdNET, áudio de alguns sítios e uma tabela de sítios com covariáveis.\n\nNão é um curso de introdução à bioacústica nem ao R."
+    "objectID": "praticas/05-historicos-e-exportacao.html#objetivo",
+    "href": "praticas/05-historicos-e-exportacao.html#objetivo",
+    "title": "Prática 5: históricos de detecção e exportação para o crywolf",
+    "section": "",
+    "text": "Fechar o dia 1 com os dois produtos que o dia 2 usa:\n\nhistóricos de detecção por noite, a partir das detecções calibradas;\na pasta de exportação que o crywolf lê com fp_read_sheepdog(): ocasiões, detecções, escores, validação e sítios, num formato documentado.\n\nFunções: score_detections(), detection_history(), summarise_history(), export_occupancy_data(). Vinheta: Integration with crywolf.\n\nlibrary(sheepdog)\nlibrary(dplyr)\n\ndir_birdnet &lt;- \"anuraset-curso/birdnet\"   # ⚙️ ou a pasta dos seus dados\ndet &lt;- read_selection_tables(dir_birdnet)\narquivos &lt;- list.files(\"validacao\", \"validation_by_clip\\\\.csv$\",\n                       recursive = TRUE, full.names = TRUE)\nval &lt;- read_validations(arquivos)\n\n# o modelo escolhido na prática 4\nmodelos &lt;- calibration_models()\ncv &lt;- compare_calibration_models(val, modelos, k_folds = 5, seed = 2026)\nfit &lt;- fit_calibration(val, modelos[[select_calibration_model(cv, k_folds = 5)]])"
   },
   {
-    "objectID": "index.html#pacotes",
-    "href": "index.html#pacotes",
-    "title": "Falsos positivos em monitoramento acústico passivo",
-    "section": "Pacotes",
-    "text": "Pacotes\n\n\n\nPacote\nO que faz\nInstalação\n\n\n\n\nsheepdog\nAmostragem, validação e calibração de detecções do BirdNET\nCRAN\n\n\ncrywolf\nModelos bayesianos de ocupação com falsos positivos, em Stan via cmdstanr\nR-universe\n\n\n\nVeja a preparação antes do curso: o CmdStan precisa estar instalado e testado."
+    "objectID": "praticas/05-historicos-e-exportacao.html#do-escore-à-detecção-por-noite",
+    "href": "praticas/05-historicos-e-exportacao.html#do-escore-à-detecção-por-noite",
+    "title": "Prática 5: históricos de detecção e exportação para o crywolf",
+    "section": "1. Do escore à detecção por noite",
+    "text": "1. Do escore à detecção por noite\nscore_detections() dá a cada detecção a probabilidade de ser verdadeira (p_tp). detection_history() resume por sítio, espécie e noite: a noite tem detecção quando há pelo menos min_detections_night detecções com p_tp &gt;= p_min.\n\npontuadas &lt;- score_detections(det, fit, min_confidence = 0.1)\nhistorico &lt;- detection_history(pontuadas, p_min = 0.95, min_detections_night = 1)\nhistorico\nsummarise_history(historico)\n\nQuanto o histórico depende de p_min?\n\npurrr::map(c(0.80, 0.90, 0.95, 0.99), \\(p) {\n  detection_history(pontuadas, p_min = p) |&gt;\n    summarise(p_min = p, noites_com_deteccao = sum(detection_k1))\n}) |&gt;\n  purrr::list_rbind()\n\n\n\n\n\n\n\nAvisoUm limiar não elimina os falsos positivos\n\n\n\nMesmo com p_min = 0.99, parte das noites “com detecção” é falsa, e a fração pode mudar ao longo do gradiente ambiental. Por isso, amanhã, em vez de limpar os dados com um limiar e ajustar um modelo de ocupação comum, vamos modelar os falsos positivos junto com a ocupação."
   },
   {
-    "objectID": "index.html#instrutores",
-    "href": "index.html#instrutores",
-    "title": "Falsos positivos em monitoramento acústico passivo",
-    "section": "Instrutores",
-    "text": "Instrutores\nDiogo B. Provete. [A DEFINIR: afiliação e demais instrutores]"
+    "objectID": "praticas/05-historicos-e-exportacao.html#exportar-para-o-crywolf",
+    "href": "praticas/05-historicos-e-exportacao.html#exportar-para-o-crywolf",
+    "title": "Prática 5: históricos de detecção e exportação para o crywolf",
+    "section": "2. Exportar para o crywolf",
+    "text": "2. Exportar para o crywolf\nA exportação junta as detecções, a lista de todas as gravações (as ocasiões, inclusive as sem detecção) e os clipes revisados.\n\nout &lt;- export_occupancy_data(\n  \"export_sheepdog\", det,\n  recordings = \"validacao/recordings.csv\",\n  validation = arquivos\n)\nvapply(out$tables, nrow, integer(1))\nlist.files(\"export_sheepdog\")\n\nConfira o schema.json: ele descreve cada tabela e cada coluna.\n\njsonlite::read_json(\"export_sheepdog/schema.json\") |&gt; str(max.level = 1)\n\n\n\n\n\n\n\nNotaExportação com calibração (opcional)\n\n\n\nexport_occupancy_data() também grava sorteios da calibração (fit), mas só de um modelo ajustado com brms (fit_calibration(..., engine = \"brms\")). Isso leva a incerteza da calibração para o modelo de ocupação. Veja a vinheta Bayesian calibration with brms; não faremos isso no curso."
+  },
+  {
+    "objectID": "praticas/05-historicos-e-exportacao.html#para-amanhã",
+    "href": "praticas/05-historicos-e-exportacao.html#para-amanhã",
+    "title": "Prática 5: históricos de detecção e exportação para o crywolf",
+    "section": "3. Para amanhã",
+    "text": "3. Para amanhã\n\nTrilha “seus dados”: a pasta export_sheepdog/ é a entrada da prática\n\nConfira que ela tem schema.json, occasions.csv, detections.csv, validation.csv e sites.csv, e acrescente as covariáveis de sítio em sites.csv.\n\nTrilha do curso: o AnuraSet tem só 4 sítios, pouco para um modelo de ocupação. Amanhã usamos o curiango (Piatti et al. 2026), que vem no crywolf, e a exportação de exemplo do crywolf (system.file(\"extdata\", \"sheepdog-export\", package = \"crywolf\"))."
+  },
+  {
+    "objectID": "praticas/05-historicos-e-exportacao.html#para-discutir",
+    "href": "praticas/05-historicos-e-exportacao.html#para-discutir",
+    "title": "Prática 5: históricos de detecção e exportação para o crywolf",
+    "section": "Para discutir",
+    "text": "Para discutir\n\nQue p_min você usaria no seu estudo, e por quê?\nUma noite sem detecção num sítio quer dizer que a espécie estava ausente?\nO que a exportação guarda que um histórico de detecção já filtrado não guarda?"
+  },
+  {
+    "objectID": "praticas/03-escuta-e-concordancia.html",
+    "href": "praticas/03-escuta-e-concordancia.html",
+    "title": "Prática 3: escuta e concordância entre revisores",
+    "section": "",
+    "text": "Revisar os clipes cortados na prática 2, medir a concordância entre dois revisores e, na trilha do curso, comparar o seu veredito com o do especialista que anotou o AnuraSet.\nFunções: run_app(), app_verdicts(), post_validation(), reviewer_agreement(), consensus_verdicts(). Artigo: Reviewing clips.\nTraga fones de ouvido. O app precisa dos pacotes shiny e av.\n\nlibrary(sheepdog)\nlibrary(dplyr)\n\neu &lt;- \"seu_nome\"   # ⚙️ seu nome, sem espaços: fica gravado em cada veredito"
+  },
+  {
+    "objectID": "praticas/03-escuta-e-concordancia.html#objetivo",
+    "href": "praticas/03-escuta-e-concordancia.html#objetivo",
+    "title": "Prática 3: escuta e concordância entre revisores",
+    "section": "",
+    "text": "Revisar os clipes cortados na prática 2, medir a concordância entre dois revisores e, na trilha do curso, comparar o seu veredito com o do especialista que anotou o AnuraSet.\nFunções: run_app(), app_verdicts(), post_validation(), reviewer_agreement(), consensus_verdicts(). Artigo: Reviewing clips.\nTraga fones de ouvido. O app precisa dos pacotes shiny e av.\n\nlibrary(sheepdog)\nlibrary(dplyr)\n\neu &lt;- \"seu_nome\"   # ⚙️ seu nome, sem espaços: fica gravado em cada veredito"
+  },
+  {
+    "objectID": "praticas/03-escuta-e-concordancia.html#revisar-no-app",
+    "href": "praticas/03-escuta-e-concordancia.html#revisar-no-app",
+    "title": "Prática 3: escuta e concordância entre revisores",
+    "section": "1. Revisar no app",
+    "text": "1. Revisar no app\nO app mostra o espectrograma e um player para cada clipe, com sítio, noite, hora e escore. Para cada clipe, marque Positive, Negative ou Uncertain. Cada veredito é gravado na hora em verdicts_file: se o R travar, nada se perde, e o app retoma de onde parou.\n\nrun_app(\"validacao/rodada1/clip_manifest.csv\", \"validacao/rodada1/clips\",\n        verdicts_file = paste0(\"validacao/rodada1/verdicts_\", eu, \".csv\"),\n        reviewer = eu, max_freq = 8)   # 8 kHz: faixa da maioria dos anuros\n\n\n\n\n\n\n\nDicaComo decidir\n\n\n\n\nPositive: você ouve e vê o canto da espécie no clipe.\nNegative: não há canto da espécie. Se reconhecer o que é (outra espécie, chuva, inseto), preencha Identity antes de clicar.\nUncertain: não dá para decidir. É melhor que chutar; esses clipes ficam fora da calibração.\n\nOuça o clipe inteiro. Não olhe o escore antes de decidir: ele puxa o veredito."
+  },
+  {
+    "objectID": "praticas/03-escuta-e-concordancia.html#da-revisão-à-tabela-de-validação",
+    "href": "praticas/03-escuta-e-concordancia.html#da-revisão-à-tabela-de-validação",
+    "title": "Prática 3: escuta e concordância entre revisores",
+    "section": "2. Da revisão à tabela de validação",
+    "text": "2. Da revisão à tabela de validação\npost_validation() junta os vereditos ao manifesto e escreve as tabelas que as práticas 4 e 5 usam, a principal delas validation_by_clip.csv.\n\nres &lt;- post_validation(manifest_path = \"validacao/rodada1/clip_manifest.csv\",\n                       output_dir = \"validacao/rodada1/resultados\",\n                       verdicts_file = paste0(\"validacao/rodada1/verdicts_\", eu, \".csv\"),\n                       reviewer = eu)\nlist.files(\"validacao/rodada1/resultados\")\n\n\nval &lt;- readr::read_csv(\"validacao/rodada1/resultados/validation_by_clip.csv\",\n                       show_col_types = FALSE)\ncount(val, species_folder, verdict)"
+  },
+  {
+    "objectID": "praticas/03-escuta-e-concordancia.html#concordância-na-dupla",
+    "href": "praticas/03-escuta-e-concordancia.html#concordância-na-dupla",
+    "title": "Prática 3: escuta e concordância entre revisores",
+    "section": "3. Concordância na dupla",
+    "text": "3. Concordância na dupla\nCada pessoa da dupla revisa os mesmos ~20 clipes de validacao/dupla (cortados com a mesma semente na prática 2), no próprio computador:\n\nrun_app(\"validacao/dupla/clip_manifest.csv\", \"validacao/dupla/clips\",\n        verdicts_file = paste0(\"validacao/dupla/verdicts_\", eu, \".csv\"),\n        reviewer = eu, max_freq = 8)\n\nDepois, troquem os arquivos verdicts_&lt;nome&gt;.csv (pendrive, e-mail, pasta compartilhada) e coloquem os dois em validacao/dupla/. Então:\n\nvereditos &lt;- list.files(\"validacao/dupla\", \"^verdicts_.*\\\\.csv$\",\n                        full.names = TRUE) |&gt;\n  lapply(readr::read_csv, col_types = readr::cols(.default = \"c\")) |&gt;\n  bind_rows()\nreadr::write_csv(vereditos, \"validacao/dupla/verdicts.csv\")\n\nrevisoes &lt;- app_verdicts(\"validacao/dupla/clip_manifest.csv\",\n                         \"validacao/dupla/verdicts.csv\",\n                         clips_dir = \"validacao/dupla/clips\") |&gt;\n  filter(!is.na(reviewer))\n\nreviewer_agreement(revisoes)\nconsenso &lt;- consensus_verdicts(revisoes)\ncount(consenso, verdict)\n\nDiscutam os clipes em que vocês discordaram: ouçam de novo, juntos."
+  },
+  {
+    "objectID": "praticas/03-escuta-e-concordancia.html#trilha-do-curso-seu-veredito-contra-o-gabarito",
+    "href": "praticas/03-escuta-e-concordancia.html#trilha-do-curso-seu-veredito-contra-o-gabarito",
+    "title": "Prática 3: escuta e concordância entre revisores",
+    "section": "4. Trilha do curso: seu veredito contra o gabarito",
+    "text": "4. Trilha do curso: seu veredito contra o gabarito\nO AnuraSet tem rótulos fortes: o especialista marcou o início e o fim de cada canto. Um clipe é verdadeiro quando algum canto da espécie, no gabarito, se sobrepõe à janela do clipe.\n\ngabarito &lt;- readr::read_csv(\"anuraset-curso/gabarito.csv\", show_col_types = FALSE)\n\nclipes &lt;- val |&gt;\n  mutate(recording = tools::file_path_sans_ext(basename(source_audio)),\n         code = sub(\".*_\", \"\", species_code))   # \"Physalaemus cuvieri_PHYCUV\" -&gt; \"PHYCUV\"\n\nverdade &lt;- clipes |&gt;\n  select(clip_file, recording, code, clip_start, clip_end) |&gt;\n  inner_join(gabarito, by = c(\"recording\", \"code\"),\n             relationship = \"many-to-many\") |&gt;\n  filter(start &lt; clip_end, end &gt; clip_start) |&gt;   # sobreposição\n  distinct(clip_file) |&gt;\n  mutate(gabarito = \"positive\")\n\ncomparacao &lt;- clipes |&gt;\n  left_join(verdade, by = \"clip_file\") |&gt;\n  mutate(gabarito = coalesce(gabarito, \"negative\"))\n\ncount(comparacao, verdict, gabarito)\n\n\ncomparacao |&gt;\n  filter(verdict %in% c(\"positive\", \"negative\")) |&gt;\n  summarise(n = n(),\n            acerto = mean(verdict == gabarito),\n            .by = species_folder)\n\n\n\n\n\n\n\nNotaO gabarito também tem limites\n\n\n\nOs rótulos fortes foram feitos por especialistas, mas cantos fracos ou sobrepostos podem ter escapado, e o critério de sobreposição usado aqui é o mais simples possível. Discordar do gabarito nem sempre é erro seu. Ouça de novo os clipes em que vocês divergem."
+  },
+  {
+    "objectID": "praticas/03-escuta-e-concordancia.html#para-discutir",
+    "href": "praticas/03-escuta-e-concordancia.html#para-discutir",
+    "title": "Prática 3: escuta e concordância entre revisores",
+    "section": "Para discutir",
+    "text": "Para discutir\n\nQuais espécies tiveram mais discordância, entre revisores e contra o gabarito? São espécies com cantos parecidos?\nQuanto tempo você levou por clipe? Com esse ritmo, quantos clipes cabem no seu projeto?\nO que fazer com os clipes Uncertain? Eles somem da calibração; isso pode enviesar alguma coisa?"
+  },
+  {
+    "objectID": "praticas/01-ler-saidas-birdnet.html",
+    "href": "praticas/01-ler-saidas-birdnet.html",
+    "title": "Prática 1: ler as saídas do BirdNET",
+    "section": "",
+    "text": "Ler as tabelas de seleção do BirdNET de um estudo inteiro, inventariar as gravações e olhar a distribuição dos escores antes de amostrar qualquer clipe.\nFunções: read_selection_tables(), list_recordings(). Vinheta: Organising the data."
+  },
+  {
+    "objectID": "praticas/01-ler-saidas-birdnet.html#objetivo",
+    "href": "praticas/01-ler-saidas-birdnet.html#objetivo",
+    "title": "Prática 1: ler as saídas do BirdNET",
+    "section": "",
+    "text": "Ler as tabelas de seleção do BirdNET de um estudo inteiro, inventariar as gravações e olhar a distribuição dos escores antes de amostrar qualquer clipe.\nFunções: read_selection_tables(), list_recordings(). Vinheta: Organising the data."
+  },
+  {
+    "objectID": "praticas/01-ler-saidas-birdnet.html#escolha-a-trilha",
+    "href": "praticas/01-ler-saidas-birdnet.html#escolha-a-trilha",
+    "title": "Prática 1: ler as saídas do BirdNET",
+    "section": "Escolha a trilha",
+    "text": "Escolha a trilha\nToda prática começa com o mesmo bloco de configuração. Deixe sem comentário só a trilha que você vai usar.\n\nlibrary(sheepdog)\nlibrary(dplyr)\n\n# ⚙️ Trilha \"curso\": o recorte do AnuraSet (veja a página Dados).\n# Descompacte anuraset-curso.zip na pasta do seu projeto do RStudio.\ndir_birdnet &lt;- \"anuraset-curso/birdnet\"\ndir_audio   &lt;- \"anuraset-curso/audio\"\n\n# ⚙️ Trilha \"seus dados\": aponte para as suas pastas.\n# dir_birdnet &lt;- \"caminho/para/saidas_birdnet\"   # uma subpasta por sítio\n# dir_audio   &lt;- \"caminho/para/audio\"            # uma subpasta por sítio\n\n# ⚙️ Trilha \"exemplo\": dados simulados que vêm no sheepdog, sem áudio.\n# ex &lt;- system.file(\"extdata\", \"example\", package = \"sheepdog\")\n# dir_birdnet &lt;- file.path(ex, \"birdnet\")\n# dir_audio   &lt;- NULL"
+  },
+  {
+    "objectID": "praticas/01-ler-saidas-birdnet.html#ler-as-tabelas-de-seleção",
+    "href": "praticas/01-ler-saidas-birdnet.html#ler-as-tabelas-de-seleção",
+    "title": "Prática 1: ler as saídas do BirdNET",
+    "section": "1. Ler as tabelas de seleção",
+    "text": "1. Ler as tabelas de seleção\nO sheepdog procura todas as tabelas de seleção (formato do Raven) dentro da pasta, empilha as tabelas e tira o sítio do nome da subpasta. Funciona com a tabela combinada por sítio (BirdNET_SelectionTable.txt, padrão do BirdNET-Analyzer 3.0) e com uma tabela por arquivo de áudio.\n\ndet &lt;- read_selection_tables(dir_birdnet)\nglimpse(det)\n\nConfira o básico: quantos sítios, quantas espécies, quantas predições.\n\ncount(det, site)\ncount(det, species_code, sort = TRUE)\n\n\n\n\n\n\n\nNotaSe o sítio saiu errado\n\n\n\nSe você rodou o BirdNET uma vez só, com todos os sítios na mesma pasta de saída, o sítio não está no nome da pasta. Use site_pattern ou site_from em ?read_selection_tables para tirá-lo do nome do arquivo de áudio."
+  },
+  {
+    "objectID": "praticas/01-ler-saidas-birdnet.html#inventariar-as-gravações",
+    "href": "praticas/01-ler-saidas-birdnet.html#inventariar-as-gravações",
+    "title": "Prática 1: ler as saídas do BirdNET",
+    "section": "2. Inventariar as gravações",
+    "text": "2. Inventariar as gravações\nA lista de todas as gravações, com ou sem predição, é necessária para os desenhos aleatórios (prática 2) e para a exportação (prática 5). Gravações sem nenhuma predição também são dados: são ocasiões em que o classificador ficou em silêncio.\n\ndir.create(\"validacao\", showWarnings = FALSE)\nif (!is.null(dir_audio)) {\n  rec &lt;- list_recordings(dir_audio, predictions = det,\n                         file = \"validacao/recordings.csv\")\n} else {\n  # trilha \"exemplo\": sem áudio, a lista de gravações vem pronta\n  rec &lt;- readr::read_csv(file.path(ex, \"recordings.csv\"), show_col_types = FALSE)\n  readr::write_csv(rec, \"validacao/recordings.csv\")\n}\ncount(rec, site, name = \"gravacoes\")\n\nQuantas gravações têm pelo menos uma predição?\n\nrec |&gt;\n  mutate(com_predicao = source_audio %in% det$begin_path) |&gt;\n  count(site, com_predicao)\n\n\n\n\n\n\n\nAvisoCaminhos das gravações\n\n\n\nA coluna begin_path guarda o caminho do áudio no computador em que o BirdNET rodou. Se os seus arquivos mudaram de lugar (outro disco, outro computador), use remap_from e remap_to em list_recordings() e, depois, em select_clips(). No pacote do curso os caminhos já são relativos à pasta anuraset-curso/."
+  },
+  {
+    "objectID": "praticas/01-ler-saidas-birdnet.html#olhar-os-escores",
+    "href": "praticas/01-ler-saidas-birdnet.html#olhar-os-escores",
+    "title": "Prática 1: ler as saídas do BirdNET",
+    "section": "3. Olhar os escores",
+    "text": "3. Olhar os escores\nAntes de escolher um limiar ou um desenho, veja como os escores se distribuem por espécie.\n\nlibrary(ggplot2)\nggplot(det, aes(confidence)) +\n  geom_histogram(binwidth = 0.05, boundary = 0) +\n  facet_wrap(~ species_code, scales = \"free_y\") +\n  labs(x = \"Escore do BirdNET\", y = \"Predições\") +\n  theme_minimal()\n\n\ndet |&gt;\n  summarise(n = n(),\n            mediana = median(confidence),\n            acima_05 = mean(confidence &gt;= 0.5),\n            .by = species_code)"
+  },
+  {
+    "objectID": "praticas/01-ler-saidas-birdnet.html#para-discutir",
+    "href": "praticas/01-ler-saidas-birdnet.html#para-discutir",
+    "title": "Prática 1: ler as saídas do BirdNET",
+    "section": "Para discutir",
+    "text": "Para discutir\n\nEm que espécies a maioria das predições tem escore baixo? O que isso diz sobre o limiar que você usaria?\nUm escore de 0,9 em duas espécies diferentes significa a mesma coisa? (Volte a esta pergunta na prática 4.)\nQuantas gravações não têm predição nenhuma? Elas entram na análise?"
+  },
+  {
+    "objectID": "dados.html",
+    "href": "dados.html",
+    "title": "Dados do curso",
+    "section": "",
+    "text": "O curso usa um conjunto de dados para cada etapa, porque nenhum depósito público reúne áudio, saída do BirdNET, validação e desenho de ocupação."
+  },
+  {
+    "objectID": "dados.html#recorte-do-anuraset",
+    "href": "dados.html#recorte-do-anuraset",
+    "title": "Dados do curso",
+    "section": "Recorte do AnuraSet",
+    "text": "Recorte do AnuraSet\nO AnuraSet (Cañas et al. 2023) tem 1.612 gravações de 1 minuto de 4 sítios no Brasil, com rótulos fortes (início e fim de cada canto) para 42 espécies de anuros. Nenhuma dessas espécies está no modelo pré-treinado do BirdNET. Por isso o recorte traz um classificador customizado treinado sobre o BirdNET 3.0.\nEspécies-alvo, escolhidas por aparecerem em mais de um sítio:\n\n\n\nEspécie\nCódigo\n\n\n\n\nPhysalaemus cuvieri\nPHYCUV\n\n\nDendropsophus minutus\nDENMIN\n\n\nLeptodactylus latrans\nLEPLAT\n\n\nBoana faber\nBOAFAB\n\n\n\nComo o recorte foi feito:\n\nAs gravações anotadas de cada sítio foram sorteadas em duas metades disjuntas, treino e curso.\nDa metade de treino saíram janelas de 3 s das quatro espécies e de ruído (incluindo outras espécies de anuros). Com elas foi treinado o classificador customizado no BirdNET-Analyzer 3.0.0.\nO classificador analisou a metade do curso. As tabelas de seleção, o áudio e o gabarito (rótulos fortes das quatro espécies) formam o pacote do curso.\n\nComo o gabarito é conhecido, os participantes podem comparar a própria validação com a do especialista e ver a calibração recuperar a precisão real.\nO AnuraSet tem só 4 sítios: serve para escuta e calibração, não para um modelo de ocupação entre sítios. A ocupação fica com o curiango.\n[A DEFINIR: link do pacote de dados (asset de release), tamanho e contagens finais, depois de rodar os scripts em data-raw/.]"
+  },
+  {
+    "objectID": "dados.html#referências",
+    "href": "dados.html#referências",
+    "title": "Dados do curso",
+    "section": "Referências",
+    "text": "Referências\n\nCañas, J. S., Toro-Gómez, M. P., Sugai, L. S. M., et al. (2023). A dataset for benchmarking Neotropical anuran calls identification in passive acoustic monitoring. Scientific Data, 10, 771. doi:10.1038/s41597-023-02666-2\nPiatti, L. et al. (2026). Depósito de dados e código, Zenodo. doi:10.5281/zenodo.21795898"
   },
   {
     "objectID": "cronograma.html",
@@ -161,32 +294,144 @@
     "text": "Versão de 1 dia\nSem escuta ao vivo e sem calibração bayesiana. Pressupõe a instalação conferida antes do curso e usa os dados do curso; dados próprios só para quem chegar com o export do sheepdog pronto.\n\n\n\n\n\n\n\nHorário\nBloco\n\n\n\n\n08:30–09:15\nAula: escore não é probabilidade; falsos positivos e ocupação; o modelo de múltiplos métodos\n\n\n09:15–10:30\nsheepdog: desenhos de amostragem e select_clips(); demonstração do run_app()\n\n\n10:30–10:45\nCafé\n\n\n10:45–12:15\nsheepdog: calibração com os clipes do AnuraSet já validados pelos rótulos fortes; limiares; export_occupancy_data()\n\n\n12:15–13:30\nAlmoço (ajustes rodando)\n\n\n13:30–15:00\ncrywolf: fp_occu() de taxa constante no curiango; convergência e fp_ppc()\n\n\n15:00–15:15\nCafé\n\n\n15:15–16:30\ncrywolf: fp = ~ x, LOO, predição; fp_review_priority() e a segunda rodada\n\n\n16:30–17:00\nDiscussão e mapa das extensões"
   },
   {
-    "objectID": "dados.html",
-    "href": "dados.html",
-    "title": "Dados do curso",
+    "objectID": "index.html",
+    "href": "index.html",
+    "title": "Falsos positivos em monitoramento acústico passivo",
     "section": "",
-    "text": "O curso usa um conjunto de dados para cada etapa, porque nenhum depósito público reúne áudio, saída do BirdNET, validação e desenho de ocupação."
+    "text": "Mini-curso prático de 2 dias (ou 1 dia) para quem já faz monitoramento acústico passivo (PAM) e já roda o BirdNET. O curso segue um pipeline completo:\nCada participante sai com o pipeline rodado nos próprios dados ou num conjunto público equivalente, o recorte do AnuraSet."
   },
   {
-    "objectID": "dados.html#recorte-do-anuraset",
-    "href": "dados.html#recorte-do-anuraset",
-    "title": "Dados do curso",
-    "section": "Recorte do AnuraSet",
-    "text": "Recorte do AnuraSet\nO AnuraSet (Cañas et al. 2023) tem 1.612 gravações de 1 minuto de 4 sítios no Brasil, com rótulos fortes (início e fim de cada canto) para 42 espécies de anuros. Nenhuma dessas espécies está no modelo pré-treinado do BirdNET. Por isso o recorte traz um classificador customizado treinado sobre o BirdNET 3.0.\nEspécies-alvo, escolhidas por aparecerem em mais de um sítio:\n\n\n\nEspécie\nCódigo\n\n\n\n\nPhysalaemus cuvieri\nPHYCUV\n\n\nDendropsophus minutus\nDENMIN\n\n\nLeptodactylus latrans\nLEPLAT\n\n\nBoana faber\nBOAFAB\n\n\n\nComo o recorte foi feito:\n\nAs gravações anotadas de cada sítio foram sorteadas em duas metades disjuntas, treino e curso.\nDa metade de treino saíram janelas de 3 s das quatro espécies e de ruído (incluindo outras espécies de anuros). Com elas foi treinado o classificador customizado no BirdNET-Analyzer 3.0.0.\nO classificador analisou a metade do curso. As tabelas de seleção, o áudio e o gabarito (rótulos fortes das quatro espécies) formam o pacote do curso.\n\nComo o gabarito é conhecido, os participantes podem comparar a própria validação com a do especialista e ver a calibração recuperar a precisão real.\nO AnuraSet tem só 4 sítios: serve para escuta e calibração, não para um modelo de ocupação entre sítios. A ocupação fica com o curiango.\n[A DEFINIR: link do pacote de dados (asset de release), tamanho e contagens finais, depois de rodar os scripts em data-raw/.]"
+    "objectID": "index.html#público",
+    "href": "index.html#público",
+    "title": "Falsos positivos em monitoramento acústico passivo",
+    "section": "Público",
+    "text": "Público\n\nExperiência com PAM e com a saída do BirdNET, seja do modelo pré-treinado ou de um classificador customizado.\nR básico, no estilo tidyverse.\nIdealmente, dados próprios: tabelas de seleção do BirdNET, áudio de alguns sítios e uma tabela de sítios com covariáveis.\n\nNão é um curso de introdução à bioacústica nem ao R."
   },
   {
-    "objectID": "dados.html#referências",
-    "href": "dados.html#referências",
-    "title": "Dados do curso",
-    "section": "Referências",
-    "text": "Referências\n\nCañas, J. S., Toro-Gómez, M. P., Sugai, L. S. M., et al. (2023). A dataset for benchmarking Neotropical anuran calls identification in passive acoustic monitoring. Scientific Data, 10, 771. doi:10.1038/s41597-023-02666-2\nPiatti, L. et al. (2026). Depósito de dados e código, Zenodo. doi:10.5281/zenodo.21795898"
+    "objectID": "index.html#pacotes",
+    "href": "index.html#pacotes",
+    "title": "Falsos positivos em monitoramento acústico passivo",
+    "section": "Pacotes",
+    "text": "Pacotes\n\n\n\nPacote\nO que faz\nInstalação\n\n\n\n\nsheepdog\nAmostragem, validação e calibração de detecções do BirdNET\nCRAN\n\n\ncrywolf\nModelos bayesianos de ocupação com falsos positivos, em Stan via cmdstanr\nR-universe\n\n\n\nVeja a preparação antes do curso: o CmdStan precisa estar instalado e testado."
+  },
+  {
+    "objectID": "index.html#instrutores",
+    "href": "index.html#instrutores",
+    "title": "Falsos positivos em monitoramento acústico passivo",
+    "section": "Instrutores",
+    "text": "Instrutores\nDiogo B. Provete. [A DEFINIR: afiliação e demais instrutores]"
+  },
+  {
+    "objectID": "praticas/02-desenho-amostral.html",
+    "href": "praticas/02-desenho-amostral.html",
+    "title": "Prática 2: desenho da amostra de validação",
+    "section": "",
+    "text": "Escolher quais detecções validar e quantas. O desenho define o que a validação permite estimar: uma amostra só com os escores mais altos serve para retreinar o classificador, mas não estima a taxa de falsos positivos.\nFunções: select_clips(), extract_validation_clips(), cut_clips(), calibration_effort(). Vinhetas: Choosing a sampling design, How many clips should I validate?.\n\nlibrary(sheepdog)\nlibrary(dplyr)\n\n# ⚙️ Mesma trilha da prática 1\ndir_birdnet &lt;- \"anuraset-curso/birdnet\"\ndir_audio   &lt;- \"anuraset-curso/audio\"\n# dir_birdnet &lt;- \"caminho/para/saidas_birdnet\"; dir_audio &lt;- \"caminho/para/audio\"\n\ndet &lt;- read_selection_tables(dir_birdnet)\nrec &lt;- readr::read_csv(\"validacao/recordings.csv\", show_col_types = FALSE)\nlimiar &lt;- 0.5   # limiar de trabalho; revisto na prática 4"
+  },
+  {
+    "objectID": "praticas/02-desenho-amostral.html#objetivo",
+    "href": "praticas/02-desenho-amostral.html#objetivo",
+    "title": "Prática 2: desenho da amostra de validação",
+    "section": "",
+    "text": "Escolher quais detecções validar e quantas. O desenho define o que a validação permite estimar: uma amostra só com os escores mais altos serve para retreinar o classificador, mas não estima a taxa de falsos positivos.\nFunções: select_clips(), extract_validation_clips(), cut_clips(), calibration_effort(). Vinhetas: Choosing a sampling design, How many clips should I validate?.\n\nlibrary(sheepdog)\nlibrary(dplyr)\n\n# ⚙️ Mesma trilha da prática 1\ndir_birdnet &lt;- \"anuraset-curso/birdnet\"\ndir_audio   &lt;- \"anuraset-curso/audio\"\n# dir_birdnet &lt;- \"caminho/para/saidas_birdnet\"; dir_audio &lt;- \"caminho/para/audio\"\n\ndet &lt;- read_selection_tables(dir_birdnet)\nrec &lt;- readr::read_csv(\"validacao/recordings.csv\", show_col_types = FALSE)\nlimiar &lt;- 0.5   # limiar de trabalho; revisto na prática 4"
+  },
+  {
+    "objectID": "praticas/02-desenho-amostral.html#quatro-desenhos",
+    "href": "praticas/02-desenho-amostral.html#quatro-desenhos",
+    "title": "Prática 2: desenho da amostra de validação",
+    "section": "1. Quatro desenhos",
+    "text": "1. Quatro desenhos\n\n\n\n\n\n\n\n\nDesenho\nSorteia\nServe para\n\n\n\n\n\"top\"\nos maiores escores por sítio × espécie × noite × hora\nretreinar; ver se a espécie ocorre\n\n\n\"random_detections\"\nocasiões com detecção acima do limiar, ao acaso\nestimar precisão e falsos positivos; calibrar\n\n\n\"random_recordings\"\ngravações inteiras, ao acaso, com ou sem detecção\nestimar também os falsos negativos\n\n\n\"score_bands\"\ndetecções ao acaso dentro de faixas de escore\ncalibrar com clipes em toda a faixa de escores\n\n\n\nCada linha do manifesto traz inclusion_prob, a probabilidade de o clipe ter sido sorteado. É ela que permite ponderar as estimativas depois.\n\nTop-score\n\ntop &lt;- select_clips(det, sampling_mode = \"top\", n_top = 1,\n                    min_confidence = limiar, max_per_species = 20)\ncount(top, site, species_code)\nsummary(top$confidence)\n\n\n\nDetecções ao acaso\nA ocasião é a gravação (occasion_unit = \"file\"). O sorteio é de ocasiões: target_total é o número de ocasiões por sítio, divididas entre as espécies. Cada ocasião sorteada leva à escuta todas as suas detecções acima do limiar, para que a precisão da ocasião seja conhecida. Por isso o número de clipes é maior que target_total.\n\nrd &lt;- select_clips(det, sampling_mode = \"random_detections\",\n                   occasion_unit = \"file\", threshold = limiar,\n                   n_top = 1, target_total = 5, seed = 2026)\ncount(rd, site, species_code)   # clipes\nn_distinct(rd$occasion_id)       # ocasiões\nsummary(rd$inclusion_prob)\n\n\n\nFaixas de escore\n\nsb &lt;- select_clips(det, sampling_mode = \"score_bands\", n_top = 2,\n                   strata = \"site_species\",\n                   score_breaks = c(0.1, 0.4, 0.7, 1))\nsb |&gt;\n  mutate(faixa = cut(confidence, c(0.1, 0.4, 0.7, 1), include.lowest = TRUE,\n                     right = FALSE)) |&gt;\n  count(species_code, faixa)\n\n\n\nGravações ao acaso\n\nrr &lt;- select_clips(det, sampling_mode = \"random_recordings\",\n                   recordings = \"validacao/recordings.csv\",\n                   recording_fraction = 0.05, seed = 2026,\n                   recording_duration = 60)  # AnuraSet: gravações de 1 min;\n                                             # com seus dados, omita e o\n                                             # sheepdog lê a duração do áudio\ncount(rr, site)"
+  },
+  {
+    "objectID": "praticas/02-desenho-amostral.html#o-que-cada-desenho-vê",
+    "href": "praticas/02-desenho-amostral.html#o-que-cada-desenho-vê",
+    "title": "Prática 2: desenho da amostra de validação",
+    "section": "2. O que cada desenho “vê”",
+    "text": "2. O que cada desenho “vê”\nCompare a distribuição dos escores nos desenhos com a de todas as detecções acima do limiar. O desenho ao acaso, ponderado por 1 / inclusion_prob, reproduz a distribuição de todas as detecções; o top-score não.\n\nacima &lt;- filter(det, confidence &gt;= limiar)\nbind_rows(\n  todas  = summarise(acima, mediana = median(confidence)),\n  top    = summarise(top, mediana = median(confidence)),\n  acaso  = summarise(rd, mediana = weighted.mean(confidence, 1 / inclusion_prob)),\n  .id = \"conjunto\"\n)\n\n\n\n\n\n\n\nImportanteRegra prática\n\n\n\nPara estimar falsos positivos e calibrar, use um desenho aleatório. O top-score superestima a precisão porque só olha os clipes mais fáceis."
+  },
+  {
+    "objectID": "praticas/02-desenho-amostral.html#quantos-clipes-validar",
+    "href": "praticas/02-desenho-amostral.html#quantos-clipes-validar",
+    "title": "Prática 2: desenho da amostra de validação",
+    "section": "3. Quantos clipes validar?",
+    "text": "3. Quantos clipes validar?\ncalibration_effort() mostra como a qualidade da calibração (AUC por validação cruzada) cresce com o número de clipes revisados por sítio × espécie. Como ainda não temos validação própria, usamos as validações simuladas que vêm no sheepdog.\n\nex &lt;- system.file(\"extdata\", \"example\", package = \"sheepdog\")\nval_ex &lt;- read_validations(list.files(file.path(ex, \"validation\"),\n                                      full.names = TRUE))\nmodelos &lt;- calibration_models()\nesforco &lt;- calibration_effort(val_ex, modelos$m0_global,\n                              n_train = c(5, 10, 15, 20, 25), n_reps = 15)\nesforco\n\nO ponto em que a curva se achata é o esforço mínimo razoável por célula."
+  },
+  {
+    "objectID": "praticas/02-desenho-amostral.html#cortar-os-clipes",
+    "href": "praticas/02-desenho-amostral.html#cortar-os-clipes",
+    "title": "Prática 2: desenho da amostra de validação",
+    "section": "4. Cortar os clipes",
+    "text": "4. Cortar os clipes\nCom o desenho escolhido, corte os clipes para a escuta da prática 3. A meta é de 60 a 100 clipes por pessoa. Simule primeiro: simulate = TRUE confere os caminhos sem escrever nada e mostra quantos clipes sairiam. Ajuste target_total até cair nessa faixa.\n\nextract_validation_clips(dir_birdnet, \"validacao/rodada1\",\n                         sampling_mode = \"random_detections\",\n                         occasion_unit = \"file\", threshold = limiar,\n                         n_top = 1, target_total = 5, seed = 2026,\n                         simulate = TRUE) |&gt;\n  nrow()\n\nSe tudo estiver certo, rode de novo com simulate = FALSE. A função escreve validacao/rodada1/clip_manifest.csv e uma pasta de clipes por espécie.\n\nextract_validation_clips(dir_birdnet, \"validacao/rodada1\",\n                         sampling_mode = \"random_detections\",\n                         occasion_unit = \"file\", threshold = limiar,\n                         n_top = 1, target_total = 5, seed = 2026,\n                         make_zip = FALSE,\n                         classifier = \"AnuraSet 4 spp., BirdNET-Analyzer 3.0.0\")\nlist.files(\"validacao/rodada1\", recursive = TRUE) |&gt; head()\n\nPara a concordância entre revisores (prática 3): cada dupla corta também um conjunto pequeno (cerca de 20 clipes) e idêntico, com a mesma semente:\n\nextract_validation_clips(dir_birdnet, \"validacao/dupla\",\n                         sampling_mode = \"random_detections\",\n                         occasion_unit = \"file\", threshold = limiar,\n                         n_top = 1, target_total = 1, seed = 1,\n                         make_zip = FALSE)"
+  },
+  {
+    "objectID": "praticas/02-desenho-amostral.html#para-discutir",
+    "href": "praticas/02-desenho-amostral.html#para-discutir",
+    "title": "Prática 2: desenho da amostra de validação",
+    "section": "Para discutir",
+    "text": "Para discutir\n\nSeu objetivo é saber se a espécie ocorre num sítio, ou estimar a ocupação num gradiente? Que desenho atende cada um?\nCom os seus clipes e 16 células (4 sítios × 4 espécies), quantos caem em cada célula? É suficiente pela curva de esforço?\nEstratificar pela covariável de interesse (por exemplo, umidade) muda o quê? Veja strata e covariates em ?select_clips."
+  },
+  {
+    "objectID": "praticas/04-calibracao.html",
+    "href": "praticas/04-calibracao.html",
+    "title": "Prática 4: calibração dos escores e limiares",
+    "section": "",
+    "text": "Transformar o escore do BirdNET em probabilidade de a detecção ser verdadeira, com modelos logísticos hierárquicos ajustados aos clipes revisados, e escolher limiares a partir dessa probabilidade.\nFunções: read_validations(), calibration_models(), compare_calibration_models(), select_calibration_model(), fit_calibration(), plot_calibration(), precision_by_bin(), suggest_thresholds(), score_detections(), calibrated_thresholds(). Vinhetas: Calibrating confidence scores, Bayesian calibration with brms (opcional).\n\nlibrary(sheepdog)\nlibrary(dplyr)\nlibrary(ggplot2)\n\ndir_birdnet &lt;- \"anuraset-curso/birdnet\"   # ⚙️ ou a pasta dos seus dados\ndet &lt;- read_selection_tables(dir_birdnet)"
+  },
+  {
+    "objectID": "praticas/04-calibracao.html#objetivo",
+    "href": "praticas/04-calibracao.html#objetivo",
+    "title": "Prática 4: calibração dos escores e limiares",
+    "section": "",
+    "text": "Transformar o escore do BirdNET em probabilidade de a detecção ser verdadeira, com modelos logísticos hierárquicos ajustados aos clipes revisados, e escolher limiares a partir dessa probabilidade.\nFunções: read_validations(), calibration_models(), compare_calibration_models(), select_calibration_model(), fit_calibration(), plot_calibration(), precision_by_bin(), suggest_thresholds(), score_detections(), calibrated_thresholds(). Vinhetas: Calibrating confidence scores, Bayesian calibration with brms (opcional).\n\nlibrary(sheepdog)\nlibrary(dplyr)\nlibrary(ggplot2)\n\ndir_birdnet &lt;- \"anuraset-curso/birdnet\"   # ⚙️ ou a pasta dos seus dados\ndet &lt;- read_selection_tables(dir_birdnet)"
+  },
+  {
+    "objectID": "praticas/04-calibracao.html#juntar-as-validações",
+    "href": "praticas/04-calibracao.html#juntar-as-validações",
+    "title": "Prática 4: calibração dos escores e limiares",
+    "section": "1. Juntar as validações",
+    "text": "1. Juntar as validações\nUma pessoa revisou de 60 a 100 clipes: pouco para 16 células (sítio × espécie). Na sala, juntamos as validações de todos numa pasta compartilhada. Cada arquivo validation_by_clip.csv entra com o nome de quem revisou.\n\narquivos &lt;- list.files(\"validacao\", \"validation_by_clip\\\\.csv$\",\n                       recursive = TRUE, full.names = TRUE)\narquivos\n\nval &lt;- read_validations(arquivos)\nval |&gt;\n  summarise(clipes = n(), precisao = mean(tp), .by = c(site, species)) |&gt;\n  arrange(species, site)\n\nread_validations() devolve uma linha por clipe revisado com tp (1 = verdadeiro, 0 = falso), o escore e o logito do escore (logit_conf), que é o preditor dos modelos.\n\n\n\n\n\n\nNotaSem validações suficientes?\n\n\n\nNa trilha do curso, a seção 5 monta uma validação grande a partir do gabarito. Na trilha “exemplo”, use read_validations(list.files(file.path(system.file(\"extdata\", \"example\", package = \"sheepdog\"), \"validation\"), full.names = TRUE))."
+  },
+  {
+    "objectID": "praticas/04-calibracao.html#precisão-por-faixa-de-escore",
+    "href": "praticas/04-calibracao.html#precisão-por-faixa-de-escore",
+    "title": "Prática 4: calibração dos escores e limiares",
+    "section": "2. Precisão por faixa de escore",
+    "text": "2. Precisão por faixa de escore\nAntes de modelar, a descrição: a fração de positivos em cada faixa de escore, por sítio e espécie. Faixas com menos de min_n clipes ficam marcadas como pouco sustentadas.\n\nval_tab &lt;- purrr::map(arquivos, readr::read_csv, show_col_types = FALSE) |&gt;\n  purrr::list_rbind()\nprec &lt;- precision_by_bin(val_tab, min_n = 15)\nplot_precision(prec, target_precision = 0.90, min_n = 15)\nsuggest_thresholds(val_tab, target_precision = 0.90, min_n = 15)\n\nNA em suggest_thresholds() quer dizer que nenhum corte atingiu a precisão alvo com os clipes revisados: falta validação nessa célula."
+  },
+  {
+    "objectID": "praticas/04-calibracao.html#comparar-modelos-de-calibração",
+    "href": "praticas/04-calibracao.html#comparar-modelos-de-calibração",
+    "title": "Prática 4: calibração dos escores e limiares",
+    "section": "3. Comparar modelos de calibração",
+    "text": "3. Comparar modelos de calibração\ncalibration_models() traz uma escada de modelos: do global (uma curva para tudo) até curvas que variam por espécie, por sítio e por sítio × espécie. A comparação é por validação cruzada.\n\nmodelos &lt;- calibration_models()\ncv &lt;- compare_calibration_models(val, modelos, k_folds = 5, seed = 2026)\ncv |&gt; select(model, auc_mean, logloss_mean, logloss_sd, cal_slope, prop_singular)\n\nescolhido &lt;- select_calibration_model(cv, \"one_se_logloss\", k_folds = 5)\nescolhido\n\nA regra \"one_se_logloss\" escolhe o modelo mais simples cujo log-loss está a um erro padrão do melhor. Com poucos dados, ela evita curvas sobreajustadas."
+  },
+  {
+    "objectID": "praticas/04-calibracao.html#ajustar-e-olhar-a-curva",
+    "href": "praticas/04-calibracao.html#ajustar-e-olhar-a-curva",
+    "title": "Prática 4: calibração dos escores e limiares",
+    "section": "4. Ajustar e olhar a curva",
+    "text": "4. Ajustar e olhar a curva\n\nfit &lt;- fit_calibration(val, modelos[[escolhido]])\nplot_calibration(fit, val, p_min = 0.95, model_name = escolhido)\n\nO escore a partir do qual a probabilidade de a detecção ser verdadeira passa de 0,95, por sítio e espécie:\n\npontuadas &lt;- score_detections(det, fit, min_confidence = 0.1)\ncalibrated_thresholds(fit, target = 0.95, scored = pontuadas)\n\n\n\n\n\n\n\nImportanteAntes de confiar na curva\n\n\n\nConfira se o modelo ajustou bem (prop_singular, cal_slope perto de 1) e quantos falsos positivos cada espécie teve. Com poucos falsos positivos numa espécie, a curva dela é mal determinada; veja calibration_quality()."
+  },
+  {
+    "objectID": "praticas/04-calibracao.html#trilha-do-curso-a-curva-verdadeira",
+    "href": "praticas/04-calibracao.html#trilha-do-curso-a-curva-verdadeira",
+    "title": "Prática 4: calibração dos escores e limiares",
+    "section": "5. Trilha do curso: a curva verdadeira",
+    "text": "5. Trilha do curso: a curva verdadeira\nCom o gabarito, sabemos a verdade de todas as detecções, não só das revisadas. Isso permite ver a curva de calibração verdadeira e comparar com a estimada a partir de uns poucos clipes.\n\ngabarito &lt;- readr::read_csv(\"anuraset-curso/gabarito.csv\", show_col_types = FALSE)\n\ndet_v &lt;- det |&gt;\n  mutate(det_id = row_number(),\n         recording = tools::file_path_sans_ext(basename(begin_path)),\n         code = sub(\".*_\", \"\", species_code),\n         ini = file_offset, fim = file_offset + 3)\n\nverdadeiras &lt;- det_v |&gt;\n  select(det_id, recording, code, ini, fim) |&gt;\n  inner_join(gabarito, by = c(\"recording\", \"code\"),\n             relationship = \"many-to-many\") |&gt;\n  filter(start &lt; fim, end &gt; ini) |&gt;\n  distinct(det_id)\n\ndet_v &lt;- mutate(det_v, tp = as.integer(det_id %in% verdadeiras$det_id))\n\ndet_v |&gt;\n  mutate(faixa = cut(confidence, seq(0.1, 1, by = 0.1), include.lowest = TRUE)) |&gt;\n  summarise(n = n(), precisao_verdadeira = mean(tp), .by = c(code, faixa)) |&gt;\n  arrange(code, faixa)\n\nSobreponha a curva verdadeira (pontos) à estimada (linha) de cada espécie:\n\n# score_detections() usa o código da pasta de cada espécie (ex.: \"phy_cuv\");\n# o gabarito usa o código do AnuraSet (ex.: \"PHYCUV\")\ncodigos &lt;- tibble(species = c(\"phy_cuv\", \"den_min\", \"lep_lat\", \"boa_fab\"),\n                  code    = c(\"PHYCUV\", \"DENMIN\", \"LEPLAT\", \"BOAFAB\"))\nestimada &lt;- inner_join(pontuadas, codigos, by = \"species\")\n\nggplot() +\n  stat_summary_bin(data = det_v, aes(confidence, tp), fun = mean,\n                   breaks = seq(0.1, 1, by = 0.1), geom = \"point\") +\n  geom_smooth(data = estimada, aes(confidence, p_tp), se = FALSE,\n              method = \"loess\", formula = y ~ x) +\n  facet_wrap(~ code) +\n  labs(x = \"Escore do BirdNET\", y = \"Probabilidade de ser verdadeira\") +\n  theme_minimal()"
+  },
+  {
+    "objectID": "praticas/04-calibracao.html#para-discutir",
+    "href": "praticas/04-calibracao.html#para-discutir",
+    "title": "Prática 4: calibração dos escores e limiares",
+    "section": "Para discutir",
+    "text": "Para discutir\n\nA curva estimada com os clipes da turma chega perto da verdadeira? Onde erra mais: escores baixos ou altos? Em que espécies?\nO limiar que dá precisão 0,95 é o mesmo em todos os sítios? O que isso significa para um limiar único no estudo todo?\nQuantos clipes a mais você revisaria, e em que células, para melhorar a curva? (Volte à curva de esforço da prática 2.)"
   },
   {
     "objectID": "praticas/index.html",
     "href": "praticas/index.html",
     "title": "Práticas",
     "section": "",
-    "text": "Cada prática tem um script com duas trilhas: seus dados e dados do curso. Os scripts estão em construção; a lista abaixo segue o cronograma.\n\n\n\n\n\n\n\n\nPrática\nTema\nPacote\n\n\n\n\n1\nLer as saídas do BirdNET e inventariar as gravações\nsheepdog\n\n\n2\nDesenho da amostra de validação\nsheepdog\n\n\n3\nEscuta e concordância entre revisores\nsheepdog\n\n\n4\nCalibração dos escores e limiares\nsheepdog\n\n\n5\nHistóricos de detecção e exportação para o crywolf\nsheepdog\n\n\n6\nAjuste do modelo de taxa constante\ncrywolf\n\n\n7\nConvergência e checagens preditivas\ncrywolf\n\n\n8\nModelar a taxa de falsos positivos; LOO; predição\ncrywolf\n\n\n9\nSegunda rodada dirigida, quanto verificar, limiar\ncrywolf + sheepdog"
+    "text": "Cada prática tem três trilhas com o mesmo código: dados do curso (o recorte do AnuraSet), seus dados e exemplo (dados simulados que vêm no sheepdog, sem áudio, para quem estiver sem internet). A ordem segue o cronograma. As práticas 6 a 9 (crywolf) estão em construção.\n\n\n\nPrática\nTema\nPacote\n\n\n\n\n1\nLer as saídas do BirdNET e inventariar as gravações\nsheepdog\n\n\n2\nDesenho da amostra de validação\nsheepdog\n\n\n3\nEscuta e concordância entre revisores\nsheepdog\n\n\n4\nCalibração dos escores e limiares\nsheepdog\n\n\n5\nHistóricos de detecção e exportação para o crywolf\nsheepdog\n\n\n6\nAjuste do modelo de taxa constante\ncrywolf\n\n\n7\nConvergência e checagens preditivas\ncrywolf\n\n\n8\nModelar a taxa de falsos positivos; LOO; predição\ncrywolf\n\n\n9\nSegunda rodada dirigida, quanto verificar, limiar\ncrywolf + sheepdog"
   },
   {
     "objectID": "slides/01-escore-e-falsos-positivos.html#o-problema",
