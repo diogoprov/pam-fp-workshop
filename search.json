@@ -168,6 +168,13 @@
     "text": "Se você precisa de um limiar\n\n\n\nsuggest_thresholds(): menor escore em que a precisão ponderada atinge a meta, por sítio × espécie.\nthreshold_bootstrap(): intervalo e limiar conservador.\nwarning_signs(): heterogeneidade que o modelo ecológico terá de absorver."
   },
   {
+    "objectID": "slides/01-escore-e-falsos-positivos.html#escolher-conferir-e-relatar-um-limiar",
+    "href": "slides/01-escore-e-falsos-positivos.html#escolher-conferir-e-relatar-um-limiar",
+    "title": "Do escore à probabilidade",
+    "section": "Escolher, conferir e relatar um limiar",
+    "text": "Escolher, conferir e relatar um limiar\n\nFixe o limiar na ocasião do modelo ecológico, não na janela de 3 s.\nSorteie a revisão com probabilidade de inclusão conhecida; faixas de escore são o padrão mais seguro.\nPlaneje o esforço por espécie e conte com uma segunda rodada.\nAnote gravações ao acaso para estimar o teto do recall.\nAjuste mais de um estimador; se discordam perto da meta, desconfie da logística.\nRelate precisão e recall juntos, com o desenho e o número de clipes.\nNão reaproveite limiar ou validação sem conferir.\nSaiba quando abandonar o limiar e usar modelos que tomam o escore ou as detecções confirmadas.\n\n\nAdaptado de Sugai, Piatti & Provete (em preparação), Box 2."
+  },
+  {
     "objectID": "slides/01-escore-e-falsos-positivos.html#das-detecções-às-noites",
     "href": "slides/01-escore-e-falsos-positivos.html#das-detecções-às-noites",
     "title": "Do escore à probabilidade",
@@ -193,7 +200,7 @@
     "href": "slides/01-escore-e-falsos-positivos.html#referências",
     "title": "Do escore à probabilidade",
     "section": "Referências",
-    "text": "Referências\n\nCañas, J. S. et al. (2023). A dataset for benchmarking Neotropical anuran calls identification in passive acoustic monitoring. Scientific Data, 10, 771. doi:10.1038/s41597-023-02666-2\nKahl, S. et al. (2021). BirdNET: A deep learning solution for avian diversity monitoring. Ecological Informatics, 61, 101236. doi:10.1016/j.ecoinf.2021.101236\nPiatti, L. et al. (2026). Methodological choices influence ecological inference in passive acoustic monitoring of a Neotropical nightjar. Journal of Avian Biology, 2026, e03737. doi:10.1002/jav.03737\nProvete, D. B., Piatti, L. & Sugai, L. S. M. (2026). sheepdog: probability-based validation and Bayesian calibration of automated acoustic detections for occupancy models. EcoEvoRxiv. doi:10.32942/x2h99s\nWood, C. M. & Kahl, S. (2024). Guidelines for appropriate use of BirdNET scores and other detector outputs. Journal of Ornithology, 165, 777–782. doi:10.1007/s10336-024-02144-5"
+    "text": "Referências\n\nCañas, J. S. et al. (2023). A dataset for benchmarking Neotropical anuran calls identification in passive acoustic monitoring. Scientific Data, 10, 771. doi:10.1038/s41597-023-02666-2\nKahl, S. et al. (2021). BirdNET: A deep learning solution for avian diversity monitoring. Ecological Informatics, 61, 101236. doi:10.1016/j.ecoinf.2021.101236\nPiatti, L. et al. (2026). Methodological choices influence ecological inference in passive acoustic monitoring of a Neotropical nightjar. Journal of Avian Biology, 2026, e03737. doi:10.1002/jav.03737\nProvete, D. B., Piatti, L. & Sugai, L. S. M. (2026). sheepdog: probability-based validation and Bayesian calibration of automated acoustic detections for occupancy models. EcoEvoRxiv. doi:10.32942/x2h99s\nSugai, L. S. M., Piatti, L. & Provete, D. B. (em preparação). Manuscrito sobre a escolha de limiares de escore em monitoramento acústico.\nWood, C. M. & Kahl, S. (2024). Guidelines for appropriate use of BirdNET scores and other detector outputs. Journal of Ornithology, 165, 777–782. doi:10.1007/s10336-024-02144-5"
   },
   {
     "objectID": "praticas/index.html",
