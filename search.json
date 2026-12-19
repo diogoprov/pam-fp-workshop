@@ -42,6 +42,13 @@
     "text": "Outras extensões\n\nDetecção que depende da abundância: fp_occu_rn() (Royle-Nichols).\nEfeitos aleatórios de sítio na taxa de falsos positivos (random_fp = TRUE) e na detecção (random_det = TRUE).\nSem limiar: modelos que usam o escore direto, como o de escore contínuo (Rhinehart et al. 2022) e o de classificação-ocupação (Ogawa et al. 2025).\nComparar com o unmarked: fp_to_unmarked() e a vinheta Coming from unmarked::occuFP."
   },
   {
+    "objectID": "slides/03-relatar-e-estender.html#o-limiar-ainda-pesa-mesmo-modelando-os-falsos-positivos",
+    "href": "slides/03-relatar-e-estender.html#o-limiar-ainda-pesa-mesmo-modelando-os-falsos-positivos",
+    "title": "Relatar e estender",
+    "section": "O limiar ainda pesa, mesmo modelando os falsos positivos",
+    "text": "O limiar ainda pesa, mesmo modelando os falsos positivos\n\n\nKatsis et al. (2025), Sci. Rep., Fig. 3, CC BY 4.0. Em cima, sem verificação; embaixo, com os 10 arquivos de maior escore de cada sítio verificados. Tracejado: ocupação da amostra.\n\n\nOs autores apontam a sensibilidade ao limiar como o principal limite prático dos modelos de falsos positivos. Ligar à Aula 2: fp_threshold_sweep() no crywolf mostra essa curva para os seus dados."
+  },
+  {
     "objectID": "slides/03-relatar-e-estender.html#clínica-o-seu-desenho",
     "href": "slides/03-relatar-e-estender.html#clínica-o-seu-desenho",
     "title": "Relatar e estender",
@@ -60,7 +67,7 @@
     "href": "slides/03-relatar-e-estender.html#referências",
     "title": "Relatar e estender",
     "section": "Referências",
-    "text": "Referências\n\nDavis, A. J. & Kay, S. (2023). Writing statistical methods for ecologists. Ecosphere, 14, e4539. doi:10.1002/ecs2.4539\nKruschke, J. K. (2021). Bayesian analysis reporting guidelines. Nature Human Behaviour, 5, 1282–1291. doi:10.1038/s41562-021-01177-7\nOgawa, R. et al. (2025). A classification-occupancy model based on automatically identified species data. Ecology, 106, e70086. doi:10.1002/ecy.70086\nRhinehart, T. A., Turek, D. & Kitzes, J. (2022). A continuous-score occupancy model that incorporates uncertain machine learning output from autonomous biodiversity surveys. Methods in Ecology and Evolution, 13, 1778–1789. doi:10.1111/2041-210x.13905"
+    "text": "Referências\n\nDavis, A. J. & Kay, S. (2023). Writing statistical methods for ecologists. Ecosphere, 14, e4539. doi:10.1002/ecs2.4539\nKatsis, L. K. D., Rhinehart, T. A., Dorgay, E., Sanchez, E. E., Snaddon, J. L., Doncaster, C. P. & Kitzes, J. (2025). A comparison of statistical methods for deriving occupancy estimates from machine learning outputs. Scientific Reports, 15, 14700. doi:10.1038/s41598-025-95207-3\nKruschke, J. K. (2021). Bayesian analysis reporting guidelines. Nature Human Behaviour, 5, 1282–1291. doi:10.1038/s41562-021-01177-7\nOgawa, R. et al. (2025). A classification-occupancy model based on automatically identified species data. Ecology, 106, e70086. doi:10.1002/ecy.70086\nRhinehart, T. A., Turek, D. & Kitzes, J. (2022). A continuous-score occupancy model that incorporates uncertain machine learning output from autonomous biodiversity surveys. Methods in Ecology and Evolution, 13, 1778–1789. doi:10.1111/2041-210x.13905"
   },
   {
     "objectID": "slides/01-escore-e-falsos-positivos.html#o-caminho-dos-dois-dias",
@@ -133,6 +140,13 @@
     "text": "Por que a probabilidade de inclusão importa\n\nOs modelos que corrigem falsos positivos supõem que os clipes revisados representam as predições.\nIsso só vale quando os clipes foram sorteados num desenho conhecido.\nClipes escolhidos pelo escore, ou depois de ouvir, inflam a precisão.\n\n\nNo curiango, 239 minutos foram acrescentados pelo escore para ter mais presenças. Eles ficaram de fora da calibração, porque a probabilidade de inclusão deles é desconhecida (Provete, Piatti & Sugai 2026)."
   },
   {
+    "objectID": "slides/01-escore-e-falsos-positivos.html#quais-clipes-verificar-muda-a-ocupação",
+    "href": "slides/01-escore-e-falsos-positivos.html#quais-clipes-verificar-muda-a-ocupação",
+    "title": "Do escore à probabilidade",
+    "section": "Quais clipes verificar muda a ocupação",
+    "text": "Quais clipes verificar muda a ocupação\n\n\nKatsis et al. (2025), Sci. Rep., Fig. 4a, CC BY 4.0. Bugio-preto (Alouatta pigra) em Belize. Nenhum, 10 arquivos sorteados ou os 10 de maior escore verificados por sítio; tracejado: ocupação da amostra, estimada com verificação manual extensa.\n\n\nMesmos dados: muda só o modelo e quais arquivos foram verificados. Os autores concluem que, com um classificador muito bom e uma espécie fácil de detectar, ouvir os maiores escores e usar o modelo de ocupação padrão funcionou bem. O ponto para a aula: nos modelos com falsos positivos, a forma de escolher os clipes verificados mexe na estimativa."
+  },
+  {
     "objectID": "slides/01-escore-e-falsos-positivos.html#revisar-em-rodadas",
     "href": "slides/01-escore-e-falsos-positivos.html#revisar-em-rodadas",
     "title": "Do escore à probabilidade",
@@ -200,7 +214,7 @@
     "href": "slides/01-escore-e-falsos-positivos.html#referências",
     "title": "Do escore à probabilidade",
     "section": "Referências",
-    "text": "Referências\n\nCañas, J. S. et al. (2023). A dataset for benchmarking Neotropical anuran calls identification in passive acoustic monitoring. Scientific Data, 10, 771. doi:10.1038/s41597-023-02666-2\nKahl, S. et al. (2021). BirdNET: A deep learning solution for avian diversity monitoring. Ecological Informatics, 61, 101236. doi:10.1016/j.ecoinf.2021.101236\nPiatti, L. et al. (2026). Methodological choices influence ecological inference in passive acoustic monitoring of a Neotropical nightjar. Journal of Avian Biology, 2026, e03737. doi:10.1002/jav.03737\nProvete, D. B., Piatti, L. & Sugai, L. S. M. (2026). sheepdog: probability-based validation and Bayesian calibration of automated acoustic detections for occupancy models. EcoEvoRxiv. doi:10.32942/x2h99s\nSugai, L. S. M., Piatti, L. & Provete, D. B. (em preparação). Manuscrito sobre a escolha de limiares de escore em monitoramento acústico.\nWood, C. M. & Kahl, S. (2024). Guidelines for appropriate use of BirdNET scores and other detector outputs. Journal of Ornithology, 165, 777–782. doi:10.1007/s10336-024-02144-5"
+    "text": "Referências\n\nCañas, J. S. et al. (2023). A dataset for benchmarking Neotropical anuran calls identification in passive acoustic monitoring. Scientific Data, 10, 771. doi:10.1038/s41597-023-02666-2\nKahl, S. et al. (2021). BirdNET: A deep learning solution for avian diversity monitoring. Ecological Informatics, 61, 101236. doi:10.1016/j.ecoinf.2021.101236\nKatsis, L. K. D., Rhinehart, T. A., Dorgay, E., Sanchez, E. E., Snaddon, J. L., Doncaster, C. P. & Kitzes, J. (2025). A comparison of statistical methods for deriving occupancy estimates from machine learning outputs. Scientific Reports, 15, 14700. doi:10.1038/s41598-025-95207-3\nPiatti, L. et al. (2026). Methodological choices influence ecological inference in passive acoustic monitoring of a Neotropical nightjar. Journal of Avian Biology, 2026, e03737. doi:10.1002/jav.03737\nProvete, D. B., Piatti, L. & Sugai, L. S. M. (2026). sheepdog: probability-based validation and Bayesian calibration of automated acoustic detections for occupancy models. EcoEvoRxiv. doi:10.32942/x2h99s\nSugai, L. S. M., Piatti, L. & Provete, D. B. (em preparação). Manuscrito sobre a escolha de limiares de escore em monitoramento acústico.\nWood, C. M. & Kahl, S. (2024). Guidelines for appropriate use of BirdNET scores and other detector outputs. Journal of Ornithology, 165, 777–782. doi:10.1007/s10336-024-02144-5"
   },
   {
     "objectID": "praticas/index.html",

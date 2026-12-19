@@ -207,6 +207,26 @@
 <li><strong>Comparar com o unmarked:</strong> <a href="https://provetelab.org/crywolf/reference/fp_to_unmarked.html" title="crywolf::fp_to_unmarked"><code>fp_to_unmarked()</code></a> e a vinheta <em>Coming from unmarked::occuFP</em>.</li>
 </ul>
 </section>
+<section id="o-limiar-ainda-pesa-mesmo-modelando-os-falsos-positivos" class="slide level2 smaller">
+<h2>O limiar ainda pesa, mesmo modelando os falsos positivos</h2>
+
+<img data-src="figuras/katsis2025_fig3_limiar.png" class="r-stretch quarto-figure quarto-figure-center"><div class="credito">
+<p>Katsis et al.&nbsp;(2025), <em>Sci. Rep.</em>, Fig. 3, CC BY 4.0. Em cima, sem verificação; embaixo, com os 10 arquivos de maior escore de cada sítio verificados. Tracejado: ocupação da amostra.</p>
+</div>
+<aside class="notes">
+<p>Os autores apontam a sensibilidade ao limiar como o principal limite prático dos modelos de falsos positivos. Ligar à Aula 2: fp_threshold_sweep() no crywolf mostra essa curva para os seus dados.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
 <section id="clínica-o-seu-desenho" class="slide level2">
 <h2>Clínica: o seu desenho</h2>
 <p>Para cada participante, em duplas:</p>
@@ -229,6 +249,7 @@
 <h2>Referências</h2>
 <ul>
 <li>Davis, A. J. &amp; Kay, S. (2023). Writing statistical methods for ecologists. <em>Ecosphere</em>, 14, e4539. doi:10.1002/ecs2.4539</li>
+<li>Katsis, L. K. D., Rhinehart, T. A., Dorgay, E., Sanchez, E. E., Snaddon, J. L., Doncaster, C. P. &amp; Kitzes, J. (2025). A comparison of statistical methods for deriving occupancy estimates from machine learning outputs. <em>Scientific Reports</em>, 15, 14700. doi:10.1038/s41598-025-95207-3</li>
 <li>Kruschke, J. K. (2021). Bayesian analysis reporting guidelines. <em>Nature Human Behaviour</em>, 5, 1282–1291. doi:10.1038/s41562-021-01177-7</li>
 <li>Ogawa, R. et al.&nbsp;(2025). A classification-occupancy model based on automatically identified species data. <em>Ecology</em>, 106, e70086. doi:10.1002/ecy.70086</li>
 <li>Rhinehart, T. A., Turek, D. &amp; Kitzes, J. (2022). A continuous-score occupancy model that incorporates uncertain machine learning output from autonomous biodiversity surveys. <em>Methods in Ecology and Evolution</em>, 13, 1778–1789. doi:10.1111/2041-210x.13905</li>
