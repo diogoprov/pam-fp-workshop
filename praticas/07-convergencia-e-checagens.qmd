@@ -1,0 +1,135 @@
+---
+title: "Prática 7: convergência e adequação antes de interpretar"
+subtitle: "Dia 2 · 10:45–12:15 · crywolf"
+execute:
+  eval: false
+---
+
+## Objetivo
+
+Antes de ler qualquer coeficiente, confirmar duas coisas:
+
+1. **o amostrador convergiu**: R-hat, ESS, divergências, traços;
+2. **o modelo reproduz os dados**: checagem preditiva a priori e a
+   posteriori.
+
+**Funções:** `summary()`, `plot()`, `fp_prior_predictive()`, `fp_ppc()`.
+**Vinhetas:** [*Introduction to crywolf*](https://provetelab.org/crywolf/articles/crywolf.html)
+(seções de convergência e checagem preditiva),
+[*Reporting a crywolf analysis*](https://provetelab.org/crywolf/articles/reporting.html).
+
+```{r}
+library(crywolf)
+library(dplyr)
+library(ggplot2)
+# os objetos `d` e `m1` da prática 6
+```
+
+## 1. O que as prioris implicam
+
+A checagem preditiva **a priori** sorteia parâmetros das prioris, simula
+dados com o mesmo desenho e compara com os dados observados. Se os dados
+observados caem fora do que as prioris permitem, as prioris (ou o modelo)
+estão em desacordo com o estudo.
+
+```{r}
+pp <- fp_prior_predictive(d, occ = ~ temp + rh + moon, fp = ~ 1,
+                          random_recorder = FALSE, ndraws = 200, seed = 1)
+pp
+plot(pp)
+```
+
+```{r}
+fp_priors()   # as prioris padrão, na escala logito
+```
+
+No curiango, a ocupação ingênua e as taxas de detecção observadas caem na
+cauda inferior do que as prioris padrão permitem: elas esperam bem mais
+detecções do que o classificador produz. Isso não impede o ajuste, porque os
+dados dominam, mas é o tipo de coisa a reportar e a pensar ao escolher
+prioris para um estudo novo.
+
+## 2. Diagnósticos do amostrador
+
+```{r}
+summary(m1)
+```
+
+O que olhar:
+
+| Diagnóstico | Quer | Se não |
+|---|---|---|
+| R-hat | ≤ 1,01 | cadeias não concordam: mais iterações, reparametrizar, prioris |
+| ESS bulk e tail | > 400 | poucas amostras efetivas: mais iterações |
+| Divergências | 0 | geometria difícil: `adapt_delta = 0.99`, prioris mais informativas |
+
+```{r}
+plot(m1)                                            # intervalos
+plot(m1, type = "trace", pars = c("occ_rh", "fp_gap"))
+plot(m1, type = "rank",  pars = c("occ_rh", "fp_gap"))
+```
+
+### Exercício: ver um ajuste ruim
+
+Rode com poucas iterações e compare R-hat, ESS e os traços com os de `m1`.
+
+```{r}
+m_curto <- fp_occu(d, occ = ~ temp + rh + moon, fp = ~ 1,
+                   chains = 4, parallel_chains = 4, threads_per_chain = 1,
+                   iter_warmup = 50, iter_sampling = 50, seed = 1)
+summary(m_curto)
+plot(m_curto, type = "trace", pars = c("occ_rh", "fp_gap"))
+```
+
+## 3. O modelo reproduz os dados?
+
+`fp_ppc()` sorteia o estado de ocupação de cada sítio da sua condicional,
+simula novos dados e compara uma discrepância por sítio (Freeman-Tukey)
+entre dados observados e simulados. O **p-valor bayesiano** perto de 0,5 é
+bom; perto de 0 ou 1 indica falta de ajuste.
+
+```{r}
+ppc <- fp_ppc(m1, seed = 1)
+ppc
+plot(ppc)
+plot(ppc, type = "counts")
+```
+
+O mesmo para o método verificado:
+
+```{r}
+fp_ppc(m1, method = "verified", seed = 1)
+```
+
+`ppc$y` e `ppc$yrep` são compatíveis com o bayesplot, para outras
+figuras:
+
+```{r}
+bayesplot::ppc_bars(ppc$y, ppc$yrep) +
+  labs(x = "Detecções automáticas por sítio-noite", y = "Sítios-noite")
+```
+
+::: {.callout-warning}
+## No curiango, o modelo de taxa constante falha na checagem
+O p-valor do método automático sai perto de 0: a discrepância dos dados
+observados (cerca de 160) fica acima da dos dados simulados (cerca de 122)
+em quase todos os sorteios. Uma taxa de falsos positivos
+que muda com as condições da noite (prática 8) ou um efeito aleatório de
+sítio na taxa (`random_fp = TRUE`) ou na detecção (`random_det = TRUE`) são
+candidatos. Veja a vinheta
+[*Detection and false positives that vary among sites and occasions*](https://provetelab.org/crywolf/articles/site_effects.html).
+:::
+
+::: {.callout-important}
+## Checagem que passa não prova o modelo
+Um p-valor bayesiano bom diz que o modelo reproduz a discrepância escolhida.
+Não diz que os falsos positivos são constantes ao longo do gradiente. É isso
+que a prática 8 investiga.
+:::
+
+## Para discutir
+
+1. Algum diagnóstico de `m1` pediria mais iterações?
+2. O p-valor do método automático e o do verificado contam a mesma história?
+3. O que você reportaria no artigo sobre convergência e adequação? (Veja a
+   vinheta *Reporting*.)

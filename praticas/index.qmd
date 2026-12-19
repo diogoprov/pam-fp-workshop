@@ -3,10 +3,10 @@ title: "Práticas"
 ---
 
 Cada prática tem três trilhas com o mesmo código: **dados do curso** (o
-recorte do AnuraSet), **seus dados** e **exemplo** (dados simulados que vêm no
+recorte do [AnuraSet](https://soundclim.github.io/anuraweb/)), **seus dados** e **exemplo** (dados simulados que vêm no
 sheepdog, sem áudio, para quem estiver sem internet). A ordem segue o
-[cronograma](../cronograma.qmd). As práticas 6 a 9 (crywolf) estão em
-construção.
+[cronograma](../cronograma.qmd). No dia 2, a trilha do curso usa o curiango
+(Piatti et al. 2026), que vem no crywolf.
 
 | Prática | Tema | Pacote |
 |---|---|---|
@@ -15,7 +15,7 @@ construção.
 | [3](03-escuta-e-concordancia.qmd) | Escuta e concordância entre revisores | sheepdog |
 | [4](04-calibracao.qmd) | Calibração dos escores e limiares | sheepdog |
 | [5](05-historicos-e-exportacao.qmd) | Históricos de detecção e exportação para o crywolf | sheepdog |
-| 6 | Ajuste do modelo de taxa constante | crywolf |
-| 7 | Convergência e checagens preditivas | crywolf |
-| 8 | Modelar a taxa de falsos positivos; LOO; predição | crywolf |
-| 9 | Segunda rodada dirigida, quanto verificar, limiar | crywolf + sheepdog |
+| [6](06-modelo-taxa-constante.qmd) | Ajuste do modelo de taxa constante | crywolf |
+| [7](07-convergencia-e-checagens.qmd) | Convergência e checagens preditivas | crywolf |
+| [8](08-taxa-fp-loo-predicao.qmd) | Modelar a taxa de falsos positivos; LOO; predição | crywolf |
+| [9](09-fechar-o-ciclo.qmd) | Segunda rodada dirigida, quanto verificar, limiar | crywolf + sheepdog |

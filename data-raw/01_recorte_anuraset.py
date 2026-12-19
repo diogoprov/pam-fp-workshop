@@ -139,9 +139,12 @@ for ev in alvo.itertuples():
                         "classe": f"{TARGETS[ev.code]}_{ev.code}", "start": round(s, 3)})
 win = pd.DataFrame(windows).drop_duplicates(["recording", "classe", "start"])
 
-# Equilibrar: no máximo MAX_WIN_CLASSE janelas por espécie, sorteadas.
-win = (win.groupby("classe", group_keys=False)
-          .apply(lambda d: d.sample(n=min(len(d), MAX_WIN_CLASSE), random_state=SEED)))
+# Equilibrar: no máximo MAX_WIN_CLASSE janelas por espécie, sorteadas
+# (embaralha e pega as primeiras de cada classe; groupby().apply() descartaria
+# a coluna `classe` no pandas atual).
+win = (win.sample(frac=1, random_state=SEED)
+          .groupby("classe")
+          .head(MAX_WIN_CLASSE))
 
 # Noise: janelas que não se sobrepõem a nenhum evento das espécies-alvo.
 # Podem conter outras espécies de anuros: é isso que o classificador precisa

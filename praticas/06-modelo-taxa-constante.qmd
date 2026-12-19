@@ -1,0 +1,178 @@
+---
+title: "Prática 6: o modelo de ocupação com falsos positivos de taxa constante"
+subtitle: "Dia 2 · 09:30–10:30 · crywolf"
+execute:
+  eval: false
+---
+
+## Objetivo
+
+Montar os dados do desenho de múltiplos métodos e ajustar o primeiro modelo:
+ocupação com covariáveis, detecção verdadeira constante e **taxa de falsos
+positivos constante**.
+
+**Funções:** `fp_read_sheepdog()`, `fp_aggregate()`, `fp_data()`,
+`fp_occu()`, `coef()`.
+**Vinhetas:** [*Introduction to crywolf*](https://provetelab.org/crywolf/articles/crywolf.html),
+[*Case study: the Common Pauraque in the Pantanal*](https://provetelab.org/crywolf/articles/curiango.html).
+
+```{r}
+library(crywolf)
+library(dplyr)
+library(ggplot2)
+set.seed(2026)
+```
+
+::: {.callout-note}
+## Tempo de ajuste
+`threads_per_chain = 1` deixa os resultados reprodutíveis com a mesma
+`seed`. Com 4 cadeias em paralelo e 1 noite em cada 4 (`passo <- 4`), cada
+ajuste do curiango levou menos de 1 minuto num MacBook Pro M5; com todas as
+noites (`passo <- 1`), cerca de 2 a 3 minutos. Em máquinas mais lentas, use
+`passo <- 8`.
+:::
+
+## Trilha A: a sua exportação do sheepdog
+
+Se você exportou os seus dados na prática 5, comece por aqui. Sem dados
+próprios, use a exportação de exemplo que vem no crywolf.
+
+```{r}
+dir_export <- "export_sheepdog"   # ⚙️ a sua pasta da prática 5
+# dir_export <- system.file("extdata", "sheepdog-export", package = "crywolf")
+
+x <- fp_read_sheepdog(dir_export, species = "phy_cuv")   # ⚙️ a sua espécie
+names(x)
+```
+
+`fp_aggregate()` aplica o limiar e resume as detecções por ocasião. A ocasião
+aqui é a gravação (`occasion_id`), e o sítio é o ponto de gravação.
+
+```{r}
+auto <- fp_aggregate(x$occasions, x$detections, threshold = 0.5,
+                     by = c("site", "occasion_id"), validation = x$validation)
+d_export <- fp_data(auto, x$sites)
+d_export
+```
+
+::: {.callout-warning}
+## Clipes top-score não entram como verificados
+O método verificado supõe que as ocasiões verificadas **não foram escolhidas
+pelo que o classificador registrou**. Por isso `fp_read_sheepdog()` descarta,
+com um aviso, os clipes revisados no desenho `top`. Os desenhos
+`random_recordings` e `random_detections` da prática 2 servem.
+:::
+
+Com poucos sítios, o modelo de ocupação fica fraco. No AnuraSet são só 4. Por
+isso, a partir daqui, seguimos com o curiango.
+
+## Trilha B: o curiango no Pantanal
+
+O conjunto `curiango` (Piatti et al. 2026, CC BY 4.0) vem no crywolf. São
+gravações de 1 minuto em 7 sítios, com os escores de um classificador
+treinado para o curiango (*Nyctidromus albicollis*) e do BirdNET, e um
+conjunto de minutos anotados por especialista.
+
+```{r}
+str(curiango, max.level = 1)
+```
+
+A **unidade de ocupação é o sítio-noite**: supomos que a espécie está ou não
+está no sítio durante uma noite (fechamento dentro da noite). A ocasião é o
+minuto gravado.
+
+### 1. Escolher o que entra
+
+```{r}
+passo  <- 4      # ⚙️ 1 noite em cada `passo`, para o ajuste caber na aula
+limiar <- 0.40   # ⚙️ limiar do classificador próprio (MaxF1 em Piatti et al. 2026)
+zs <- function(v) as.numeric(scale(v))   # padroniza as covariáveis
+
+noites  <- curiango$nights[seq(1, nrow(curiango$nights), by = passo), ]
+minutos <- filter(curiango$minutes, site_night %in% noites$site_night)
+```
+
+Os minutos anotados vêm de três conjuntos de teste. Os conjuntos 1 e 2 foram
+sorteados sem olhar os escores. O conjunto 3 foi escolhido **porque o
+classificador detectou** a espécie, e por isso viola a suposição do método
+verificado (veja `?curiango`). Ele fica de fora.
+
+```{r}
+verificados <- curiango$verified |>
+  filter(test_set < 3, site_night %in% noites$site_night)
+count(curiango$verified, test_set, y)
+```
+
+### 2. Montar o `fp_data`
+
+Três tabelas: as ocasiões automáticas (uma linha por minuto, `y` = detecção
+acima do limiar), as covariáveis por sítio-noite e as ocasiões verificadas.
+
+```{r}
+auto <- data.frame(site_night = minutos$site_night,
+                   y = as.integer(minutos$conf_custom >= limiar))
+sitios <- data.frame(site_night = noites$site_night,
+                     temp = zs(noites$temp), rh = zs(noites$rh),
+                     moon = zs(log(noites$moon)))
+ver <- data.frame(site_night = verificados$site_night, y = verificados$y)
+
+d <- fp_data(auto, sitios, ver, site = "site_night")
+d
+```
+
+### 3. O modelo
+
+$$
+\begin{aligned}
+z_i &\sim \text{Bernoulli}(\psi_i), & \text{logit}(\psi_i) &= \beta_0 + \beta_1\,\text{temp}_i + \beta_2\,\text{rh}_i + \beta_3\,\text{moon}_i \\
+y^{\text{aut}}_{ik} &\sim \text{Bernoulli}(z_i\,p_{11} + (1 - z_i)\,p_{10}) & & \\
+y^{\text{ver}}_{im} &\sim \text{Bernoulli}(z_i\,r_{11}) & &
+\end{aligned}
+$$
+
+- $p_{11}$: probabilidade de detecção pelo classificador num minuto, dado que
+  a espécie está presente.
+- $p_{10}$: probabilidade de **falso positivo** num minuto, dado que a
+  espécie está ausente.
+- $r_{11}$: detecção pelo especialista; o método verificado não tem falsos
+  positivos.
+- `fp_gap` $> 0$ garante $p_{11} > p_{10}$ e resolve a troca de rótulos.
+
+### 4. Ajustar
+
+```{r}
+m1 <- fp_occu(d, occ = ~ temp + rh + moon, det = ~ 1, fp = ~ 1,
+              chains = 4, parallel_chains = 4, threads_per_chain = 1,
+              seed = 1)
+m1
+```
+
+```{r}
+coef(m1, "occ")
+summary(m1)$table |>
+  filter(variable %in% c("p11_ref", "p10_ref", "p_verified", "fp_gap"))
+```
+
+### 5. Comparar com a ocupação ingênua
+
+A ocupação ingênua é a fração de sítios-noite com pelo menos uma detecção
+acima do limiar.
+
+```{r}
+ingenua <- auto |>
+  summarise(detectou = any(y == 1), .by = site_night) |>
+  summarise(ocupacao_ingenua = mean(detectou))
+ingenua
+
+# ocupação média estimada pelo modelo (logito médio, covariáveis na média)
+plogis(coef(m1)[["occ_(Intercept)"]])
+```
+
+## Para discutir
+
+1. Com $p_{10}$ perto de 0,5% por minuto, qual a chance
+   de ao menos um falso positivo numa noite com cerca de 56 minutos
+   gravados? Calcule `1 - (1 - p10)^56`.
+2. Por que a ocupação ingênua fica tão longe da estimada?
+3. O que muda se você usar o limiar 0,95 (MaxPrecision)? Refaça os passos 2
+   e 4 e compare `p10_ref` e `occ_rh`.

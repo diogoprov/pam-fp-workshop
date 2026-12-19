@@ -13,7 +13,9 @@ Ambiente: Python 3.12 em `~/.venvs/birdnet3` com `birdnet-analyzer==3.0.0`
 
 ## Fonte
 
-Cañas, J. S. et al. (2023). AnuraSet. Zenodo, doi:10.5281/zenodo.8342596.
+Cañas, J. S. et al. (2023). AnuraSet. Página do projeto:
+<https://soundclim.github.io/anuraweb/>. Arquivos baixados do Zenodo,
+doi:10.5281/zenodo.8342596.
 Baixado em 2026-12-18: `raw_data.zip` (7,2 GB), `strong_labels.zip`,
 `weak_labels.csv`, `species.csv`. Licença do registro no Zenodo: CC BY.
 

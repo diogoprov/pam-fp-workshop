@@ -43,4 +43,7 @@ instalado e testado.
 
 ## Instrutores
 
-Diogo B. Provete. [A DEFINIR: afiliação e demais instrutores]
+- Diogo B. Provete ([ORCID 0000-0002-0097-0651](https://orcid.org/0000-0002-0097-0651)). Universidade Federal de Mato Grosso do Sul,
+  Campo Grande, Brasil; Gothenburg Global Biodiversity Centre, Suécia.
+- Liliana Piatti ([ORCID 0000-0001-6324-1723](https://orcid.org/0000-0001-6324-1723)). Universidade Federal de Mato Grosso do Sul,
+  Campo Grande, Brasil.

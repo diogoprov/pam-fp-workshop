@@ -1,0 +1,164 @@
+---
+title: "Prática 9: fechar o ciclo"
+subtitle: "Dia 2 · 15:15–16:15 · crywolf + sheepdog"
+execute:
+  eval: false
+---
+
+## Objetivo
+
+Usar o modelo ajustado para decidir os próximos passos do estudo:
+
+1. **onde validar** na próxima rodada (validação dirigida);
+2. **que limiar usar** no classificador;
+3. **se o desenho atual responde à pergunta**, por simulação a partir do
+   ajuste.
+
+**Funções:** `fp_review_priority()`, `sheepdog::select_directed()`,
+`fp_threshold_sweep()`, `fp_calibrate_fit()`, `fp_verification_curve()`.
+**Vinhetas:** [*Choosing a classifier threshold*](https://provetelab.org/crywolf/articles/threshold.html),
+[*Simulating data, checking calibration, and how much to verify*](https://provetelab.org/crywolf/articles/calibration.html),
+[*Planning a study*](https://provetelab.org/crywolf/articles/planning.html).
+
+```{r}
+library(crywolf)
+library(dplyr)
+```
+
+::: {.callout-note}
+## Esta prática é mais pesada
+As seções 2 e 3 ajustam vários modelos. Na aula, use os valores pequenos que
+estão no código (poucas réplicas, uma fração das noites); em casa, aumente.
+:::
+
+## 1. Onde validar na próxima rodada
+
+O modelo diz, para cada sítio, a probabilidade posterior $q$ de estar
+ocupado. `fp_review_priority()` dá a cada sítio um tamanho $q(1 - q)$:
+máximo (0,25) onde o modelo está mais em dúvida, zero onde os dados já
+decidem. Sítios com presença já confirmada ficam de fora.
+
+Aqui usamos a exportação de exemplo do crywolf (ou a sua, da prática 6).
+
+```{r}
+dir_export <- system.file("extdata", "sheepdog-export", package = "crywolf")
+x <- fp_read_sheepdog(dir_export, species = "phy_cuv")
+auto <- fp_aggregate(x$occasions, x$detections, threshold = 0.5,
+                     by = c("site", "occasion_id"), validation = x$validation)
+m_export <- fp_occu(fp_data(auto, x$sites), random_recorder = FALSE,
+                    chains = 4, parallel_chains = 4, threads_per_chain = 1,
+                    seed = 1)
+
+unidades <- fp_review_priority(m_export,
+                               species_code = unique(x$detections$species_code),
+                               validation = x$validation)
+unidades
+```
+
+::: {.callout-warning}
+## A exportação de exemplo não tem verificação aleatória
+Os clipes revisados do exemplo são todos `top`, e `fp_read_sheepdog()` os
+descarta (prática 6). Sem método verificado, a taxa de falsos positivos fica
+identificada só pelas prioris, e o crywolf avisa. Aqui o modelo serve só para
+mostrar o fluxo; com os seus dados, use uma rodada aleatória antes da
+dirigida.
+:::
+
+No sheepdog, `select_directed()` sorteia os sítios com probabilidade
+proporcional ao tamanho e escolhe uma ocasião de cada um. As probabilidades
+de inclusão ficam no manifesto, como nos outros desenhos.
+
+A exportação de exemplo do crywolf vem dos dados de exemplo do sheepdog, então
+as predições são as desse exemplo. Com os seus dados, use as suas.
+
+```{r}
+dir_birdnet <- file.path(system.file("extdata", "example", package = "sheepdog"),
+                         "birdnet")   # ⚙️ as predições do seu estudo
+det <- sheepdog::read_selection_tables(dir_birdnet)
+rodada2 <- sheepdog::select_directed(det, unidades, n_units = 3,
+                                     threshold = 0.5, seed = 2026)
+rodada2
+attr(rodada2, "units")   # guarde junto do manifesto
+```
+
+::: {.callout-tip}
+## Por que dá para ajustar o modelo com a rodada dirigida
+Os tamanhos dependem só de dados que o novo ajuste também terá. Assim, um
+modelo ajustado a todas as rodadas condiciona em tudo o que escolheu os
+sítios, e `fp_occu()` usa os clipes sem pesos. Estimativas de desenho, como
+a precisão do classificador, continuam precisando dos pesos
+`1 / inclusion_prob`. Os detalhes estão em `?fp_review_priority`.
+:::
+
+## 2. Que limiar usar
+
+O limiar muda $p_{11}$, $p_{10}$ e, se os falsos positivos seguem as
+condições da noite, o declive de ocupação. `fp_threshold_sweep()` ajusta o
+mesmo modelo em vários limiares e compara.
+
+```{r}
+passo <- 10   # ⚙️ 1 noite em cada 10, para caber na aula
+noites  <- curiango$nights[seq(1, nrow(curiango$nights), by = passo), ]
+minutos <- filter(curiango$minutes, site_night %in% noites$site_night)
+
+ocasioes <- data.frame(file = paste(minutos$site_night,
+                                    format(minutos$time, "%Y%m%d_%H%M")),
+                       site_night = minutos$site_night)
+deteccoes <- data.frame(file = ocasioes$file, confidence = minutos$conf_custom)
+verificados <- curiango$verified |>
+  filter(test_set < 3, site_night %in% noites$site_night) |>
+  select(site_night, y)
+
+varredura <- fp_threshold_sweep(ocasioes, deteccoes,
+                                thresholds = c(0.2, 0.4, 0.6, 0.8),
+                                sites = noites, verified = verificados,
+                                site = "site_night", occ = ~ 1, fp = ~ 1,
+                                random_recorder = FALSE, chains = 2,
+                                threads_per_chain = 1)
+varredura
+plot(varredura)
+```
+
+Com os clipes revisados no sheepdog, os limiares `"MaxF1"` e
+`"MaxPrecision"` saem da validação (argumento `validation`). Veja a vinheta
+*Choosing a classifier threshold*.
+
+## 3. O desenho responde à pergunta?
+
+`fp_calibrate_fit()` simula dados **com o desenho real** do ajuste (os
+mesmos sítios, covariáveis, ocasiões e verificação), usando os parâmetros
+estimados como verdade. Depois ajusta os modelos candidatos a cada conjunto
+simulado e mede viés e cobertura.
+
+```{r}
+cal <- fp_calibrate_fit(m1, models = list(constante = ~ 1),   # `m1` da prática 6
+                        reps = 5,                                 # ⚙️ 50 ou mais em casa
+                        fit_args = list(chains = 2, threads_per_chain = 1))
+summary(cal)
+plot(cal, parameter = "occ_rh")
+```
+
+Para planejar **antes** de coletar, `fp_verification_curve()` faz o mesmo com
+dados simulados do zero, variando a fração de sítios verificados:
+
+```{r}
+curva <- fp_verification_curve(p10 = 0.05, conf_effect = 1.5, conf_cor = 0.7,
+                               models = list(constante = ~ 1, fp_em_x = ~ x),
+                               frac_verified = c(0.1, 0.5, 0.9),
+                               reps = 2,   # ⚙️ ~4 min no M5; 50 ou mais em casa
+                               fit_args = list(chains = 2, threads_per_chain = 1))
+curva
+```
+
+A vinheta *Simulating data, checking calibration, and how much to verify* mostra a versão completa (800
+ajustes, pré-computada): com confusão estruturada, a cobertura do declive no
+modelo de taxa constante não melhora com mais verificação.
+
+## Para discutir
+
+1. Na sua próxima campanha, você gastaria horas de escuta em mais validação
+   aleatória, em validação dirigida, ou em medir covariáveis dos falsos
+   positivos?
+2. O limiar que maximiza o F1 é o melhor para o modelo de ocupação?
+3. Que resultado de `fp_calibrate_fit()` faria você desconfiar do declive
+   estimado?

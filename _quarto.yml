@@ -54,6 +54,14 @@ website:
             text: "4. Calibração"
           - href: praticas/05-historicos-e-exportacao.qmd
             text: "5. Históricos e exportação"
+          - href: praticas/06-modelo-taxa-constante.qmd
+            text: "6. Modelo de taxa constante"
+          - href: praticas/07-convergencia-e-checagens.qmd
+            text: "7. Convergência e checagens"
+          - href: praticas/08-taxa-fp-loo-predicao.qmd
+            text: "8. Taxa de FP, LOO e predição"
+          - href: praticas/09-fechar-o-ciclo.qmd
+            text: "9. Fechar o ciclo"
     right:
       - icon: github
         href: https://github.com/diogoprov/pam-fp-workshop

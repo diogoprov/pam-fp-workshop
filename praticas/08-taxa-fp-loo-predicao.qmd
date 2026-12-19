@@ -1,0 +1,184 @@
+---
+title: "Prática 8: modelar a taxa de falsos positivos, comparar e predizer"
+subtitle: "Dia 2 · 13:30–15:00 · crywolf"
+execute:
+  eval: false
+---
+
+## Objetivo
+
+Testar se a taxa de falsos positivos muda com as condições da noite e ver
+quanto isso muda a resposta ecológica. Comparar três modelos por LOO e
+traduzir o escolhido em efeitos e predições.
+
+**Funções:** `fp_occu(fp = ~ ...)`, `loo()`, `fp_effects()`, `predict()`,
+`fp_sites()`.
+**Vinhetas:** [*Introduction to crywolf*](https://provetelab.org/crywolf/articles/crywolf.html)
+(seções sobre modelar a taxa e LOO),
+[*Choosing a classifier threshold*](https://provetelab.org/crywolf/articles/threshold.html)
+(falsos positivos que seguem as condições da noite).
+
+```{r}
+library(crywolf)
+library(dplyr)
+library(ggplot2)
+# os objetos `d`, `noites` e `m1` da prática 6
+```
+
+## 1. Por que a taxa importa
+
+Se os falsos positivos ficam mais comuns justamente onde a covariável de
+ocupação é alta (chuva, vento, coro de outras espécies), um modelo de taxa
+constante atribui esses falsos positivos à ocupação. O declive sai
+enviesado, e **verificar mais não resolve**: no estudo de simulação de
+Provete et al. (preprint no bioRxiv, [CITAR: DOI do preprint]), a cobertura do declive ficou entre 0,00 e
+0,20 mesmo com 90% dos sítios verificados. Pôr a covariável de ocupação na
+taxa de falsos positivos reduziu o viés em 34 a 62%.
+
+$$
+\text{logit}(p_{10,i}) = (\alpha_1 - \text{fp\_gap}) + \gamma_1\,\text{temp}_i + \gamma_2\,\text{rh}_i + \gamma_3\,\text{moon}_i
+$$
+
+## 2. Três modelos
+
+```{r}
+args <- list(chains = 4, parallel_chains = 4, threads_per_chain = 1, seed = 1)
+
+# padrão: ignora os falsos positivos
+m0 <- do.call(fp_occu, c(list(d, occ = ~ temp + rh + moon, fp = NULL), args))
+# m1: taxa constante (prática 6)
+# m2: taxa com as covariáveis da noite
+m2 <- do.call(fp_occu, c(list(d, occ = ~ temp + rh + moon,
+                               fp = ~ temp + rh + moon), args))
+summary(m2)
+```
+
+### Uma cadeia presa
+
+Com `passo <- 4` e `seed = 1`, o `m2` sai com R-hat perto de 1,5 e ESS
+de poucas unidades. Antes de mexer em qualquer coisa, olhe cada cadeia:
+
+```{r}
+as_draws_df(m2) |>
+  as.data.frame() |>
+  summarise(p11 = mean(p11_ref), fp_gap = mean(fp_gap), occ_rh = mean(occ_rh),
+            .by = .chain)
+
+# log-densidade média de cada cadeia
+lp <- m2$fit$draws("lp__", format = "df")
+tapply(lp$lp__, lp$.chain, mean)
+```
+
+Uma cadeia ficou num **modo secundário**: $p_{11}$ perto de 0,03, `fp_gap`
+perto de zero (detecção verdadeira quase igual à falsa) e muitos mais
+sítios-noite ocupados. A log-densidade dela fica umas 260 unidades abaixo da
+das outras, então esse modo tem massa posterior desprezível. A cadeia só
+caiu nele porque começou longe. Mais iterações, `adapt_delta` maior e
+prioris mais estreitas para `fp_gap` não resolveram. Pontos iniciais mais
+perto de zero, na escala não restrita, resolveram:
+
+```{r}
+m2 <- do.call(fp_occu, c(list(d, occ = ~ temp + rh + moon,
+                               fp = ~ temp + rh + moon, init = 0.5), args))
+summary(m2)
+coef(m2, "fp")
+```
+
+::: {.callout-important}
+## A lição
+O R-hat avisou. Sem ele, a média das quatro cadeias teria dado um declive de
+umidade de −1,05 em vez de −0,65. Nunca interprete um ajuste com R-hat
+acima de 1,01.
+:::
+
+Os declives de ocupação nos três modelos:
+
+```{r}
+declives <- list(padrao = m0, constante = m1, covariaveis = m2) |>
+  purrr::imap(\(m, nome) {
+    summary(m)$table |>
+      filter(startsWith(variable, "occ_"), variable != "occ_(Intercept)") |>
+      transmute(modelo = nome, variable, mean, lower, upper)
+  }) |>
+  purrr::list_rbind()
+
+ggplot(declives, aes(mean, modelo)) +
+  geom_vline(xintercept = 0, linetype = "dashed") +
+  geom_pointrange(aes(xmin = lower, xmax = upper)) +
+  facet_wrap(~ variable, scales = "free_x") +
+  labs(x = "Declive (escala logito, covariável padronizada)", y = NULL) +
+  theme_minimal()
+```
+
+## 3. Comparar por LOO
+
+`log_lik` é por sítio-noite (com $z$ marginalizado), então `loo()` é
+*leave-one-site-out*.
+
+```{r}
+loo::loo_compare(list(padrao = loo(m0), constante = loo(m1),
+                 covariaveis = loo(m2)))
+```
+
+::: {.callout-warning}
+## Pareto k
+Se `loo()` avisa que há valores de Pareto $k$ acima de 0,7, a aproximação
+falhou para esses sítios-noite, e a diferença entre os modelos fica incerta.
+`loo(m, reloo = TRUE)` reajusta o modelo sem cada um desses sítios, o que é
+exato mas lento (um ajuste por sítio). No curiango com `passo <- 4`, o
+modelo de taxa constante teve 2 sítios-noite nessa situação.
+:::
+
+::: {.callout-note}
+## LOO não é o único critério
+O modelo padrão ignora o processo de falsos positivos. Mesmo que ele
+"ganhe" no LOO, ele estima outra coisa: a probabilidade de o classificador
+registrar a espécie, não a de a espécie estar presente.
+:::
+
+## 4. Efeitos e predição
+
+`fp_effects()` varia uma covariável e fixa as demais em 0 (a média, já que
+estão padronizadas).
+
+```{r}
+plot(fp_effects(m2, "rh"))                   # ocupação
+plot(fp_effects(m2, "rh", process = "fp"))   # taxa de falsos positivos
+```
+
+Para o eixo na escala original, passe `transform`, que desfaz a
+padronização:
+
+```{r}
+ef <- fp_effects(m2, "rh",
+                 transform = \(z) z * sd(noites$rh) + mean(noites$rh))
+plot(ef, xlab = "Umidade relativa (%)")
+```
+
+`predict()` para combinações escolhidas das covariáveis:
+
+```{r}
+novas <- data.frame(temp = 0, rh = c(-1, 0, 1), moon = 0)
+predict(m2, novas)                    # ocupação
+predict(m2, novas, process = "fp")    # p10
+```
+
+E a probabilidade de cada sítio-noite estar ocupado, dados os dados:
+
+```{r}
+sitios_post <- fp_sites(m2)
+head(sitios_post)
+plot(sitios_post)
+```
+
+## Para discutir
+
+1. Compare o declive da lua (`occ_moon`) no modelo padrão e nos dois
+   modelos com falsos positivos. Por que ele muda tanto?
+2. O declive da umidade muda entre os modelos? Em que direção, e por quê?
+3. Que outras covariáveis poderiam explicar os falsos positivos no seu
+   estudo? Medidas por gravação (vento, chuva, índices acústicos) ou por
+   sítio?
+4. Repita a análise com o BirdNET (`conf_birdnet`, limiar 0,10). O
+   classificador genérico tem mais ou menos falsos positivos? A taxa depende
+   mais das condições da noite?

@@ -13,7 +13,7 @@ público reúne áudio, saída do BirdNET, validação e desenho de ocupação.
 
 ## Recorte do AnuraSet
 
-O [AnuraSet](https://doi.org/10.5281/zenodo.8342596) (Cañas et al. 2023) tem
+O [AnuraSet](https://soundclim.github.io/anuraweb/) (Cañas et al. 2023) tem
 1.612 gravações de 1 minuto de 4 sítios no Brasil, com rótulos fortes (início e
 fim de cada canto) para 42 espécies de anuros. Nenhuma dessas espécies está no
 modelo pré-treinado do BirdNET. Por isso o recorte traz um **classificador

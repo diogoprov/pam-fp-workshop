@@ -25,3 +25,16 @@
   métodos de `fp_occu`.
 - `code-link: true` no html: as funções dentro dos blocos de código também
   viram links (downlit).
+
+## 2026-12-18 23:00 America/Campo_Grande — Práticas 6 a 9 e recorte do AnuraSet
+
+- `praticas/06-modelo-taxa-constante.qmd` a `praticas/09-fechar-o-ciclo.qmd`
+  (crywolf), ligadas no índice e no menu. Trilha do curso no dia 2: curiango.
+- Links do AnuraSet apontam para a página do projeto
+  (https://soundclim.github.io/anuraweb/); o DOI do Zenodo fica como origem dos
+  arquivos em `data-raw/README.md`.
+- `data-raw/01_recorte_anuraset.py` rodado (log em `logs/01_recorte_anuraset.log`):
+  604 gravações no conjunto do curso, 1844 eventos-alvo no gabarito; 2200 janelas
+  de treino (400 por espécie, 600 Noise). Corrigido o sorteio das janelas
+  (`groupby().apply()` descartava a coluna `classe`; a primeira rodada, errada,
+  foi movida para fora do `derived/`).

@@ -30,3 +30,15 @@ treino.
 Material CC BY 4.0, código MIT. Site no GitHub Pages
 (diogoprov.github.io/pam-fp-workshop), publicado por GitHub Actions a partir do
 branch gh-pages, com `freeze: auto`. Versão em inglês fica para depois.
+
+## 2026-12-18 23:00 America/Campo_Grande — curiango com 1 noite em 4 e `init = 0.5` no modelo com covariáveis no fp
+
+- Dia 2 usa `passo <- 4` (439 sítios-noite): cada ajuste < 1 min no M5.
+- Com `passo` 4 ou 2 e `seed = 1`, `fp = ~ temp + rh + moon` deixa uma cadeia
+  presa num modo secundário (p11 ≈ 0,03, fp_gap ≈ 0,2; lp__ ~266 abaixo das
+  outras). Não resolveram: `adapt_delta = 0.95` + 2000 de warm-up, prioris
+  `gap_mean = 3, gap_sd = 1` e `gap_sd = 0.75`, `slope_sd = 1`. Resolveu
+  `init = 0.5` (e `init = 0`), R-hat ≤ 1,003 em 5 sementes. A prática 8 mostra o
+  caso como exercício de diagnóstico.
+- O LOO com o ajuste quebrado invertia a ordem (covariáveis 258 elpd pior);
+  com o ajuste bom, covariáveis à frente da taxa constante por 11,2 (EP 6,9).
