@@ -82,3 +82,14 @@ Rota testada (scratchpad, vereditos do gabarito): BirdNET 3.0 padrão + lista
 - brms no limite: R-hat 1,01–1,015, ESS 250–600, 1 divergência.
 Causa: arquivos de 1 min (~4 min por dia) dão poucas detecções por célula.
 Sem decisão: levar as opções ao Diogo.
+
+## 2026-12-19 10:48 America/Campo_Grande — Prática 10 fica no exemplo do sheepdog; El Silencio como demonstração
+
+Decisão do Diogo: a prática 10 continua com os dados de exemplo do sheepdog.
+O El Silencio entra numa seção de demonstração do instrutor ("Quando o núcleo
+não se forma"), em duas partes: a regra padrão dá núcleo vazio; o núcleo
+escolhido pelo analista (`min_n = 5`, células sem nenhuma detecção fora da
+conta) dá 8 espécies e segue até `community_matrices_draws()` (112 células,
+15 variam entre sorteios; frequência média de dias com detecção 0,3–6%).
+O El Silencio não será empacotado nem depositado no Zenodo. Os dois
+comportamentos de `cell_status()` foram levados ao sheepdog (issue #198).

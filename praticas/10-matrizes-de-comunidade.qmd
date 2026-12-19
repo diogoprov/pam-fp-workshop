@@ -174,6 +174,92 @@ ggplot(nuvem, aes(eixo1, eixo2)) +
   theme_minimal()
 ```
 
+## 6. Quando o núcleo não se forma: o El Silencio
+
+Demonstração do instrutor (os dados não vão no pacote do curso). Testamos esta
+rota no [El Silencio Multi-Taxonomic](https://doi.org/10.5281/zenodo.17064353)
+(Colômbia, 7 sítios, abril e maio de 2023), com o BirdNET 3.0 padrão e uma
+lista de 94 táxons. As anotações do conjunto fizeram o papel do revisor. As
+gravações são arquivos de 1 minuto, cerca de 4 minutos por dia, e isso deixa
+poucas detecções por célula sítio × espécie. Mesmo depois de seis rodadas de
+validação guiadas por `review_support()` (2.473 clipes),
+`suggest_core_species()` não devolve nenhuma espécie:
+
+```{r}
+status_els <- cell_status(fit_els, val_els, p_min = 0.95, min_n = 5)
+count(status_els, status, reason, sort = TRUE)
+#> unreliable       no reviewed clip                                 243
+#> probably_absent  no true positive among the reviewed clips        200
+#> unreliable       does not reach p_min within the reviewed scores   42
+#> unreliable       fewer than min_n reviewed clips                   41
+#> reliable         reaches p_min                                     34
+suggest_core_species(status_els)
+#> character(0)
+```
+
+Há dois motivos:
+
+- 243 das 560 células não têm nenhuma detecção do BirdNET. Sem clipe
+  revisado, `cell_status()` não distingue ausência de perda, e a célula fica
+  "unreliable".
+- Algumas células foram revisadas por inteiro e mesmo assim têm menos de
+  `min_n` clipes.
+
+Os dois comportamentos estão registrados na
+[issue #198 do sheepdog](https://github.com/diogoprov/sheepdog/issues/198).
+
+### O núcleo escolhido pelo analista
+
+A documentação de `cell_status()` deixa a escolha final com o analista. Uma
+saída é baixar `min_n` para 5 e não contar contra a espécie as células onde o
+BirdNET nunca a detectou. Ali a frequência de noites com detecção é zero por
+construção, e o risco é um falso negativo do classificador, que a calibração
+não mede.
+
+```{r}
+# células sem nenhuma detecção do BirdNET (det_els: as tabelas do BirdNET)
+n_det <- det_els |>
+  count(site, species_code, name = "n_det") |>
+  left_join(mapa_pastas, by = "species_code") |>  # species_code → species_folder
+  select(site, species = species_folder, n_det)
+
+nucleo_els <- status_els |>
+  left_join(n_det, by = c("site", "species")) |>
+  mutate(n_det = coalesce(n_det, 0L)) |>
+  filter(!(status == "unreliable" & n_det == 0)) |>
+  summarise(ok = all(status != "unreliable"),
+            n_reliable = sum(status == "reliable"),
+            .by = species) |>
+  filter(ok, n_reliable > 0) |>
+  pull(species)
+nucleo_els
+#> 8 espécies: Leptodactylus fragilis, Coereba flaveola, Cantorchilus leucotis,
+#> Saltator maximus, Poliocrania exsul, Pteroglossus torquatus,
+#> Poecilotriccus sylvia, Vanellus chilensis
+```
+
+Com `min_n = 15` o mesmo critério dá 2 espécies; com 10, dá 3. O resto da rota
+é igual. Só muda `dawn_hour = 0`, porque o El Silencio grava ao amanhecer e ao
+entardecer, e a ocasião é o dia de calendário:
+
+```{r}
+pont_els <- score_detections(det_els, fit_els, p_min = 0.95, dawn_hour = 0)
+hd_els <- history_draws(fit_els, pont_els, p_min = 0.95, n_draws = 200)
+md_els <- community_matrices_draws(hd_els, nucleo_els,
+                                   k_min = 2, min_nights_month = 5)
+```
+
+São 112 células (7 sítios × 2 meses × 8 espécies), e 15 delas variam entre
+sorteios. As frequências são baixas: em média 0,3% a 6% dos dias têm
+detecção, conforme a espécie. Com tão pouco tempo gravado por dia, a
+pergunta "a espécie foi detectada nesse dia?" tem resposta "não" quase sempre,
+e a matriz diz mais sobre o esforço que sobre a comunidade.
+
+A lição para o seu desenho: a matriz de comunidade pede detecções suficientes
+por célula. Isso depende de quanto tempo se grava por dia, não só de quantos
+sítios e quantos dias. Os scripts do recorte estão em `data-raw/elsilencio/`
+no repositório do curso.
+
 ::: {.callout-note}
 ## A outra rota: ocupação multiespécies no crywolf
 Com mais sítios e validação aleatória, `export_occupancy_data()` leva tudo ao

@@ -72,3 +72,8 @@
   teste vieram do gabarito (só para o teste). `target_total = 3` dá 82 clipes por
   pessoa. A pasta de espécie é o código do AnuraSet; a tabela de correspondência
   da prática 4 saiu.
+
+## 2026-12-19 10:48 America/Campo_Grande — Seção do El Silencio na prática 10
+
+- `praticas/10-matrizes-de-comunidade.qmd`: nova seção 6 (núcleo vazio e núcleo com `min_n = 5` no El Silencio).
+- `data-raw/elsilencio/README.md`: título e uso no curso atualizados.

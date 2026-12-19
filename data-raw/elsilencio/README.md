@@ -1,4 +1,4 @@
-# El Silencio: conjunto para as matrizes de comunidade (em avaliação)
+# El Silencio: demonstração do limite das matrizes de comunidade
 
 Fonte: El Silencio Multi-Taxonomic (Zenodo 10.5281/zenodo.17064353, CC BY 4.0),
 baixado em 19/12/2026 para `~/Data/elsilencio/raw/` (md5 conferidos).
@@ -25,3 +25,8 @@ olivaceus* lido como *S. olivascens* (interpretação nossa).
 
 Cuidado: aves rotuladas como UNKNOWN fazem um verdadeiro positivo do BirdNET
 parecer falso positivo quando o gabarito serve de revisor.
+
+Uso no curso (decidido em 19/12/2026): demonstração do instrutor na seção 6
+da prática 10, sobre quando o núcleo de espécies não se forma e o núcleo
+escolhido pelo analista com `min_n = 5`. A prática segue com
+os dados de exemplo do sheepdog. Estes dados não vão para o Zenodo do curso.
