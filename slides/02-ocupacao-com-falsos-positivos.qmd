@@ -7,7 +7,7 @@ format:
     slide-number: true
     html-math-method: katex
     logo: ../assets/crywolf-logo.png
-    footer: "[pam-fp-workshop](https://diogoprov.github.io/pam-fp-workshop/)"
+    footer: "[pam-fp-workshop](https://provetelab.org/pam-fp-workshop/)"
 execute:
   echo: true
   eval: false

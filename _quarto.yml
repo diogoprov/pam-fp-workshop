@@ -16,7 +16,7 @@ lang: pt-BR
 website:
   title: "Falsos positivos em monitoramento acústico passivo"
   description: "Mini-curso de sheepdog e crywolf: da saída do BirdNET ao modelo de ocupação com falsos positivos."
-  site-url: https://diogoprov.github.io/pam-fp-workshop/
+  site-url: https://provetelab.org/pam-fp-workshop/
   repo-url: https://github.com/diogoprov/pam-fp-workshop
   repo-actions: [issue]
   navbar:

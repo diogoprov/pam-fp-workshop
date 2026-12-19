@@ -3,7 +3,7 @@
 Material do mini-curso **"Falsos positivos em monitoramento acústico passivo:
 da saída do BirdNET ao modelo de ocupação, com sheepdog e crywolf"**.
 
-Site: <https://diogoprov.github.io/pam-fp-workshop/>
+Site: <https://provetelab.org/pam-fp-workshop/>
 
 ## Estrutura
 
