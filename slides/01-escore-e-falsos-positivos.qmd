@@ -198,6 +198,24 @@ Provete, Piatti & Sugai (2026), EcoEvoRxiv.
 - `warning_signs()`: heterogeneidade que o modelo ecológico terá de absorver.
 :::
 
+## Escolher, conferir e relatar um limiar {.smaller}
+
+1. Fixe o limiar **na ocasião do modelo ecológico**, não na janela de 3 s.
+2. Sorteie a revisão com **probabilidade de inclusão conhecida**; faixas de
+   escore são o padrão mais seguro.
+3. Planeje o esforço **por espécie** e conte com uma segunda rodada.
+4. Anote **gravações ao acaso** para estimar o teto do recall.
+5. Ajuste **mais de um estimador**; se discordam perto da meta, desconfie da
+   logística.
+6. Relate **precisão e recall juntos**, com o desenho e o número de clipes.
+7. Não reaproveite limiar ou validação **sem conferir**.
+8. Saiba quando **abandonar o limiar** e usar modelos que tomam o escore ou
+   as detecções confirmadas.
+
+::: {.credito}
+Adaptado de Sugai, Piatti & Provete (em preparação), Box 2.
+:::
+
 ## Das detecções às noites
 
 ![](figuras/sheepdog_schematic_nights.png){.r-stretch fig-align="center"}
@@ -233,4 +251,5 @@ clipes <- select_clips(det, sampling_mode = "random_detections",
 - Kahl, S. et al. (2021). BirdNET: A deep learning solution for avian diversity monitoring. *Ecological Informatics*, 61, 101236. doi:10.1016/j.ecoinf.2021.101236
 - Piatti, L. et al. (2026). Methodological choices influence ecological inference in passive acoustic monitoring of a Neotropical nightjar. *Journal of Avian Biology*, 2026, e03737. doi:10.1002/jav.03737
 - Provete, D. B., Piatti, L. & Sugai, L. S. M. (2026). sheepdog: probability-based validation and Bayesian calibration of automated acoustic detections for occupancy models. EcoEvoRxiv. doi:10.32942/x2h99s
+- Sugai, L. S. M., Piatti, L. & Provete, D. B. (em preparação). Manuscrito sobre a escolha de limiares de escore em monitoramento acústico.
 - Wood, C. M. & Kahl, S. (2024). Guidelines for appropriate use of BirdNET scores and other detector outputs. *Journal of Ornithology*, 165, 777–782. doi:10.1007/s10336-024-02144-5

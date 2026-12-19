@@ -103,3 +103,7 @@ crywolf, que trazem números de versões anteriores da simulação. Figuras de
 terceiros só entram com licença CC BY conferida no Crossref; por ora, só
 Piatti et al. 2026 (PDF local). Os esquemas novos usam valores ilustrativos,
 marcados como tal em cada slide.
+
+## 2026-12-19 11:15 America/Campo_Grande — Recomendações do artigo de limiares na Aula 1
+
+Decisão do Diogo: a Aula 1 ganha um slide com as oito recomendações do Box 2 do manuscrito de limiares (Sugai, Piatti & Provete, em preparação, alvo Ecol Appl), em forma qualitativa e sem números nem figuras, porque o manuscrito ainda não tem preprint. Números e figuras entram depois do preprint.
