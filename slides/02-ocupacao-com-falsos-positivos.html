@@ -275,7 +275,7 @@ y^{\text{ver}}_{im} \sim \text{Bernoulli}(z_i\, r_{11})
 <span id="cb1-9"><a aria-label="9"></a><span class="fu">fp_ppc</span>(m1)</span>
 <span id="cb1-10"><a aria-label="10"></a>loo<span class="sc">::</span><span class="fu">loo_compare</span>(<span class="fu">loo</span>(m0), <span class="fu">loo</span>(m1))</span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
 <ul>
-<li>Prioris explícitas em <code>fp_priors()</code>.</li>
+<li>Prioris explícitas em <a href="https://provetelab.org/crywolf/reference/fp_priors.html" title="crywolf::fp_priors"><code>fp_priors()</code></a>.</li>
 <li><code>log_lik</code> por sítio: o LOO deixa um sítio de fora por vez.</li>
 </ul>
 </section>
@@ -283,8 +283,8 @@ y^{\text{ver}}_{im} \sim \text{Bernoulli}(z_i\, r_{11})
 <h2>Antes de interpretar</h2>
 <ol type="1">
 <li><strong>Convergência:</strong> R-hat ≤ 1,01, ESS suficiente, nenhuma divergência.</li>
-<li><strong>Adequação:</strong> checagem preditiva posterior (<code>fp_ppc()</code>).</li>
-<li><strong>Prioris:</strong> checagem preditiva a priori (<code>fp_prior_predictive()</code>).</li>
+<li><strong>Adequação:</strong> checagem preditiva posterior (<a href="https://provetelab.org/crywolf/reference/fp_ppc.html" title="crywolf::fp_ppc"><code>fp_ppc()</code></a>).</li>
+<li><strong>Prioris:</strong> checagem preditiva a priori (<a href="https://provetelab.org/crywolf/reference/fp_prior_predictive.html" title="crywolf::fp_prior_predictive"><code>fp_prior_predictive()</code></a>).</li>
 </ol>
 <p>Só depois disso olhamos para <span class="math inline">\boldsymbol{\beta}</span>.</p>
 </section>
@@ -303,9 +303,9 @@ y^{\text{ver}}_{im} \sim \text{Bernoulli}(z_i\, r_{11})
 <span id="cb2-3"><a aria-label="3"></a><span class="co"># no sheepdog: sorteia a segunda rodada onde a incerteza é maior</span></span>
 <span id="cb2-4"><a aria-label="4"></a>sel <span class="ot">&lt;-</span> sheepdog<span class="sc">::</span><span class="fu">select_directed</span>(pred, unidades, <span class="at">n_units =</span> <span class="dv">10</span>, <span class="at">threshold =</span> <span class="fl">0.5</span>)</span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
 <ul>
-<li><code>fp_verification_curve()</code>: quanto verificar.</li>
-<li><code>fp_threshold_sweep()</code>: que limiar do classificador usar.</li>
-<li><code>fp_calibrate_fit()</code>: o desenho real recupera os parâmetros?</li>
+<li><a href="https://provetelab.org/crywolf/reference/fp_verification_curve.html" title="crywolf::fp_verification_curve"><code>fp_verification_curve()</code></a>: quanto verificar.</li>
+<li><a href="https://provetelab.org/crywolf/reference/fp_threshold_sweep.html" title="crywolf::fp_threshold_sweep"><code>fp_threshold_sweep()</code></a>: que limiar do classificador usar.</li>
+<li><a href="https://provetelab.org/crywolf/reference/fp_calibrate_fit.html" title="crywolf::fp_calibrate_fit"><code>fp_calibrate_fit()</code></a>: o desenho real recupera os parâmetros?</li>
 </ul>
 </section>
 <section id="referências" class="slide level2">

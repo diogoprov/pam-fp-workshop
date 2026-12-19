@@ -251,7 +251,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="objetivo" class="level2">
 <h2 class="anchored" data-anchor-id="objetivo">Objetivo</h2>
 <p>Transformar o escore do BirdNET em <strong>probabilidade de a detecção ser verdadeira</strong>, com modelos logísticos hierárquicos ajustados aos clipes revisados, e escolher limiares a partir dessa probabilidade.</p>
-<p><strong>Funções:</strong> <code>read_validations()</code>, <code>calibration_models()</code>, <code>compare_calibration_models()</code>, <code>select_calibration_model()</code>, <code>fit_calibration()</code>, <code>plot_calibration()</code>, <code>precision_by_bin()</code>, <code>suggest_thresholds()</code>, <code>score_detections()</code>, <code>calibrated_thresholds()</code>. <strong>Vinhetas:</strong> <a href="https://provetelab.org/sheepdog/articles/calibration.html"><em>Calibrating confidence scores</em></a>, <a href="https://provetelab.org/sheepdog/articles/bayesian-calibration.html"><em>Bayesian calibration with brms</em></a> (opcional).</p>
+<p><strong>Funções:</strong> <a href="https://provetelab.org/sheepdog/reference/read_validations.html" title="sheepdog::read_validations"><code>read_validations()</code></a>, <a href="https://provetelab.org/sheepdog/reference/calibration_models.html" title="sheepdog::calibration_models"><code>calibration_models()</code></a>, <a href="https://provetelab.org/sheepdog/reference/compare_calibration_models.html" title="sheepdog::compare_calibration_models"><code>compare_calibration_models()</code></a>, <a href="https://provetelab.org/sheepdog/reference/select_calibration_model.html" title="sheepdog::select_calibration_model"><code>select_calibration_model()</code></a>, <a href="https://provetelab.org/sheepdog/reference/fit_calibration.html" title="sheepdog::fit_calibration"><code>fit_calibration()</code></a>, <a href="https://provetelab.org/sheepdog/reference/plot_calibration.html" title="sheepdog::plot_calibration"><code>plot_calibration()</code></a>, <a href="https://provetelab.org/sheepdog/reference/precision_by_bin.html" title="sheepdog::precision_by_bin"><code>precision_by_bin()</code></a>, <a href="https://provetelab.org/sheepdog/reference/suggest_thresholds.html" title="sheepdog::suggest_thresholds"><code>suggest_thresholds()</code></a>, <a href="https://provetelab.org/sheepdog/reference/score_detections.html" title="sheepdog::score_detections"><code>score_detections()</code></a>, <a href="https://provetelab.org/sheepdog/reference/calibrated_thresholds.html" title="sheepdog::calibrated_thresholds"><code>calibrated_thresholds()</code></a>. <strong>Vinhetas:</strong> <a href="https://provetelab.org/sheepdog/articles/calibration.html"><em>Calibrating confidence scores</em></a>, <a href="https://provetelab.org/sheepdog/articles/bayesian-calibration.html"><em>Bayesian calibration with brms</em></a> (opcional).</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(sheepdog)</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)</span>
@@ -274,7 +274,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">clipes =</span> <span class="fu">n</span>(), <span class="at">precisao =</span> <span class="fu">mean</span>(tp), <span class="at">.by =</span> <span class="fu">c</span>(site, species)) <span class="sc">|&gt;</span></span>
 <span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(species, site)</span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p><code>read_validations()</code> devolve uma linha por clipe revisado com <code>tp</code> (1 = verdadeiro, 0 = falso), o escore e o logito do escore (<code>logit_conf</code>), que é o preditor dos modelos.</p>
+<p><a href="https://provetelab.org/sheepdog/reference/read_validations.html" title="sheepdog::read_validations"><code>read_validations()</code></a> devolve uma linha por clipe revisado com <code>tp</code> (1 = verdadeiro, 0 = falso), o escore e o logito do escore (<code>logit_conf</code>), que é o preditor dos modelos.</p>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -285,7 +285,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>Na trilha do curso, a seção 5 monta uma validação grande a partir do gabarito. Na trilha “exemplo”, use <code>read_validations(list.files(file.path(system.file("extdata", "example", package = "sheepdog"), "validation"), full.names = TRUE))</code>.</p>
+<p>Na trilha do curso, a seção 5 monta uma validação grande a partir do gabarito. Na trilha “exemplo”, use <a href="https://provetelab.org/sheepdog/reference/read_validations.html" title="sheepdog::read_validations"><code>read_validations(list.files(file.path(system.file("extdata", "example", package = "sheepdog"), "validation"), full.names = TRUE))</code></a>.</p>
 </div>
 </div>
 </section>
@@ -299,11 +299,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="fu">plot_precision</span>(prec, <span class="at">target_precision =</span> <span class="fl">0.90</span>, <span class="at">min_n =</span> <span class="dv">15</span>)</span>
 <span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="fu">suggest_thresholds</span>(val_tab, <span class="at">target_precision =</span> <span class="fl">0.90</span>, <span class="at">min_n =</span> <span class="dv">15</span>)</span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p><code>NA</code> em <code>suggest_thresholds()</code> quer dizer que nenhum corte atingiu a precisão alvo com os clipes revisados: falta validação nessa célula.</p>
+<p><code>NA</code> em <a href="https://provetelab.org/sheepdog/reference/suggest_thresholds.html" title="sheepdog::suggest_thresholds"><code>suggest_thresholds()</code></a> quer dizer que nenhum corte atingiu a precisão alvo com os clipes revisados: falta validação nessa célula.</p>
 </section>
 <section id="comparar-modelos-de-calibração" class="level2">
 <h2 class="anchored" data-anchor-id="comparar-modelos-de-calibração">3. Comparar modelos de calibração</h2>
-<p><code>calibration_models()</code> traz uma escada de modelos: do global (uma curva para tudo) até curvas que variam por espécie, por sítio e por sítio × espécie. A comparação é por validação cruzada.</p>
+<p><a href="https://provetelab.org/sheepdog/reference/calibration_models.html" title="sheepdog::calibration_models"><code>calibration_models()</code></a> traz uma escada de modelos: do global (uma curva para tudo) até curvas que variam por espécie, por sítio e por sítio × espécie. A comparação é por validação cruzada.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>modelos <span class="ot">&lt;-</span> <span class="fu">calibration_models</span>()</span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>cv <span class="ot">&lt;-</span> <span class="fu">compare_calibration_models</span>(val, modelos, <span class="at">k_folds =</span> <span class="dv">5</span>, <span class="at">seed =</span> <span class="dv">2026</span>)</span>
@@ -335,7 +335,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>Confira se o modelo ajustou bem (<code>prop_singular</code>, <code>cal_slope</code> perto de 1) e quantos falsos positivos cada espécie teve. Com poucos falsos positivos numa espécie, a curva dela é mal determinada; veja <code>calibration_quality()</code>.</p>
+<p>Confira se o modelo ajustou bem (<code>prop_singular</code>, <code>cal_slope</code> perto de 1) e quantos falsos positivos cada espécie teve. Com poucos falsos positivos numa espécie, a curva dela é mal determinada; veja <a href="https://provetelab.org/sheepdog/reference/calibration_quality.html" title="sheepdog::calibration_quality"><code>calibration_quality()</code></a>.</p>
 </div>
 </div>
 </section>

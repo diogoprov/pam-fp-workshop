@@ -251,9 +251,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>Fechar o dia 1 com os dois produtos que o dia 2 usa:</p>
 <ol type="1">
 <li><strong>históricos de detecção por noite</strong>, a partir das detecções calibradas;</li>
-<li>a <strong>pasta de exportação</strong> que o crywolf lê com <code>fp_read_sheepdog()</code>: ocasiões, detecções, escores, validação e sítios, num formato documentado.</li>
+<li>a <strong>pasta de exportação</strong> que o crywolf lê com <a href="https://provetelab.org/crywolf/reference/fp_read_sheepdog.html" title="crywolf::fp_read_sheepdog"><code>fp_read_sheepdog()</code></a>: ocasiões, detecções, escores, validação e sítios, num formato documentado.</li>
 </ol>
-<p><strong>Funções:</strong> <code>score_detections()</code>, <code>detection_history()</code>, <code>summarise_history()</code>, <code>export_occupancy_data()</code>. <strong>Vinheta:</strong> <a href="https://provetelab.org/sheepdog/articles/crywolf-integration.html"><em>Integration with crywolf</em></a>.</p>
+<p><strong>Funções:</strong> <a href="https://provetelab.org/sheepdog/reference/score_detections.html" title="sheepdog::score_detections"><code>score_detections()</code></a>, <a href="https://provetelab.org/sheepdog/reference/detection_history.html" title="sheepdog::detection_history"><code>detection_history()</code></a>, <a href="https://provetelab.org/sheepdog/reference/summarise_history.html" title="sheepdog::summarise_history"><code>summarise_history()</code></a>, <a href="https://provetelab.org/sheepdog/reference/export_occupancy_data.html" title="sheepdog::export_occupancy_data"><code>export_occupancy_data()</code></a>. <strong>Vinheta:</strong> <a href="https://provetelab.org/sheepdog/articles/crywolf-integration.html"><em>Integration with crywolf</em></a>.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(sheepdog)</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)</span>
@@ -272,7 +272,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="do-escore-à-detecção-por-noite" class="level2">
 <h2 class="anchored" data-anchor-id="do-escore-à-detecção-por-noite">1. Do escore à detecção por noite</h2>
-<p><code>score_detections()</code> dá a cada detecção a probabilidade de ser verdadeira (<code>p_tp</code>). <code>detection_history()</code> resume por sítio, espécie e noite: a noite tem detecção quando há pelo menos <code>min_detections_night</code> detecções com <code>p_tp &gt;= p_min</code>.</p>
+<p><a href="https://provetelab.org/sheepdog/reference/score_detections.html" title="sheepdog::score_detections"><code>score_detections()</code></a> dá a cada detecção a probabilidade de ser verdadeira (<code>p_tp</code>). <a href="https://provetelab.org/sheepdog/reference/detection_history.html" title="sheepdog::detection_history"><code>detection_history()</code></a> resume por sítio, espécie e noite: a noite tem detecção quando há pelo menos <code>min_detections_night</code> detecções com <code>p_tp &gt;= p_min</code>.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>pontuadas <span class="ot">&lt;-</span> <span class="fu">score_detections</span>(det, fit, <span class="at">min_confidence =</span> <span class="fl">0.1</span>)</span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>historico <span class="ot">&lt;-</span> <span class="fu">detection_history</span>(pontuadas, <span class="at">p_min =</span> <span class="fl">0.95</span>, <span class="at">min_detections_night =</span> <span class="dv">1</span>)</span>
@@ -327,7 +327,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p><code>export_occupancy_data()</code> também grava sorteios da calibração (<code>fit</code>), mas só de um modelo ajustado com <code>brms</code> (<code>fit_calibration(..., engine = "brms")</code>). Isso leva a incerteza da calibração para o modelo de ocupação. Veja a vinheta <em>Bayesian calibration with brms</em>; não faremos isso no curso.</p>
+<p><a href="https://provetelab.org/sheepdog/reference/export_occupancy_data.html" title="sheepdog::export_occupancy_data"><code>export_occupancy_data()</code></a> também grava sorteios da calibração (<code>fit</code>), mas só de um modelo ajustado com <code>brms</code> (<a href="https://provetelab.org/sheepdog/reference/fit_calibration.html" title="sheepdog::fit_calibration"><code>fit_calibration(..., engine = "brms")</code></a>). Isso leva a incerteza da calibração para o modelo de ocupação. Veja a vinheta <em>Bayesian calibration with brms</em>; não faremos isso no curso.</p>
 </div>
 </div>
 </section>

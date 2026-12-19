@@ -250,7 +250,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="objetivo" class="level2">
 <h2 class="anchored" data-anchor-id="objetivo">Objetivo</h2>
 <p>Revisar os clipes cortados na prática 2, medir a concordância entre dois revisores e, na trilha do curso, comparar o seu veredito com o do especialista que anotou o AnuraSet.</p>
-<p><strong>Funções:</strong> <code>run_app()</code>, <code>app_verdicts()</code>, <code>post_validation()</code>, <code>reviewer_agreement()</code>, <code>consensus_verdicts()</code>. <strong>Artigo:</strong> <a href="https://provetelab.org/sheepdog/articles/reviewing-clips.html"><em>Reviewing clips</em></a>.</p>
+<p><strong>Funções:</strong> <a href="https://provetelab.org/sheepdog/reference/run_app.html" title="sheepdog::run_app"><code>run_app()</code></a>, <a href="https://provetelab.org/sheepdog/reference/app_verdicts.html" title="sheepdog::app_verdicts"><code>app_verdicts()</code></a>, <a href="https://provetelab.org/sheepdog/reference/post_validation.html" title="sheepdog::post_validation"><code>post_validation()</code></a>, <a href="https://provetelab.org/sheepdog/reference/reviewer_agreement.html" title="sheepdog::reviewer_agreement"><code>reviewer_agreement()</code></a>, <a href="https://provetelab.org/sheepdog/reference/consensus_verdicts.html" title="sheepdog::consensus_verdicts"><code>consensus_verdicts()</code></a>. <strong>Artigo:</strong> <a href="https://provetelab.org/sheepdog/articles/reviewing-clips.html"><em>Reviewing clips</em></a>.</p>
 <p><strong>Traga fones de ouvido.</strong> O app precisa dos pacotes <code>shiny</code> e <code>av</code>.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(sheepdog)</span>
@@ -288,7 +288,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="da-revisão-à-tabela-de-validação" class="level2">
 <h2 class="anchored" data-anchor-id="da-revisão-à-tabela-de-validação">2. Da revisão à tabela de validação</h2>
-<p><code>post_validation()</code> junta os vereditos ao manifesto e escreve as tabelas que as práticas 4 e 5 usam, a principal delas <code>validation_by_clip.csv</code>.</p>
+<p><a href="https://provetelab.org/sheepdog/reference/post_validation.html" title="sheepdog::post_validation"><code>post_validation()</code></a> junta os vereditos ao manifesto e escreve as tabelas que as práticas 4 e 5 usam, a principal delas <code>validation_by_clip.csv</code>.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>res <span class="ot">&lt;-</span> <span class="fu">post_validation</span>(<span class="at">manifest_path =</span> <span class="st">"validacao/rodada1/clip_manifest.csv"</span>,</span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>                       <span class="at">output_dir =</span> <span class="st">"validacao/rodada1/resultados"</span>,</span>
