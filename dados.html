@@ -196,7 +196,10 @@ ul.task-list li input[type="checkbox"] {
     <h2 id="toc-title">Nesta página</h2>
    
   <ul>
-  <li><a href="#recorte-do-anuraset" id="toc-recorte-do-anuraset" class="nav-link active" data-scroll-target="#recorte-do-anuraset">Recorte do AnuraSet</a></li>
+  <li><a href="#recorte-do-anuraset" id="toc-recorte-do-anuraset" class="nav-link active" data-scroll-target="#recorte-do-anuraset">Recorte do AnuraSet</a>
+  <ul class="collapse">
+  <li><a href="#baixar" id="toc-baixar" class="nav-link" data-scroll-target="#baixar">Baixar</a></li>
+  </ul></li>
   <li><a href="#referências" id="toc-referências" class="nav-link" data-scroll-target="#referências">Referências</a></li>
   </ul>
 <div class="toc-actions"><ul><li><a href="https://github.com/diogoprov/pam-fp-workshop/issues/new" class="toc-action"><i class="bi bi-github"></i>Criar uma issue</a></li></ul></div></nav>
@@ -293,7 +296,48 @@ ul.task-list li input[type="checkbox"] {
 </ol>
 <p>Como o gabarito é conhecido, os participantes podem comparar a própria validação com a do especialista e ver a calibração recuperar a precisão real.</p>
 <p>O AnuraSet tem só 4 sítios: serve para escuta e calibração, não para um modelo de ocupação entre sítios. A ocupação fica com o curiango.</p>
-<p>[A DEFINIR: link do pacote de dados (asset de release), tamanho e contagens finais, depois de rodar os scripts em <code>data-raw/</code>.]</p>
+<section id="baixar" class="level3">
+<h3 class="anchored" data-anchor-id="baixar">Baixar</h3>
+<p>O pacote fica no Zenodo [A DEFINIR: DOI do depósito], dividido em um zip comum (gabarito, classificador, LEIA-ME) e um zip por sítio, com o áudio em FLAC (sem perda):</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Arquivo</th>
+<th>Gravações</th>
+<th>Tamanho aproximado</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>anuraset-curso-comum.zip</code></td>
+<td>–</td>
+<td>poucos MB</td>
+</tr>
+<tr class="even">
+<td><code>anuraset-curso-INCT20955.zip</code></td>
+<td>217 (as 4 espécies)</td>
+<td>0,7 GB</td>
+</tr>
+<tr class="odd">
+<td><code>anuraset-curso-INCT17.zip</code></td>
+<td>173</td>
+<td>0,5 GB</td>
+</tr>
+<tr class="even">
+<td><code>anuraset-curso-INCT41.zip</code></td>
+<td>119</td>
+<td>0,4 GB</td>
+</tr>
+<tr class="odd">
+<td><code>anuraset-curso-INCT4.zip</code></td>
+<td>95</td>
+<td>0,3 GB</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Baixe antes do curso</strong> o zip comum e pelo menos o do INCT20955. Descompacte todos na pasta onde vai rodar as práticas: eles se juntam em <code>anuraset-curso/</code>.</p>
+<p>O gabarito tem 1.844 eventos das quatro espécies nas 604 gravações.</p>
+</section>
 </section>
 <section id="referências" class="level2">
 <h2 class="anchored" data-anchor-id="referências">Referências</h2>
