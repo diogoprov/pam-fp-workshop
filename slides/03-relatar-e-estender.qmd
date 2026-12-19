@@ -75,8 +75,7 @@ Vinheta *Use from one night to the next* do crywolf. `fp_occu_dyn()`;
 - **Detecção que depende da abundância:** `fp_occu_rn()` (Royle-Nichols).
 - **Efeitos aleatórios de sítio** na taxa de falsos positivos
   (`random_fp = TRUE`) e na detecção (`random_det = TRUE`).
-- **Sem limiar:** modelos que usam o escore direto, como o de escore contínuo
-  (Rhinehart et al. 2022) e o de classificação-ocupação (Ogawa et al. 2025).
+- **Sem limiar:** modelos que usam o escore direto (próximos slides).
 - **Comparar com o unmarked:** `fp_to_unmarked()` e a vinheta *Coming from
   unmarked::occuFP*.
 
@@ -94,6 +93,54 @@ verificados. Tracejado: ocupação da amostra.
 Os autores apontam a sensibilidade ao limiar como o principal limite prático
 dos modelos de falsos positivos. Ligar à Aula 2: fp_threshold_sweep() no
 crywolf mostra essa curva para os seus dados.
+:::
+
+## Sem limiar: o escore como mistura
+
+![](figuras/rhinehart2022_fig1_mistura.png){.r-stretch fig-align="center"}
+
+::: {.credito}
+Rhinehart, Turek & Kitzes (2022), *Methods Ecol. Evol.*, Fig. 1, CC BY 4.0.
+No logito, os escores formam duas normais: arquivos com e sem a espécie. (a)
+A sobreposição mede a qualidade do classificador; (b) ocupação e taxa de canto
+mudam o tamanho da componente de cima.
+:::
+
+::: notes
+É a mesma figura mental do "Verdadeiros e falsos se sobrepõem" da Aula 1, mas
+aqui o modelo de ocupação ajusta a mistura direto, sem limiar.
+:::
+
+## Sem limiar: classificar e ocupar juntos
+
+![](figuras/ogawa2025_fig1a_modelos.png){.r-stretch fig-align="center"}
+
+::: {.credito}
+Ogawa et al. (2025), *Ecology*, Fig. 1a, CC BY 4.0. Linhas: limiar ou
+probabilidade de ser verdadeiro em função do escore; colunas: detecção
+perfeita ou imperfeita.
+:::
+
+::: notes
+A linha de baixo é a calibração da Aula 1 dentro do modelo de ocupação. O
+sheepdog faz isso em dois passos (calibrar, depois sortear históricos); o
+modelo de Ogawa faz num só.
+:::
+
+## Mapas diferentes, AUC parecido
+
+![](figuras/ogawa2025_fig3_mapas.png){.r-stretch fig-align="center"}
+
+::: {.credito}
+Ogawa et al. (2025), *Ecology*, Fig. 3, CC BY 4.0. Média (em cima) e desvio
+padrão (embaixo) da probabilidade de ocupação da cotovia (*Alauda arvensis*)
+nos quatro modelos.
+:::
+
+::: notes
+Os autores notam que os mapas mudaram entre os modelos, enquanto o AUC ficou
+parecido; por isso recomendam checar o ajuste antes das métricas de
+discriminação. Liga com o "Antes de interpretar" da Aula 2.
 :::
 
 ## Clínica: o seu desenho

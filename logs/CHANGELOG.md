@@ -95,3 +95,7 @@
 - `slides/figuras/katsis2025_fig3_limiar.png` (deck de encerramento) e `katsis2025_fig4a_verificacao.png` (Aula 1), CC BY 4.0; registradas em `FONTES.md`.
 - Aula 1 ganhou o slide sobre as recomendações do artigo de limiares (Box 2, sem números).
 - Rhinehart et al. 2022 e Ogawa et al. 2025 ficaram de fora: Wiley e PMC/Europe PMC bloqueiam download automático.
+
+## 2026-12-19 11:20 America/Campo_Grande — Figuras de Rhinehart et al. 2022 e Ogawa et al. 2025 no encerramento
+
+- Três slides novos ("Sem limiar") no deck de encerramento: `rhinehart2022_fig1_mistura.png`, `ogawa2025_fig1a_modelos.png` (painel recortado) e `ogawa2025_fig3_mapas.png`, CC BY 4.0; extraídas dos PDFs que o Diogo baixou; registradas em `FONTES.md`.
