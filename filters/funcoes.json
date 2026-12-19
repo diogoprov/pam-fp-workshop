@@ -1,0 +1,666 @@
+{
+ "annotations_to_windows": {
+  "pkg": "sheepdog",
+  "url": "https://provetelab.org/sheepdog/reference/annotations_to_windows.html"
+ },
+ "app_verdicts": {
+  "pkg": "sheepdog",
+  "url": "https://provetelab.org/sheepdog/reference/app_verdicts.html"
+ },
+ "as_draws_df": {
+  "pkg": "crywolf",
+  "url": "https://provetelab.org/crywolf/reference/fp_occu-methods.html"
+ },
+ "as_draws_df.fp_occu": {
+  "pkg": "crywolf",
+  "url": "https://provetelab.org/crywolf/reference/fp_occu-methods.html"
+ },
+ "as_draws_df.fp_occu_dyn": {
+  "pkg": "crywolf",
+  "url": "https://provetelab.org/crywolf/reference/fp_occu_dyn.html"
+ },
+ "as_draws_df.fp_occu_mc": {
+  "pkg": "crywolf",
+  "url": "https://provetelab.org/crywolf/reference/fp_occu_mc.html"
+ },
+ "as_draws_df.fp_occu_ms": {
+  "pkg": "crywolf",
+  "url": "https://provetelab.org/crywolf/reference/fp_occu_ms.html"
+ },
+ "as_draws_df.fp_occu_ms_dyn": {
+  "pkg": "crywolf",
+  "url": "https://provetelab.org/crywolf/reference/fp_occu_ms_dyn.html"
+ },
+ "as_draws_df.fp_occu_rn": {
+  "pkg": "crywolf",
+  "url": "https://provetelab.org/crywolf/reference/fp_occu_rn-methods.html"
+ },
+ "assign_reviewers": {
+  "pkg": "sheepdog",
+  "url": "https://provetelab.org/sheepdog/reference/assign_reviewers.html"
+ },
+ "build_community_matrices": {
+  "pkg": "sheepdog",
+  "url": "https://provetelab.org/sheepdog/reference/build_community_matrices.html"
+ },
+ "build_training_set": {
+  "pkg": "sheepdog",
+  "url": "https://provetelab.org/sheepdog/reference/build_training_set.html"
+ },
+ "calibrate": {
+  "pkg": "sheepdog",
+  "url": "https://provetelab.org/sheepdog/reference/calibrate.html"
+ },
+ "calibrated_thresholds": {
+  "pkg": "sheepdog",
+  "url": "https://provetelab.org/sheepdog/reference/calibrated_thresholds.html"
+ },
+ "calibration_diagnostics": {
+  "pkg": "sheepdog",
+  "url": "https://provetelab.org/sheepdog/reference/calibration_diagnostics.html"
+ },
+ "calibration_effort": {
+  "pkg": "sheepdog",
+  "url": "https://provetelab.org/sheepdog/reference/calibration_effort.html"
+ },
+ "calibration_folds": {
+  "pkg": "sheepdog",
+  "url": "https://provetelab.org/sheepdog/reference/calibration_folds.html"
+ },
+ "calibration_models": {
+  "pkg": "sheepdog",
+  "url": "https://provetelab.org/sheepdog/reference/calibration_models.html"
+ },
+ "calibration_ppc": {
+  "pkg": "sheepdog",
+  "url": "https://provetelab.org/sheepdog/reference/calibration_ppc.html"
+ },
+ "calibration_prior": {
+  "pkg": "sheepdog",
+  "url": "https://provetelab.org/sheepdog/reference/calibration_prior.html"
+ },
+ "calibration_quality": {
+  "pkg": "sheepdog",
+  "url": "https://provetelab.org/sheepdog/reference/calibration_quality.html"
+ },
+ "calibration_sensitivity": {
+  "pkg": "sheepdog",
+  "url": "https://provetelab.org/sheepdog/reference/calibration_sensitivity.html"
+ },
+ "cell_status": {
+  "pkg": "sheepdog",
+  "url": "https://provetelab.org/sheepdog/reference/cell_status.html"
+ },
+ "classify_review": {
+  "pkg": "sheepdog",
+  "url": "https://provetelab.org/sheepdog/reference/classify_review.html"
+ },
+ "coef": {
+  "pkg": "crywolf",
+  "url": "https://provetelab.org/crywolf/reference/fp_occu-methods.html"
+ },
+ "coef.fp_occu": {
+  "pkg": "crywolf",
+  "url": "https://provetelab.org/crywolf/reference/fp_occu-methods.html"
+ },
+ "combine_rounds": {
+  "pkg": "sheepdog",
+  "url": "https://provetelab.org/sheepdog/reference/combine_rounds.html"
+ },
+ "community_matrices": {
+  "pkg": "sheepdog",
+  "url": "https://provetelab.org/sheepdog/reference/community_matrices.html"
+ },
+ "community_matrices_draws": {
+  "pkg": "sheepdog",
+  "url": "https://provetelab.org/sheepdog/reference/community_matrices_draws.html"
+ },
+ "compare_calibration_curves": {
+  "pkg": "sheepdog",
+  "url": "https://provetelab.org/sheepdog/reference/compare_calibration_curves.html"
+ },
+ "compare_calibration_models": {
+  "pkg": "sheepdog",
+  "url": "https://provetelab.org/sheepdog/reference/compare_calibration_models.html"
+ },
+ "compare_thresholds": {
+  "pkg": "sheepdog",
+  "url": "https://provetelab.org/sheepdog/reference/compare_thresholds.html"
+ },
+ "confuser_summary": {
+  "pkg": "sheepdog",
+  "url": "https://provetelab.org/sheepdog/reference/confuser_summary.html"
+ },
+ "consensus_verdicts": {
+  "pkg": "sheepdog",
+  "url": "https://provetelab.org/sheepdog/reference/consensus_verdicts.html"
+ },
+ "covariate_bins": {
+  "pkg": "sheepdog",
+  "url": "https://provetelab.org/sheepdog/reference/covariate_bins.html"
+ },
+ "crywolf-api": {
+  "pkg": "crywolf",
+  "url": "https://provetelab.org/crywolf/reference/crywolf-api.html"
+ },
+ "crywolf-output": {
+  "pkg": "crywolf",
+  "url": "https://provetelab.org/crywolf/reference/crywolf-output.html"
+ },
+ "curiango": {
+  "pkg": "crywolf",
+  "url": "https://provetelab.org/crywolf/reference/curiango.html"
+ },
+ "cut_clips": {
+  "pkg": "sheepdog",
+  "url": "https://provetelab.org/sheepdog/reference/cut_clips.html"
+ },
+ "detection_history": {
+  "pkg": "sheepdog",
+  "url": "https://provetelab.org/sheepdog/reference/detection_history.html"
+ },
+ "exclude_training_clips": {
+  "pkg": "sheepdog",
+  "url": "https://provetelab.org/sheepdog/reference/exclude_training_clips.html"
+ },
+ "export_occupancy_data": {
+  "pkg": "sheepdog",
+  "url": "https://provetelab.org/sheepdog/reference/export_occupancy_data.html"
+ },
+ "extract_validation_clips": {
+  "pkg": "sheepdog",
+  "url": "https://provetelab.org/sheepdog/reference/extract_validation_clips.html"
+ },
+ "fit_calibration": {
+  "pkg": "sheepdog",
+  "url": "https://provetelab.org/sheepdog/reference/fit_calibration.html"
+ },
+ "fp_aggregate": {
+  "pkg": "crywolf",
+  "url": "https://provetelab.org/crywolf/reference/fp_aggregate.html"
+ },
+ "fp_calibrate": {
+  "pkg": "crywolf",
+  "url": "https://provetelab.org/crywolf/reference/fp_calibrate.html"
+ },
+ "fp_calibrate_fit": {
+  "pkg": "crywolf",
+  "url": "https://provetelab.org/crywolf/reference/fp_calibrate_fit.html"
+ },
+ "fp_compile": {
+  "pkg": "crywolf",
+  "url": "https://provetelab.org/crywolf/reference/fp_compile.html"
+ },
+ "fp_data": {
+  "pkg": "crywolf",
+  "url": "https://provetelab.org/crywolf/reference/fp_data.html"
+ },
+ "fp_data_wide": {
+  "pkg": "crywolf",
+  "url": "https://provetelab.org/crywolf/reference/fp_data_wide.html"
+ },
+ "fp_draws_data": {
+  "pkg": "crywolf",
+  "url": "https://provetelab.org/crywolf/reference/fp_draws_data.html"
+ },
+ "fp_effects": {
+  "pkg": "crywolf",
+  "url": "https://provetelab.org/crywolf/reference/fp_effects.html"
+ },
+ "fp_gap_prior": {
+  "pkg": "crywolf",
+  "url": "https://provetelab.org/crywolf/reference/fp_gap_prior.html"
+ },
+ "fp_loo_weights": {
+  "pkg": "crywolf",
+  "url": "https://provetelab.org/crywolf/reference/fp_loo_weights.html"
+ },
+ "fp_occu": {
+  "pkg": "crywolf",
+  "url": "https://provetelab.org/crywolf/reference/fp_occu.html"
+ },
+ "fp_occu-methods": {
+  "pkg": "crywolf",
+  "url": "https://provetelab.org/crywolf/reference/fp_occu-methods.html"
+ },
+ "fp_occu_dyn": {
+  "pkg": "crywolf",
+  "url": "https://provetelab.org/crywolf/reference/fp_occu_dyn.html"
+ },
+ "fp_occu_mc": {
+  "pkg": "crywolf",
+  "url": "https://provetelab.org/crywolf/reference/fp_occu_mc.html"
+ },
+ "fp_occu_ms": {
+  "pkg": "crywolf",
+  "url": "https://provetelab.org/crywolf/reference/fp_occu_ms.html"
+ },
+ "fp_occu_ms_dyn": {
+  "pkg": "crywolf",
+  "url": "https://provetelab.org/crywolf/reference/fp_occu_ms_dyn.html"
+ },
+ "fp_occu_rn": {
+  "pkg": "crywolf",
+  "url": "https://provetelab.org/crywolf/reference/fp_occu_rn.html"
+ },
+ "fp_occu_rn-methods": {
+  "pkg": "crywolf",
+  "url": "https://provetelab.org/crywolf/reference/fp_occu_rn-methods.html"
+ },
+ "fp_ppc": {
+  "pkg": "crywolf",
+  "url": "https://provetelab.org/crywolf/reference/fp_ppc.html"
+ },
+ "fp_prior_predictive": {
+  "pkg": "crywolf",
+  "url": "https://provetelab.org/crywolf/reference/fp_prior_predictive.html"
+ },
+ "fp_priors": {
+  "pkg": "crywolf",
+  "url": "https://provetelab.org/crywolf/reference/fp_priors.html"
+ },
+ "fp_read_birdnet": {
+  "pkg": "crywolf",
+  "url": "https://provetelab.org/crywolf/reference/fp_read_birdnet.html"
+ },
+ "fp_read_sheepdog": {
+  "pkg": "crywolf",
+  "url": "https://provetelab.org/crywolf/reference/fp_read_sheepdog.html"
+ },
+ "fp_read_validation": {
+  "pkg": "crywolf",
+  "url": "https://provetelab.org/crywolf/reference/fp_read_validation.html"
+ },
+ "fp_review_priority": {
+  "pkg": "crywolf",
+  "url": "https://provetelab.org/crywolf/reference/fp_review_priority.html"
+ },
+ "fp_richness": {
+  "pkg": "crywolf",
+  "url": "https://provetelab.org/crywolf/reference/fp_richness.html"
+ },
+ "fp_sbc": {
+  "pkg": "crywolf",
+  "url": "https://provetelab.org/crywolf/reference/fp_sbc.html"
+ },
+ "fp_sites": {
+  "pkg": "crywolf",
+  "url": "https://provetelab.org/crywolf/reference/fp_sites.html"
+ },
+ "fp_stan_file": {
+  "pkg": "crywolf",
+  "url": "https://provetelab.org/crywolf/reference/fp_stan_file.html"
+ },
+ "fp_state_draws": {
+  "pkg": "crywolf",
+  "url": "https://provetelab.org/crywolf/reference/fp_state_draws.html"
+ },
+ "fp_threshold_sweep": {
+  "pkg": "crywolf",
+  "url": "https://provetelab.org/crywolf/reference/fp_threshold_sweep.html"
+ },
+ "fp_to_unmarked": {
+  "pkg": "crywolf",
+  "url": "https://provetelab.org/crywolf/reference/fp_to_unmarked.html"
+ },
+ "fp_verification_curve": {
+  "pkg": "crywolf",
+  "url": "https://provetelab.org/crywolf/reference/fp_verification_curve.html"
+ },
+ "history_draws": {
+  "pkg": "sheepdog",
+  "url": "https://provetelab.org/sheepdog/reference/history_draws.html"
+ },
+ "identity_categories": {
+  "pkg": "sheepdog",
+  "url": "https://provetelab.org/sheepdog/reference/identity_categories.html"
+ },
+ "inclusion_audit": {
+  "pkg": "sheepdog",
+  "url": "https://provetelab.org/sheepdog/reference/inclusion_audit.html"
+ },
+ "join_identities": {
+  "pkg": "sheepdog",
+  "url": "https://provetelab.org/sheepdog/reference/join_identities.html"
+ },
+ "list_recordings": {
+  "pkg": "sheepdog",
+  "url": "https://provetelab.org/sheepdog/reference/list_recordings.html"
+ },
+ "loo": {
+  "pkg": "crywolf",
+  "url": "https://provetelab.org/crywolf/reference/fp_occu-methods.html"
+ },
+ "loo.fp_occu": {
+  "pkg": "crywolf",
+  "url": "https://provetelab.org/crywolf/reference/fp_occu-methods.html"
+ },
+ "loo.fp_occu_rn": {
+  "pkg": "crywolf",
+  "url": "https://provetelab.org/crywolf/reference/fp_occu_rn-methods.html"
+ },
+ "nightly_presence": {
+  "pkg": "sheepdog",
+  "url": "https://provetelab.org/sheepdog/reference/nightly_presence.html"
+ },
+ "occasion_draws": {
+  "pkg": "sheepdog",
+  "url": "https://provetelab.org/sheepdog/reference/occasion_draws.html"
+ },
+ "output-names": {
+  "pkg": "crywolf",
+  "url": "https://provetelab.org/crywolf/reference/crywolf-output.html"
+ },
+ "pack_clips": {
+  "pkg": "sheepdog",
+  "url": "https://provetelab.org/sheepdog/reference/pack_clips.html"
+ },
+ "pika": {
+  "pkg": "crywolf",
+  "url": "https://provetelab.org/crywolf/reference/pika.html"
+ },
+ "plot": {
+  "pkg": "crywolf",
+  "url": "https://provetelab.org/crywolf/reference/plot.fp_occu.html"
+ },
+ "plot.fp_calibration": {
+  "pkg": "crywolf",
+  "url": "https://provetelab.org/crywolf/reference/plot.fp_calibration.html"
+ },
+ "plot.fp_effects": {
+  "pkg": "crywolf",
+  "url": "https://provetelab.org/crywolf/reference/fp_effects.html"
+ },
+ "plot.fp_occu": {
+  "pkg": "crywolf",
+  "url": "https://provetelab.org/crywolf/reference/plot.fp_occu.html"
+ },
+ "plot.fp_ppc": {
+  "pkg": "crywolf",
+  "url": "https://provetelab.org/crywolf/reference/plot.fp_ppc.html"
+ },
+ "plot.fp_prior_predictive": {
+  "pkg": "crywolf",
+  "url": "https://provetelab.org/crywolf/reference/fp_prior_predictive.html"
+ },
+ "plot.fp_sbc": {
+  "pkg": "crywolf",
+  "url": "https://provetelab.org/crywolf/reference/fp_sbc.html"
+ },
+ "plot.fp_sites": {
+  "pkg": "crywolf",
+  "url": "https://provetelab.org/crywolf/reference/fp_sites.html"
+ },
+ "plot.fp_threshold_sweep": {
+  "pkg": "crywolf",
+  "url": "https://provetelab.org/crywolf/reference/fp_threshold_sweep.html"
+ },
+ "plot_calibration": {
+  "pkg": "sheepdog",
+  "url": "https://provetelab.org/sheepdog/reference/plot_calibration.html"
+ },
+ "plot_calibration_curves": {
+  "pkg": "sheepdog",
+  "url": "https://provetelab.org/sheepdog/reference/plot_calibration_curves.html"
+ },
+ "plot_calibration_draws": {
+  "pkg": "sheepdog",
+  "url": "https://provetelab.org/sheepdog/reference/plot_calibration_draws.html"
+ },
+ "plot_calibration_ppc": {
+  "pkg": "sheepdog",
+  "url": "https://provetelab.org/sheepdog/reference/plot_calibration_ppc.html"
+ },
+ "plot_inclusion_audit": {
+  "pkg": "sheepdog",
+  "url": "https://provetelab.org/sheepdog/reference/plot_inclusion_audit.html"
+ },
+ "plot_precision": {
+  "pkg": "sheepdog",
+  "url": "https://provetelab.org/sheepdog/reference/plot_precision.html"
+ },
+ "post_validation": {
+  "pkg": "sheepdog",
+  "url": "https://provetelab.org/sheepdog/reference/post_validation.html"
+ },
+ "precision_by_bin": {
+  "pkg": "sheepdog",
+  "url": "https://provetelab.org/sheepdog/reference/precision_by_bin.html"
+ },
+ "predict": {
+  "pkg": "crywolf",
+  "url": "https://provetelab.org/crywolf/reference/fp_occu-methods.html"
+ },
+ "predict.fp_occu": {
+  "pkg": "crywolf",
+  "url": "https://provetelab.org/crywolf/reference/fp_occu-methods.html"
+ },
+ "predict.fp_occu_ms": {
+  "pkg": "crywolf",
+  "url": "https://provetelab.org/crywolf/reference/predict.fp_occu_ms.html"
+ },
+ "print": {
+  "pkg": "crywolf",
+  "url": "https://provetelab.org/crywolf/reference/fp_occu-methods.html"
+ },
+ "print.fp_occu": {
+  "pkg": "crywolf",
+  "url": "https://provetelab.org/crywolf/reference/fp_occu-methods.html"
+ },
+ "print.fp_occu_dyn": {
+  "pkg": "crywolf",
+  "url": "https://provetelab.org/crywolf/reference/fp_occu_dyn.html"
+ },
+ "print.fp_occu_mc": {
+  "pkg": "crywolf",
+  "url": "https://provetelab.org/crywolf/reference/fp_occu_mc.html"
+ },
+ "print.fp_occu_ms": {
+  "pkg": "crywolf",
+  "url": "https://provetelab.org/crywolf/reference/fp_occu_ms.html"
+ },
+ "print.fp_occu_ms_dyn": {
+  "pkg": "crywolf",
+  "url": "https://provetelab.org/crywolf/reference/fp_occu_ms_dyn.html"
+ },
+ "print.fp_occu_rn": {
+  "pkg": "crywolf",
+  "url": "https://provetelab.org/crywolf/reference/fp_occu_rn-methods.html"
+ },
+ "print.summary.fp_occu": {
+  "pkg": "crywolf",
+  "url": "https://provetelab.org/crywolf/reference/fp_occu-methods.html"
+ },
+ "print.summary.fp_occu_mc": {
+  "pkg": "crywolf",
+  "url": "https://provetelab.org/crywolf/reference/fp_occu_mc.html"
+ },
+ "prior_predictive_calibration": {
+  "pkg": "sheepdog",
+  "url": "https://provetelab.org/sheepdog/reference/prior_predictive_calibration.html"
+ },
+ "read_annotation_tables": {
+  "pkg": "sheepdog",
+  "url": "https://provetelab.org/sheepdog/reference/read_annotation_tables.html"
+ },
+ "read_classifier_output": {
+  "pkg": "sheepdog",
+  "url": "https://provetelab.org/sheepdog/reference/read_classifier_output.html"
+ },
+ "read_pamdp": {
+  "pkg": "sheepdog",
+  "url": "https://provetelab.org/sheepdog/reference/read_pamdp.html"
+ },
+ "read_selection_tables": {
+  "pkg": "sheepdog",
+  "url": "https://provetelab.org/sheepdog/reference/read_selection_tables.html"
+ },
+ "read_validation_tables": {
+  "pkg": "sheepdog",
+  "url": "https://provetelab.org/sheepdog/reference/read_validation_tables.html"
+ },
+ "read_validations": {
+  "pkg": "sheepdog",
+  "url": "https://provetelab.org/sheepdog/reference/read_validations.html"
+ },
+ "recall_ceiling": {
+  "pkg": "sheepdog",
+  "url": "https://provetelab.org/sheepdog/reference/recall_ceiling.html"
+ },
+ "retraining_clips": {
+  "pkg": "sheepdog",
+  "url": "https://provetelab.org/sheepdog/reference/retraining_clips.html"
+ },
+ "review_support": {
+  "pkg": "sheepdog",
+  "url": "https://provetelab.org/sheepdog/reference/review_support.html"
+ },
+ "review_to_windows": {
+  "pkg": "sheepdog",
+  "url": "https://provetelab.org/sheepdog/reference/review_to_windows.html"
+ },
+ "reviewer_agreement": {
+  "pkg": "sheepdog",
+  "url": "https://provetelab.org/sheepdog/reference/reviewer_agreement.html"
+ },
+ "run_app": {
+  "pkg": "sheepdog",
+  "url": "https://provetelab.org/sheepdog/reference/run_app.html"
+ },
+ "score_detections": {
+  "pkg": "sheepdog",
+  "url": "https://provetelab.org/sheepdog/reference/score_detections.html"
+ },
+ "select_calibration_model": {
+  "pkg": "sheepdog",
+  "url": "https://provetelab.org/sheepdog/reference/select_calibration_model.html"
+ },
+ "select_clips": {
+  "pkg": "sheepdog",
+  "url": "https://provetelab.org/sheepdog/reference/select_clips.html"
+ },
+ "select_directed": {
+  "pkg": "sheepdog",
+  "url": "https://provetelab.org/sheepdog/reference/select_directed.html"
+ },
+ "simulate": {
+  "pkg": "crywolf",
+  "url": "https://provetelab.org/crywolf/reference/simulate.fp_occu.html"
+ },
+ "simulate.fp_occu": {
+  "pkg": "crywolf",
+  "url": "https://provetelab.org/crywolf/reference/simulate.fp_occu.html"
+ },
+ "simulate.fp_occu_dyn": {
+  "pkg": "crywolf",
+  "url": "https://provetelab.org/crywolf/reference/simulate.fp_occu_dyn.html"
+ },
+ "simulate.fp_occu_ms": {
+  "pkg": "crywolf",
+  "url": "https://provetelab.org/crywolf/reference/simulate.fp_occu_ms.html"
+ },
+ "simulate.fp_occu_ms_dyn": {
+  "pkg": "crywolf",
+  "url": "https://provetelab.org/crywolf/reference/simulate.fp_occu_ms_dyn.html"
+ },
+ "simulate.fp_occu_rn": {
+  "pkg": "crywolf",
+  "url": "https://provetelab.org/crywolf/reference/fp_occu_rn-methods.html"
+ },
+ "simulate_fp": {
+  "pkg": "crywolf",
+  "url": "https://provetelab.org/crywolf/reference/simulate_fp.html"
+ },
+ "simulate_fp_dyn": {
+  "pkg": "crywolf",
+  "url": "https://provetelab.org/crywolf/reference/simulate_fp_dyn.html"
+ },
+ "simulate_fp_ms": {
+  "pkg": "crywolf",
+  "url": "https://provetelab.org/crywolf/reference/simulate_fp_ms.html"
+ },
+ "simulate_fp_ms_dyn": {
+  "pkg": "crywolf",
+  "url": "https://provetelab.org/crywolf/reference/simulate_fp_ms_dyn.html"
+ },
+ "simulate_fp_rn": {
+  "pkg": "crywolf",
+  "url": "https://provetelab.org/crywolf/reference/simulate_fp_rn.html"
+ },
+ "split_by_reviewer": {
+  "pkg": "sheepdog",
+  "url": "https://provetelab.org/sheepdog/reference/split_by_reviewer.html"
+ },
+ "suggest_core_species": {
+  "pkg": "sheepdog",
+  "url": "https://provetelab.org/sheepdog/reference/suggest_core_species.html"
+ },
+ "suggest_thresholds": {
+  "pkg": "sheepdog",
+  "url": "https://provetelab.org/sheepdog/reference/suggest_thresholds.html"
+ },
+ "summarise_history": {
+  "pkg": "sheepdog",
+  "url": "https://provetelab.org/sheepdog/reference/summarise_history.html"
+ },
+ "summary": {
+  "pkg": "crywolf",
+  "url": "https://provetelab.org/crywolf/reference/fp_occu-methods.html"
+ },
+ "summary.fp_occu": {
+  "pkg": "crywolf",
+  "url": "https://provetelab.org/crywolf/reference/fp_occu-methods.html"
+ },
+ "summary.fp_occu_dyn": {
+  "pkg": "crywolf",
+  "url": "https://provetelab.org/crywolf/reference/fp_occu_dyn.html"
+ },
+ "summary.fp_occu_mc": {
+  "pkg": "crywolf",
+  "url": "https://provetelab.org/crywolf/reference/fp_occu_mc.html"
+ },
+ "summary.fp_occu_ms": {
+  "pkg": "crywolf",
+  "url": "https://provetelab.org/crywolf/reference/fp_occu_ms.html"
+ },
+ "summary.fp_occu_ms_dyn": {
+  "pkg": "crywolf",
+  "url": "https://provetelab.org/crywolf/reference/fp_occu_ms_dyn.html"
+ },
+ "summary.fp_occu_rn": {
+  "pkg": "crywolf",
+  "url": "https://provetelab.org/crywolf/reference/fp_occu_rn-methods.html"
+ },
+ "threshold_bootstrap": {
+  "pkg": "sheepdog",
+  "url": "https://provetelab.org/sheepdog/reference/threshold_bootstrap.html"
+ },
+ "threshold_by_group": {
+  "pkg": "sheepdog",
+  "url": "https://provetelab.org/sheepdog/reference/threshold_by_group.html"
+ },
+ "threshold_history": {
+  "pkg": "sheepdog",
+  "url": "https://provetelab.org/sheepdog/reference/threshold_history.html"
+ },
+ "threshold_record": {
+  "pkg": "sheepdog",
+  "url": "https://provetelab.org/sheepdog/reference/threshold_record.html"
+ },
+ "training_nights": {
+  "pkg": "sheepdog",
+  "url": "https://provetelab.org/sheepdog/reference/training_nights.html"
+ },
+ "warning_signs": {
+  "pkg": "sheepdog",
+  "url": "https://provetelab.org/sheepdog/reference/warning_signs.html"
+ },
+ "window_calibration": {
+  "pkg": "sheepdog",
+  "url": "https://provetelab.org/sheepdog/reference/window_calibration.html"
+ },
+ "window_performance": {
+  "pkg": "sheepdog",
+  "url": "https://provetelab.org/sheepdog/reference/window_performance.html"
+ }
+}

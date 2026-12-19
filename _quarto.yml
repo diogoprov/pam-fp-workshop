@@ -8,10 +8,15 @@ project:
     - "!data-raw/"
     - "!archive/"
     - "!logs/"
+    - "!tools/"
+    - "!filters/"
   resources:
     - preparacao/checar_instalacao.R
 
 lang: pt-BR
+
+filters:
+  - filters/links-funcoes.lua
 
 website:
   title: "Falsos positivos em monitoramento acústico passivo"
@@ -61,6 +66,7 @@ format:
     theme: cosmo
     toc: true
     code-copy: true
+    code-link: true   # liga as funções dos blocos de código à documentação (downlit)
 
 execute:
   freeze: auto
