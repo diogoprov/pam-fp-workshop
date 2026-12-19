@@ -1,0 +1,218 @@
+[2026-12-18 23:34:37 -04] 🔎 H23
+Analyzing:   5% done, about 0:00:38 left
+Analyzing:  12% done, about 0:00:21 left
+Analyzing:  20% done, about 0:00:16 left
+Analyzing:  36% done, about 0:00:11 left
+Analyzing:  44% done, about 0:00:10 left
+Analyzing:  51% done, about 0:00:08 left
+Analyzing:  67% done, about 0:00:06 left
+Analyzing:  74% done, about 0:00:04 left
+Analyzing:  82% done, about 0:00:03 left
+Analyzing:  96% done, about 0:00:01 left
+Analyzing: 100% done
+-------------------------------
+----------- Summary -----------
+-------------------------------
+Start time: 12/19/2026 12:34 AM
+End time:   12/19/2026 12:34 AM
+Wall time:  0:00:15.025791
+Input: 110 file(s) (FLAC)
+  Total duration: 1:50:00
+  Average duration: 0:01:00
+  Minimum duration (single file): 0:01:00
+  Maximum duration (single file): 0:01:00
+Memory usage:
+  Buffer: 11.72 M (shared memory)
+  Result: 2.96 M (NumPy)
+Performance:
+  439 x real-time (RTF: 0.00227664)
+  146 segments/s (0:07:19.244749 audio/s)
+
+694 detections in 110 audio files, saved in /Users/diogoborgesprovete/Data/elsilencio/derived/curso/birdnet/H23
+[2026-12-18 23:34:52 -04] 🔎 H64
+Analyzing:   0% done, about 0:03:45 left
+Analyzing:  15% done, about 0:00:17 left
+Analyzing:  23% done, about 0:00:14 left
+Analyzing:  30% done, about 0:00:12 left
+Analyzing:  45% done, about 0:00:09 left
+Analyzing:  52% done, about 0:00:08 left
+Analyzing:  66% done, about 0:00:06 left
+Analyzing:  73% done, about 0:00:05 left
+Analyzing:  81% done, about 0:00:03 left
+Analyzing:  95% done, about 0:00:01 left
+Analyzing: 100% done
+-------------------------------
+----------- Summary -----------
+-------------------------------
+Start time: 12/19/2026 12:34 AM
+End time:   12/19/2026 12:35 AM
+Wall time:  0:00:15.250102
+Input: 110 file(s) (FLAC)
+  Total duration: 1:50:00
+  Average duration: 0:01:00
+  Minimum duration (single file): 0:01:00
+  Maximum duration (single file): 0:01:00
+Memory usage:
+  Buffer: 11.72 M (shared memory)
+  Result: 2.99 M (NumPy)
+Performance:
+  433 x real-time (RTF: 0.00231062)
+  144 segments/s (0:07:12.783985 audio/s)
+
+2807 detections in 110 audio files, saved in /Users/diogoborgesprovete/Data/elsilencio/derived/curso/birdnet/H64
+[2026-12-18 23:35:08 -04] 🔎 H75
+Analyzing:   6% done, about 0:00:28 left
+Analyzing:  13% done, about 0:00:20 left
+Analyzing:  20% done, about 0:00:16 left
+Analyzing:  34% done, about 0:00:12 left
+Analyzing:  41% done, about 0:00:11 left
+Analyzing:  54% done, about 0:00:08 left
+Analyzing:  61% done, about 0:00:07 left
+Analyzing:  75% done, about 0:00:05 left
+Analyzing:  81% done, about 0:00:03 left
+Analyzing:  95% done, about 0:00:01 left
+Analyzing: 100% done
+-------------------------------
+----------- Summary -----------
+-------------------------------
+Start time: 12/19/2026 12:35 AM
+End time:   12/19/2026 12:35 AM
+Wall time:  0:00:16.324822
+Input: 110 file(s) (FLAC)
+  Total duration: 1:50:00
+  Average duration: 0:01:00
+  Minimum duration (single file): 0:01:00
+  Maximum duration (single file): 0:01:00
+Memory usage:
+  Buffer: 11.72 M (shared memory)
+  Result: 2.97 M (NumPy)
+Performance:
+  404 x real-time (RTF: 0.00247346)
+  135 segments/s (0:06:44.292304 audio/s)
+
+1380 detections in 110 audio files, saved in /Users/diogoborgesprovete/Data/elsilencio/derived/curso/birdnet/H75
+[2026-12-18 23:35:25 -04] 🔎 H80
+Analyzing:   6% done, about 0:00:31 left
+Analyzing:  13% done, about 0:00:21 left
+Analyzing:  26% done, about 0:00:15 left
+Analyzing:  33% done, about 0:00:13 left
+Analyzing:  46% done, about 0:00:10 left
+Analyzing:  53% done, about 0:00:09 left
+Analyzing:  60% done, about 0:00:07 left
+Analyzing:  73% done, about 0:00:05 left
+Analyzing:  80% done, about 0:00:04 left
+Analyzing:  93% done, about 0:00:02 left
+Analyzing: 100% done
+-------------------------------
+----------- Summary -----------
+-------------------------------
+Start time: 12/19/2026 12:35 AM
+End time:   12/19/2026 12:35 AM
+Wall time:  0:00:16.637338
+Input: 110 file(s) (FLAC)
+  Total duration: 1:49:59
+  Average duration: 0:00:59.990910
+  Minimum duration (single file): 0:00:59
+  Maximum duration (single file): 0:01:00
+Memory usage:
+  Buffer: 11.72 M (shared memory)
+  Result: 2.96 M (NumPy)
+Performance:
+  397 x real-time (RTF: 0.00252081)
+  132 segments/s (0:06:36.698084 audio/s)
+
+808 detections in 110 audio files, saved in /Users/diogoborgesprovete/Data/elsilencio/derived/curso/birdnet/H80
+[2026-12-18 23:35:42 -04] 🔎 H82
+Analyzing:   6% done, about 0:00:31 left
+Analyzing:  12% done, about 0:00:21 left
+Analyzing:  25% done, about 0:00:15 left
+Analyzing:  32% done, about 0:00:13 left
+Analyzing:  45% done, about 0:00:10 left
+Analyzing:  51% done, about 0:00:09 left
+Analyzing:  64% done, about 0:00:07 left
+Analyzing:  70% done, about 0:00:06 left
+Analyzing:  83% done, about 0:00:03 left
+Analyzing:  90% done, about 0:00:02 left
+Analyzing: 100% done
+-------------------------------
+----------- Summary -----------
+-------------------------------
+Start time: 12/19/2026 12:35 AM
+End time:   12/19/2026 12:36 AM
+Wall time:  0:00:17.203946
+Input: 110 file(s) (FLAC)
+  Total duration: 1:50:00
+  Average duration: 0:01:00
+  Minimum duration (single file): 0:01:00
+  Maximum duration (single file): 0:01:00
+Memory usage:
+  Buffer: 11.72 M (shared memory)
+  Result: 3.00 M (NumPy)
+Performance:
+  384 x real-time (RTF: 0.00260666)
+  128 segments/s (0:06:23.632916 audio/s)
+
+4352 detections in 110 audio files, saved in /Users/diogoborgesprovete/Data/elsilencio/derived/curso/birdnet/H82
+[2026-12-18 23:36:00 -04] 🔎 H87
+Analyzing:   0% done, about 0:07:37 left
+Analyzing:  13% done, about 0:00:21 left
+Analyzing:  26% done, about 0:00:15 left
+Analyzing:  32% done, about 0:00:13 left
+Analyzing:  45% done, about 0:00:10 left
+Analyzing:  52% done, about 0:00:09 left
+Analyzing:  64% done, about 0:00:07 left
+Analyzing:  71% done, about 0:00:05 left
+Analyzing:  84% done, about 0:00:03 left
+Analyzing:  90% done, about 0:00:02 left
+Analyzing: 100% done
+-------------------------------
+----------- Summary -----------
+-------------------------------
+Start time: 12/19/2026 12:36 AM
+End time:   12/19/2026 12:36 AM
+Wall time:  0:00:17.163080
+Input: 110 file(s) (FLAC)
+  Total duration: 1:50:00
+  Average duration: 0:01:00
+  Minimum duration (single file): 0:01:00
+  Maximum duration (single file): 0:01:00
+Memory usage:
+  Buffer: 11.72 M (shared memory)
+  Result: 2.95 M (NumPy)
+Performance:
+  385 x real-time (RTF: 0.00260047)
+  128 segments/s (0:06:24.546353 audio/s)
+
+546 detections in 110 audio files, saved in /Users/diogoborgesprovete/Data/elsilencio/derived/curso/birdnet/H87
+[2026-12-18 23:36:18 -04] 🔎 H96
+Analyzing:   0% done, about 0:12:34 left
+Analyzing:  13% done, about 0:00:21 left
+Analyzing:  26% done, about 0:00:15 left
+Analyzing:  32% done, about 0:00:13 left
+Analyzing:  45% done, about 0:00:11 left
+Analyzing:  51% done, about 0:00:09 left
+Analyzing:  63% done, about 0:00:07 left
+Analyzing:  75% done, about 0:00:05 left
+Analyzing:  81% done, about 0:00:04 left
+Analyzing:  93% done, about 0:00:02 left
+Analyzing: 100% done
+-------------------------------
+----------- Summary -----------
+-------------------------------
+Start time: 12/19/2026 12:36 AM
+End time:   12/19/2026 12:36 AM
+Wall time:  0:00:17.778286
+Input: 110 file(s) (FLAC)
+  Total duration: 1:50:00
+  Average duration: 0:01:00
+  Minimum duration (single file): 0:01:00
+  Maximum duration (single file): 0:01:00
+Memory usage:
+  Buffer: 11.72 M (shared memory)
+  Result: 2.95 M (NumPy)
+Performance:
+  371 x real-time (RTF: 0.00269368)
+  124 segments/s (0:06:11.239387 audio/s)
+
+740 detections in 110 audio files, saved in /Users/diogoborgesprovete/Data/elsilencio/derived/curso/birdnet/H96
+[2026-12-18 23:36:36 -04] ✅ tabelas em /Users/diogoborgesprovete/Data/elsilencio/derived/curso/birdnet

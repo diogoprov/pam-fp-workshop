@@ -66,3 +66,19 @@ CC BY 4.0; md5 conferido) em `~/Data/elsilencio/raw/`. Achados:
 - Para comparação, o recorte do AnuraSet tem 29 sítio-meses, 21 com ≥ 5 dias,
   mas só 4 espécies.
 Ainda sem decisão sobre incluir no curso.
+
+## 2026-12-19 02:10 America/Campo_Grande — El Silencio não sustenta o núcleo de espécies do sheepdog
+
+Rota testada (scratchpad, vereditos do gabarito): BirdNET 3.0 padrão + lista
+→ `random_detections` (`strata = "month"`, `n_top = 1`) → rodadas com
+`review_support()`/`cells` → brms m5 → `cell_status()`.
+- Rodada 1: 1.521 clipes, precisão 0,44. Seis rodadas: 2.473 clipes.
+- `suggest_core_species()` devolve **0 espécies** em todos os cenários: das 560
+  células sítio × espécie, 243 não têm nenhuma detecção e contam como
+  "unreliable: no reviewed clip"; 22–24 foram revisadas por inteiro (censo) e
+  ainda caem em "fewer than min_n".
+- Tratando à parte as células sem detecção: 2 espécies com `min_n = 15`,
+  3 com 10, 8 com 5.
+- brms no limite: R-hat 1,01–1,015, ESS 250–600, 1 divergência.
+Causa: arquivos de 1 min (~4 min por dia) dão poucas detecções por célula.
+Sem decisão: levar as opções ao Diogo.
