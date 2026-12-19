@@ -80,6 +80,22 @@ Vinheta *Use from one night to the next* do crywolf. `fp_occu_dyn()`;
 - **Comparar com o unmarked:** `fp_to_unmarked()` e a vinheta *Coming from
   unmarked::occuFP*.
 
+## O limiar ainda pesa, mesmo modelando os falsos positivos {.smaller}
+
+![](figuras/katsis2025_fig3_limiar.png){.r-stretch fig-align="center"}
+
+::: {.credito}
+Katsis et al. (2025), *Sci. Rep.*, Fig. 3, CC BY 4.0. Em cima, sem
+verificação; embaixo, com os 10 arquivos de maior escore de cada sítio
+verificados. Tracejado: ocupação da amostra.
+:::
+
+::: notes
+Os autores apontam a sensibilidade ao limiar como o principal limite prático
+dos modelos de falsos positivos. Ligar à Aula 2: fp_threshold_sweep() no
+crywolf mostra essa curva para os seus dados.
+:::
+
 ## Clínica: o seu desenho
 
 Para cada participante, em duplas:
@@ -98,6 +114,7 @@ Para cada participante, em duplas:
 ## Referências {.referencias}
 
 - Davis, A. J. & Kay, S. (2023). Writing statistical methods for ecologists. *Ecosphere*, 14, e4539. doi:10.1002/ecs2.4539
+- Katsis, L. K. D., Rhinehart, T. A., Dorgay, E., Sanchez, E. E., Snaddon, J. L., Doncaster, C. P. & Kitzes, J. (2025). A comparison of statistical methods for deriving occupancy estimates from machine learning outputs. *Scientific Reports*, 15, 14700. doi:10.1038/s41598-025-95207-3
 - Kruschke, J. K. (2021). Bayesian analysis reporting guidelines. *Nature Human Behaviour*, 5, 1282–1291. doi:10.1038/s41562-021-01177-7
 - Ogawa, R. et al. (2025). A classification-occupancy model based on automatically identified species data. *Ecology*, 106, e70086. doi:10.1002/ecy.70086
 - Rhinehart, T. A., Turek, D. & Kitzes, J. (2022). A continuous-score occupancy model that incorporates uncertain machine learning output from autonomous biodiversity surveys. *Methods in Ecology and Evolution*, 13, 1778–1789. doi:10.1111/2041-210x.13905

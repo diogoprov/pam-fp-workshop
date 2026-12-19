@@ -89,3 +89,9 @@
 - `slides/figuras/`: figuras das vinhetas do sheepdog e do crywolf, dos dois preprints (bioRxiv e EcoEvoRxiv) e de Piatti et al. 2026 (CC BY); origem e licença em `FONTES.md`.
 - `slides/figuras/R/esquemas.R`: cinco esquemas novos no estilo de ícones do sheepdog (cópia dos ícones em `R/icones_sheepdog.R`).
 - `slides/estilo.css`: estilo comum dos decks.
+
+## 2026-12-19 11:18 America/Campo_Grande — Figuras de Katsis et al. 2025 nos slides
+
+- `slides/figuras/katsis2025_fig3_limiar.png` (deck de encerramento) e `katsis2025_fig4a_verificacao.png` (Aula 1), CC BY 4.0; registradas em `FONTES.md`.
+- Aula 1 ganhou o slide sobre as recomendações do artigo de limiares (Box 2, sem números).
+- Rhinehart et al. 2022 e Ogawa et al. 2025 ficaram de fora: Wiley e PMC/Europe PMC bloqueiam download automático.

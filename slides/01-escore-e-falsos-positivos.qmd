@@ -139,6 +139,25 @@ No curiango, 239 minutos foram acrescentados pelo escore para ter mais
 presenças. Eles ficaram de fora da calibração, porque a probabilidade de
 inclusão deles é desconhecida (Provete, Piatti & Sugai 2026).
 
+## Quais clipes verificar muda a ocupação
+
+![](figuras/katsis2025_fig4a_verificacao.png){.r-stretch fig-align="center"}
+
+::: {.credito}
+Katsis et al. (2025), *Sci. Rep.*, Fig. 4a, CC BY 4.0. Bugio-preto (*Alouatta
+pigra*) em Belize. Nenhum, 10 arquivos sorteados ou os 10 de maior escore
+verificados por sítio; tracejado: ocupação da amostra, estimada com verificação
+manual extensa.
+:::
+
+::: notes
+Mesmos dados: muda só o modelo e quais arquivos foram verificados. Os autores
+concluem que, com um classificador muito bom e uma espécie fácil de detectar,
+ouvir os maiores escores e usar o modelo de ocupação padrão funcionou bem. O
+ponto para a aula: nos modelos com falsos positivos, a forma de escolher os
+clipes verificados mexe na estimativa.
+:::
+
 ## Revisar em rodadas
 
 ![](figuras/sheepdog_schematic_rounds.png){.r-stretch fig-align="center"}
@@ -249,6 +268,7 @@ clipes <- select_clips(det, sampling_mode = "random_detections",
 
 - Cañas, J. S. et al. (2023). A dataset for benchmarking Neotropical anuran calls identification in passive acoustic monitoring. *Scientific Data*, 10, 771. doi:10.1038/s41597-023-02666-2
 - Kahl, S. et al. (2021). BirdNET: A deep learning solution for avian diversity monitoring. *Ecological Informatics*, 61, 101236. doi:10.1016/j.ecoinf.2021.101236
+- Katsis, L. K. D., Rhinehart, T. A., Dorgay, E., Sanchez, E. E., Snaddon, J. L., Doncaster, C. P. & Kitzes, J. (2025). A comparison of statistical methods for deriving occupancy estimates from machine learning outputs. *Scientific Reports*, 15, 14700. doi:10.1038/s41598-025-95207-3
 - Piatti, L. et al. (2026). Methodological choices influence ecological inference in passive acoustic monitoring of a Neotropical nightjar. *Journal of Avian Biology*, 2026, e03737. doi:10.1002/jav.03737
 - Provete, D. B., Piatti, L. & Sugai, L. S. M. (2026). sheepdog: probability-based validation and Bayesian calibration of automated acoustic detections for occupancy models. EcoEvoRxiv. doi:10.32942/x2h99s
 - Sugai, L. S. M., Piatti, L. & Provete, D. B. (em preparação). Manuscrito sobre a escolha de limiares de escore em monitoramento acústico.
