@@ -280,20 +280,16 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h2 class="anchored" data-anchor-id="objetivo">Objetivo</h2>
 <p>Chegar às matrizes de comunidade (sítio × mês × espécie) que entram em ordenações e modelos de comunidade, <strong>levando junto a incerteza da calibração</strong>. Em vez de uma matriz, uma matriz por sorteio do posterior da calibração, resumida por média e intervalo.</p>
 <p><strong>Funções:</strong> <a href="https://provetelab.org/sheepdog/reference/fit_calibration.html" title="sheepdog::fit_calibration"><code>fit_calibration(engine = "brms")</code></a>, <a href="https://provetelab.org/sheepdog/reference/calibration_prior.html" title="sheepdog::calibration_prior"><code>calibration_prior()</code></a>, <a href="https://provetelab.org/sheepdog/reference/cell_status.html" title="sheepdog::cell_status"><code>cell_status()</code></a>, <a href="https://provetelab.org/sheepdog/reference/suggest_core_species.html" title="sheepdog::suggest_core_species"><code>suggest_core_species()</code></a>, <a href="https://provetelab.org/sheepdog/reference/score_detections.html" title="sheepdog::score_detections"><code>score_detections()</code></a>, <a href="https://provetelab.org/sheepdog/reference/history_draws.html" title="sheepdog::history_draws"><code>history_draws()</code></a>, <a href="https://provetelab.org/sheepdog/reference/community_matrices.html" title="sheepdog::community_matrices"><code>community_matrices()</code></a>, <a href="https://provetelab.org/sheepdog/reference/community_matrices_draws.html" title="sheepdog::community_matrices_draws"><code>community_matrices_draws()</code></a>. <strong>Vinhetas:</strong> <a href="https://provetelab.org/sheepdog/articles/bayesian-calibration.html"><em>Bayesian calibration with brms</em></a>, <a href="https://provetelab.org/sheepdog/articles/community-matrices.html"><em>From detections to community analyses</em></a>, <a href="https://provetelab.org/sheepdog/articles/choosing-a-route.html"><em>Choosing a route</em></a>.</p>
+<p>Esta prática usa os <strong>dados de exemplo do sheepdog</strong>, também para quem veio pela trilha do AnuraSet. Uma rodada de cerca de 80 clipes em 4 sítios não sustenta um núcleo de espécies: no teste com o recorte do curso, o núcleo saiu vazio com <code>min_n = 15</code> e com uma única espécie com <code>min_n = 10</code>. A seção 6 mostra o mesmo limite num conjunto maior. Com os seus dados, troque as duas linhas marcadas com ⚙️.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(sheepdog)</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)</span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ggplot2)</span>
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>dir_birdnet <span class="ot">&lt;-</span> <span class="st">"anuraset-curso/birdnet"</span>   <span class="co"># ⚙️ ou a pasta dos seus dados</span></span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>det <span class="ot">&lt;-</span> <span class="fu">read_selection_tables</span>(dir_birdnet)</span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>arquivos <span class="ot">&lt;-</span> <span class="fu">list.files</span>(<span class="st">"validacao"</span>, <span class="st">"validation_by_clip</span><span class="sc">\\</span><span class="st">.csv$"</span>,</span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>                       <span class="at">recursive =</span> <span class="cn">TRUE</span>, <span class="at">full.names =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>val <span class="ot">&lt;-</span> <span class="fu">read_validations</span>(arquivos)</span>
-<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="co"># trilha "exemplo":</span></span>
-<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="co"># ex  &lt;- system.file("extdata", "example", package = "sheepdog")</span></span>
-<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="co"># det &lt;- read_selection_tables(file.path(ex, "birdnet"))</span></span>
-<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="co"># val &lt;- read_validations(list.files(file.path(ex, "validation"), full.names = TRUE))</span></span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>ex  <span class="ot">&lt;-</span> <span class="fu">system.file</span>(<span class="st">"extdata"</span>, <span class="st">"example"</span>, <span class="at">package =</span> <span class="st">"sheepdog"</span>)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>det <span class="ot">&lt;-</span> <span class="fu">read_selection_tables</span>(<span class="fu">file.path</span>(ex, <span class="st">"birdnet"</span>))   <span class="co"># ⚙️ seus dados</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>val <span class="ot">&lt;-</span> <span class="fu">read_validations</span>(<span class="fu">list.files</span>(<span class="fu">file.path</span>(ex, <span class="st">"validation"</span>),</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>                                   <span class="at">full.names =</span> <span class="cn">TRUE</span>))   <span class="co"># ⚙️ suas validações</span></span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </section>
 <section id="duas-rotas-até-a-comunidade" class="level2">
@@ -328,7 +324,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </tr>
 </tbody>
 </table>
-<p>O AnuraSet tem 4 sítios, então aqui vamos pela primeira rota. A segunda está no fim da página.</p>
+<p>O exemplo tem 4 sítios, então aqui vamos pela primeira rota. A segunda está no fim da página.</p>
 </section>
 <section id="calibração-bayesiana" class="level2">
 <h2 class="anchored" data-anchor-id="calibração-bayesiana">2. Calibração bayesiana</h2>
@@ -353,13 +349,28 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h2 class="anchored" data-anchor-id="quais-espécies-entram">3. Quais espécies entram</h2>
 <p>Uma matriz de comunidade só é tão boa quanto a regra de entrada. Uma célula sítio × espécie cuja curva nunca chega a <code>p_min</code>, ou com poucos clipes revisados, não sustenta detecções confiáveis.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>status <span class="ot">&lt;-</span> <span class="fu">cell_status</span>(fit_b, val, <span class="at">p_min =</span> <span class="fl">0.95</span>, <span class="at">min_n =</span> <span class="dv">15</span>)</span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>status <span class="sc">|&gt;</span></span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(species, site, status) <span class="sc">|&gt;</span></span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  tidyr<span class="sc">::</span><span class="fu">pivot_wider</span>(<span class="at">names_from =</span> site, <span class="at">values_from =</span> status)</span>
-<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>nucleo <span class="ot">&lt;-</span> <span class="fu">suggest_core_species</span>(status)</span>
-<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>nucleo</span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>status <span class="ot">&lt;-</span> <span class="fu">cell_status</span>(fit_b, val, <span class="at">p_min =</span> <span class="fl">0.95</span>, <span class="at">min_n =</span> <span class="dv">15</span>, <span class="at">detections =</span> det)</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="fu">count</span>(status, status, reason)</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>status <span class="sc">|&gt;</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(species, site, status) <span class="sc">|&gt;</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>  tidyr<span class="sc">::</span><span class="fu">pivot_wider</span>(<span class="at">names_from =</span> site, <span class="at">values_from =</span> status)</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>nucleo <span class="ot">&lt;-</span> <span class="fu">suggest_core_species</span>(status)</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>nucleo   <span class="co"># boa_ran, ela_bic, lep_fus, lep_pod, phy_cuv</span></span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Com <code>detections</code>, uma célula sem nenhuma detecção do classificador vira <code>"not_detected"</code> e não tira a espécie do núcleo: ali a frequência de noites com detecção é zero por construção. Se o seu sorteio usou um limiar (o <code>limiar</code> da prática 2), passe <code>min_confidence = limiar</code>, porque células só com detecções abaixo dele nunca recebem clipe.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Nota
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><code>detections</code> e <code>min_confidence</code> entraram no sheepdog 3.4.1.9001, ainda fora do CRAN. Com a versão do CRAN, tire o argumento: no exemplo o núcleo é o mesmo.</p>
+</div>
 </div>
 </section>
 <section id="uma-matriz-por-sorteio" class="level2">
@@ -440,49 +451,35 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="quando-o-núcleo-não-se-forma-o-el-silencio" class="level2">
 <h2 class="anchored" data-anchor-id="quando-o-núcleo-não-se-forma-o-el-silencio">6. Quando o núcleo não se forma: o El Silencio</h2>
-<p>Demonstração do instrutor (os dados não vão no pacote do curso). Testamos esta rota no <a href="https://doi.org/10.5281/zenodo.17064353">El Silencio Multi-Taxonomic</a> (Colômbia, 7 sítios, abril e maio de 2023), com o BirdNET 3.0 padrão e uma lista de 94 táxons. As anotações do conjunto fizeram o papel do revisor. As gravações são arquivos de 1 minuto, cerca de 4 minutos por dia, e isso deixa poucas detecções por célula sítio × espécie. Mesmo depois de seis rodadas de validação guiadas por <a href="https://provetelab.org/sheepdog/reference/review_support.html" title="sheepdog::review_support"><code>review_support()</code></a> (2.473 clipes), <a href="https://provetelab.org/sheepdog/reference/suggest_core_species.html" title="sheepdog::suggest_core_species"><code>suggest_core_species()</code></a> não devolve nenhuma espécie:</p>
+<p>Demonstração do instrutor (os dados não vão no pacote do curso). Testamos esta rota no <a href="https://doi.org/10.5281/zenodo.17064353">El Silencio Multi-Taxonomic</a> (Colômbia, 7 sítios, abril e maio de 2023), com o BirdNET 3.0 padrão e uma lista de 94 táxons. As anotações do conjunto fizeram o papel do revisor. As gravações são arquivos de 1 minuto, cerca de 4 minutos por dia, e isso deixa poucas detecções por célula sítio × espécie. Depois de seis rodadas de validação guiadas por <a href="https://provetelab.org/sheepdog/reference/review_support.html" title="sheepdog::review_support"><code>review_support()</code></a> (2.473 clipes):</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>status_els <span class="ot">&lt;-</span> <span class="fu">cell_status</span>(fit_els, val_els, <span class="at">p_min =</span> <span class="fl">0.95</span>, <span class="at">min_n =</span> <span class="dv">5</span>)</span>
-<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="fu">count</span>(status_els, status, reason, <span class="at">sort =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; unreliable       no reviewed clip                                 243</span></span>
-<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; probably_absent  no true positive among the reviewed clips        200</span></span>
-<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; unreliable       does not reach p_min within the reviewed scores   42</span></span>
-<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; unreliable       fewer than min_n reviewed clips                   41</span></span>
-<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; reliable         reaches p_min                                     34</span></span>
-<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a><span class="fu">suggest_core_species</span>(status_els)</span>
-<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; character(0)</span></span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>status_els <span class="ot">&lt;-</span> <span class="fu">cell_status</span>(fit_els, val_els, <span class="at">p_min =</span> <span class="fl">0.95</span>, <span class="at">min_n =</span> <span class="dv">15</span>,</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>                          <span class="at">detections =</span> det_els)</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="fu">count</span>(status_els, status, reason, <span class="at">sort =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; not_detected     no detection by the classifier                          243</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; probably_absent  no true positive among the reviewed clips               200</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; unreliable       fewer than min_n reviewed clips                          55</span></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; unreliable       all detections reviewed; no true positive reaches p_min  22</span></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; reliable         reaches p_min                                            21</span></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; unreliable       does not reach p_min within the reviewed scores          17</span></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; reliable         all detections reviewed; a true positive reaches p_min    2</span></span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a><span class="fu">suggest_core_species</span>(status_els)</span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 3 espécies</span></span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p>Há dois motivos:</p>
-<ul>
-<li>243 das 560 células não têm nenhuma detecção do BirdNET. Sem clipe revisado, <a href="https://provetelab.org/sheepdog/reference/cell_status.html" title="sheepdog::cell_status"><code>cell_status()</code></a> não distingue ausência de perda, e a célula fica “unreliable”.</li>
-<li>Algumas células foram revisadas por inteiro e mesmo assim têm menos de <code>min_n</code> clipes.</li>
-</ul>
-<p>Os dois comportamentos estão registrados na <a href="https://github.com/diogoprov/sheepdog/issues/198">issue #198 do sheepdog</a>.</p>
+<p>Quase metade das 560 células não tem nenhuma detecção do BirdNET (<code>"not_detected"</code>); elas não contam contra a espécie. O que segura o núcleo são as 55 células com menos de 15 clipes revisados. Em 29 delas o BirdNET fez menos de 15 detecções no total, então nenhuma rodada a mais chega a <code>min_n = 15</code>: com 4 minutos por dia, falta material para revisar.</p>
 <section id="o-núcleo-escolhido-pelo-analista" class="level3">
 <h3 class="anchored" data-anchor-id="o-núcleo-escolhido-pelo-analista">O núcleo escolhido pelo analista</h3>
-<p>A documentação de <a href="https://provetelab.org/sheepdog/reference/cell_status.html" title="sheepdog::cell_status"><code>cell_status()</code></a> deixa a escolha final com o analista. Uma saída é baixar <code>min_n</code> para 5 e não contar contra a espécie as células onde o BirdNET nunca a detectou. Ali a frequência de noites com detecção é zero por construção, e o risco é um falso negativo do classificador, que a calibração não mede.</p>
+<p>A documentação de <a href="https://provetelab.org/sheepdog/reference/cell_status.html" title="sheepdog::cell_status"><code>cell_status()</code></a> deixa a escolha de <code>min_n</code> com o analista. Baixar <code>min_n</code> aumenta o núcleo, ao custo de curvas apoiadas em poucos clipes:</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co"># células sem nenhuma detecção do BirdNET (det_els: as tabelas do BirdNET)</span></span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>n_det <span class="ot">&lt;-</span> det_els <span class="sc">|&gt;</span></span>
-<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(site, species_code, <span class="at">name =</span> <span class="st">"n_det"</span>) <span class="sc">|&gt;</span></span>
-<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(mapa_pastas, <span class="at">by =</span> <span class="st">"species_code"</span>) <span class="sc">|&gt;</span>  <span class="co"># species_code → species_folder</span></span>
-<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(site, <span class="at">species =</span> species_folder, n_det)</span>
-<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>nucleo_els <span class="ot">&lt;-</span> status_els <span class="sc">|&gt;</span></span>
-<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(n_det, <span class="at">by =</span> <span class="fu">c</span>(<span class="st">"site"</span>, <span class="st">"species"</span>)) <span class="sc">|&gt;</span></span>
-<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">n_det =</span> <span class="fu">coalesce</span>(n_det, <span class="dv">0</span>L)) <span class="sc">|&gt;</span></span>
-<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="sc">!</span>(status <span class="sc">==</span> <span class="st">"unreliable"</span> <span class="sc">&amp;</span> n_det <span class="sc">==</span> <span class="dv">0</span>)) <span class="sc">|&gt;</span></span>
-<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">ok =</span> <span class="fu">all</span>(status <span class="sc">!=</span> <span class="st">"unreliable"</span>),</span>
-<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>            <span class="at">n_reliable =</span> <span class="fu">sum</span>(status <span class="sc">==</span> <span class="st">"reliable"</span>),</span>
-<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a>            <span class="at">.by =</span> species) <span class="sc">|&gt;</span></span>
-<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(ok, n_reliable <span class="sc">&gt;</span> <span class="dv">0</span>) <span class="sc">|&gt;</span></span>
-<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pull</span>(species)</span>
-<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a>nucleo_els</span>
-<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 8 espécies: Leptodactylus fragilis, Coereba flaveola, Cantorchilus leucotis,</span></span>
-<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; Saltator maximus, Poliocrania exsul, Pteroglossus torquatus,</span></span>
-<span id="cb9-19"><a href="#cb9-19" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; Poecilotriccus sylvia, Vanellus chilensis</span></span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>status_els5 <span class="ot">&lt;-</span> <span class="fu">cell_status</span>(fit_els, val_els, <span class="at">p_min =</span> <span class="fl">0.95</span>, <span class="at">min_n =</span> <span class="dv">5</span>,</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>                           <span class="at">detections =</span> det_els)</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>nucleo_els <span class="ot">&lt;-</span> <span class="fu">suggest_core_species</span>(status_els5)</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>nucleo_els</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 8 espécies: Leptodactylus fragilis, Coereba flaveola, Cantorchilus leucotis,</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; Saltator maximus, Poliocrania exsul, Pteroglossus torquatus,</span></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; Poecilotriccus sylvia, Vanellus chilensis</span></span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p>Com <code>min_n = 15</code> o mesmo critério dá 2 espécies; com 10, dá 3. O resto da rota é igual. Só muda <code>dawn_hour = 0</code>, porque o El Silencio grava ao amanhecer e ao entardecer, e a ocasião é o dia de calendário:</p>
+<p>Com <code>min_n = 15</code> são 3 espécies; com 10, 4. O resto da rota é igual. Só muda <code>dawn_hour = 0</code>, porque o El Silencio grava ao amanhecer e ao entardecer, e a ocasião é o dia de calendário:</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>pont_els <span class="ot">&lt;-</span> <span class="fu">score_detections</span>(det_els, fit_els, <span class="at">p_min =</span> <span class="fl">0.95</span>, <span class="at">dawn_hour =</span> <span class="dv">0</span>)</span>
 <span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>hd_els <span class="ot">&lt;-</span> <span class="fu">history_draws</span>(fit_els, pont_els, <span class="at">p_min =</span> <span class="fl">0.95</span>, <span class="at">n_draws =</span> <span class="dv">200</span>)</span>
