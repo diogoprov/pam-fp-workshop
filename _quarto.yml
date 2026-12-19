@@ -35,8 +35,20 @@ website:
             text: "Aula 1: escore, validação e falsos positivos"
           - href: slides/02-ocupacao-com-falsos-positivos.qmd
             text: "Aula 2: ocupação com falsos positivos"
-      - href: praticas/index.qmd
-        text: Práticas
+      - text: Práticas
+        menu:
+          - href: praticas/index.qmd
+            text: "Visão geral"
+          - href: praticas/01-ler-saidas-birdnet.qmd
+            text: "1. Ler as saídas do BirdNET"
+          - href: praticas/02-desenho-amostral.qmd
+            text: "2. Desenho da amostra de validação"
+          - href: praticas/03-escuta-e-concordancia.qmd
+            text: "3. Escuta e concordância"
+          - href: praticas/04-calibracao.qmd
+            text: "4. Calibração"
+          - href: praticas/05-historicos-e-exportacao.qmd
+            text: "5. Históricos e exportação"
     right:
       - icon: github
         href: https://github.com/diogoprov/pam-fp-workshop

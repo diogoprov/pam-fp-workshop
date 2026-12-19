@@ -1,0 +1,172 @@
+---
+title: "Prática 4: calibração dos escores e limiares"
+subtitle: "Dia 1 · 15:15–16:30 · sheepdog"
+execute:
+  eval: false
+---
+
+## Objetivo
+
+Transformar o escore do BirdNET em **probabilidade de a detecção ser
+verdadeira**, com modelos logísticos hierárquicos ajustados aos clipes
+revisados, e escolher limiares a partir dessa probabilidade.
+
+**Funções:** `read_validations()`, `calibration_models()`,
+`compare_calibration_models()`, `select_calibration_model()`,
+`fit_calibration()`, `plot_calibration()`, `precision_by_bin()`,
+`suggest_thresholds()`, `score_detections()`, `calibrated_thresholds()`.
+**Vinhetas:** [*Calibrating confidence scores*](https://provetelab.org/sheepdog/articles/calibration.html),
+[*Bayesian calibration with brms*](https://provetelab.org/sheepdog/articles/bayesian-calibration.html) (opcional).
+
+```{r}
+library(sheepdog)
+library(dplyr)
+library(ggplot2)
+
+dir_birdnet <- "anuraset-curso/birdnet"   # ⚙️ ou a pasta dos seus dados
+det <- read_selection_tables(dir_birdnet)
+```
+
+## 1. Juntar as validações
+
+Uma pessoa revisou de 60 a 100 clipes: pouco para 16 células (sítio ×
+espécie). Na sala, juntamos as validações de todos numa pasta compartilhada.
+Cada arquivo `validation_by_clip.csv` entra com o nome de quem revisou.
+
+```{r}
+arquivos <- list.files("validacao", "validation_by_clip\\.csv$",
+                       recursive = TRUE, full.names = TRUE)
+arquivos
+
+val <- read_validations(arquivos)
+val |>
+  summarise(clipes = n(), precisao = mean(tp), .by = c(site, species)) |>
+  arrange(species, site)
+```
+
+`read_validations()` devolve uma linha por clipe revisado com `tp` (1 =
+verdadeiro, 0 = falso), o escore e o logito do escore (`logit_conf`), que é o
+preditor dos modelos.
+
+::: {.callout-note}
+## Sem validações suficientes?
+Na trilha do curso, a seção 5 monta uma validação grande a partir do gabarito.
+Na trilha "exemplo", use
+`read_validations(list.files(file.path(system.file("extdata", "example", package = "sheepdog"), "validation"), full.names = TRUE))`.
+:::
+
+## 2. Precisão por faixa de escore
+
+Antes de modelar, a descrição: a fração de positivos em cada faixa de escore,
+por sítio e espécie. Faixas com menos de `min_n` clipes ficam marcadas como
+pouco sustentadas.
+
+```{r}
+val_tab <- purrr::map(arquivos, readr::read_csv, show_col_types = FALSE) |>
+  purrr::list_rbind()
+prec <- precision_by_bin(val_tab, min_n = 15)
+plot_precision(prec, target_precision = 0.90, min_n = 15)
+suggest_thresholds(val_tab, target_precision = 0.90, min_n = 15)
+```
+
+`NA` em `suggest_thresholds()` quer dizer que nenhum corte atingiu a precisão
+alvo com os clipes revisados: falta validação nessa célula.
+
+## 3. Comparar modelos de calibração
+
+`calibration_models()` traz uma escada de modelos: do global (uma curva para
+tudo) até curvas que variam por espécie, por sítio e por sítio × espécie. A
+comparação é por validação cruzada.
+
+```{r}
+modelos <- calibration_models()
+cv <- compare_calibration_models(val, modelos, k_folds = 5, seed = 2026)
+cv |> select(model, auc_mean, logloss_mean, logloss_sd, cal_slope, prop_singular)
+
+escolhido <- select_calibration_model(cv, "one_se_logloss", k_folds = 5)
+escolhido
+```
+
+A regra `"one_se_logloss"` escolhe o modelo **mais simples** cujo log-loss
+está a um erro padrão do melhor. Com poucos dados, ela evita curvas
+sobreajustadas.
+
+## 4. Ajustar e olhar a curva
+
+```{r}
+fit <- fit_calibration(val, modelos[[escolhido]])
+plot_calibration(fit, val, p_min = 0.95, model_name = escolhido)
+```
+
+O escore a partir do qual a probabilidade de a detecção ser verdadeira passa
+de 0,95, por sítio e espécie:
+
+```{r}
+pontuadas <- score_detections(det, fit, min_confidence = 0.1)
+calibrated_thresholds(fit, target = 0.95, scored = pontuadas)
+```
+
+::: {.callout-important}
+## Antes de confiar na curva
+Confira se o modelo ajustou bem (`prop_singular`, `cal_slope` perto de 1) e
+quantos falsos positivos cada espécie teve. Com poucos falsos positivos numa
+espécie, a curva dela é mal determinada; veja `calibration_quality()`.
+:::
+
+## 5. Trilha do curso: a curva verdadeira
+
+Com o gabarito, sabemos a verdade de **todas** as detecções, não só das
+revisadas. Isso permite ver a curva de calibração verdadeira e comparar com a
+estimada a partir de uns poucos clipes.
+
+```{r}
+gabarito <- readr::read_csv("anuraset-curso/gabarito.csv", show_col_types = FALSE)
+
+det_v <- det |>
+  mutate(det_id = row_number(),
+         recording = tools::file_path_sans_ext(basename(begin_path)),
+         code = sub(".*_", "", species_code),
+         ini = file_offset, fim = file_offset + 3)
+
+verdadeiras <- det_v |>
+  select(det_id, recording, code, ini, fim) |>
+  inner_join(gabarito, by = c("recording", "code"),
+             relationship = "many-to-many") |>
+  filter(start < fim, end > ini) |>
+  distinct(det_id)
+
+det_v <- mutate(det_v, tp = as.integer(det_id %in% verdadeiras$det_id))
+
+det_v |>
+  mutate(faixa = cut(confidence, seq(0.1, 1, by = 0.1), include.lowest = TRUE)) |>
+  summarise(n = n(), precisao_verdadeira = mean(tp), .by = c(code, faixa)) |>
+  arrange(code, faixa)
+```
+
+Sobreponha a curva verdadeira (pontos) à estimada (linha) de cada espécie:
+
+```{r}
+# score_detections() usa o código da pasta de cada espécie (ex.: "phy_cuv");
+# o gabarito usa o código do AnuraSet (ex.: "PHYCUV")
+codigos <- tibble(species = c("phy_cuv", "den_min", "lep_lat", "boa_fab"),
+                  code    = c("PHYCUV", "DENMIN", "LEPLAT", "BOAFAB"))
+estimada <- inner_join(pontuadas, codigos, by = "species")
+
+ggplot() +
+  stat_summary_bin(data = det_v, aes(confidence, tp), fun = mean,
+                   breaks = seq(0.1, 1, by = 0.1), geom = "point") +
+  geom_smooth(data = estimada, aes(confidence, p_tp), se = FALSE,
+              method = "loess", formula = y ~ x) +
+  facet_wrap(~ code) +
+  labs(x = "Escore do BirdNET", y = "Probabilidade de ser verdadeira") +
+  theme_minimal()
+```
+
+## Para discutir
+
+1. A curva estimada com os clipes da turma chega perto da verdadeira? Onde
+   erra mais: escores baixos ou altos? Em que espécies?
+2. O limiar que dá precisão 0,95 é o mesmo em todos os sítios? O que isso
+   significa para um limiar único no estudo todo?
+3. Quantos clipes a mais você revisaria, e em que células, para melhorar a
+   curva? (Volte à curva de esforço da prática 2.)

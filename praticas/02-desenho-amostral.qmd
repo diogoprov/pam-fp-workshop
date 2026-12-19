@@ -1,0 +1,183 @@
+---
+title: "Prática 2: desenho da amostra de validação"
+subtitle: "Dia 1 · 10:45–12:15 · sheepdog"
+execute:
+  eval: false
+---
+
+## Objetivo
+
+Escolher **quais** detecções validar e **quantas**. O desenho define o que a
+validação permite estimar: uma amostra só com os escores mais altos serve para
+retreinar o classificador, mas não estima a taxa de falsos positivos.
+
+**Funções:** `select_clips()`, `extract_validation_clips()`, `cut_clips()`,
+`calibration_effort()`.
+**Vinhetas:** [*Choosing a sampling design*](https://provetelab.org/sheepdog/articles/sampling-designs.html),
+[*How many clips should I validate?*](https://provetelab.org/sheepdog/articles/validation-effort.html).
+
+```{r}
+library(sheepdog)
+library(dplyr)
+
+# ⚙️ Mesma trilha da prática 1
+dir_birdnet <- "anuraset-curso/birdnet"
+dir_audio   <- "anuraset-curso/audio"
+# dir_birdnet <- "caminho/para/saidas_birdnet"; dir_audio <- "caminho/para/audio"
+
+det <- read_selection_tables(dir_birdnet)
+rec <- readr::read_csv("validacao/recordings.csv", show_col_types = FALSE)
+limiar <- 0.5   # limiar de trabalho; revisto na prática 4
+```
+
+## 1. Quatro desenhos
+
+| Desenho | Sorteia | Serve para |
+|---|---|---|
+| `"top"` | os maiores escores por sítio × espécie × noite × hora | retreinar; ver se a espécie ocorre |
+| `"random_detections"` | ocasiões com detecção acima do limiar, ao acaso | estimar precisão e falsos positivos; calibrar |
+| `"random_recordings"` | gravações inteiras, ao acaso, com ou sem detecção | estimar também os falsos negativos |
+| `"score_bands"` | detecções ao acaso dentro de faixas de escore | calibrar com clipes em toda a faixa de escores |
+
+Cada linha do manifesto traz `inclusion_prob`, a probabilidade de o clipe ter
+sido sorteado. É ela que permite ponderar as estimativas depois.
+
+### Top-score
+
+```{r}
+top <- select_clips(det, sampling_mode = "top", n_top = 1,
+                    min_confidence = limiar, max_per_species = 20)
+count(top, site, species_code)
+summary(top$confidence)
+```
+
+### Detecções ao acaso
+
+A ocasião é a gravação (`occasion_unit = "file"`). O sorteio é de
+**ocasiões**: `target_total` é o número de ocasiões **por sítio**, divididas
+entre as espécies. Cada ocasião sorteada leva à escuta **todas** as suas
+detecções acima do limiar, para que a precisão da ocasião seja conhecida. Por
+isso o número de clipes é maior que `target_total`.
+
+```{r}
+rd <- select_clips(det, sampling_mode = "random_detections",
+                   occasion_unit = "file", threshold = limiar,
+                   n_top = 1, target_total = 5, seed = 2026)
+count(rd, site, species_code)   # clipes
+n_distinct(rd$occasion_id)       # ocasiões
+summary(rd$inclusion_prob)
+```
+
+### Faixas de escore
+
+```{r}
+sb <- select_clips(det, sampling_mode = "score_bands", n_top = 2,
+                   strata = "site_species",
+                   score_breaks = c(0.1, 0.4, 0.7, 1))
+sb |>
+  mutate(faixa = cut(confidence, c(0.1, 0.4, 0.7, 1), include.lowest = TRUE,
+                     right = FALSE)) |>
+  count(species_code, faixa)
+```
+
+### Gravações ao acaso
+
+```{r}
+rr <- select_clips(det, sampling_mode = "random_recordings",
+                   recordings = "validacao/recordings.csv",
+                   recording_fraction = 0.05, seed = 2026,
+                   recording_duration = 60)  # AnuraSet: gravações de 1 min;
+                                             # com seus dados, omita e o
+                                             # sheepdog lê a duração do áudio
+count(rr, site)
+```
+
+## 2. O que cada desenho "vê"
+
+Compare a distribuição dos escores nos desenhos com a de todas as detecções
+acima do limiar. O desenho ao acaso, ponderado por `1 / inclusion_prob`,
+reproduz a distribuição de todas as detecções; o top-score não.
+
+```{r}
+acima <- filter(det, confidence >= limiar)
+bind_rows(
+  todas  = summarise(acima, mediana = median(confidence)),
+  top    = summarise(top, mediana = median(confidence)),
+  acaso  = summarise(rd, mediana = weighted.mean(confidence, 1 / inclusion_prob)),
+  .id = "conjunto"
+)
+```
+
+::: {.callout-important}
+## Regra prática
+Para estimar falsos positivos e calibrar, use um desenho aleatório. O
+top-score superestima a precisão porque só olha os clipes mais fáceis.
+:::
+
+## 3. Quantos clipes validar?
+
+`calibration_effort()` mostra como a qualidade da calibração (AUC por validação
+cruzada) cresce com o número de clipes revisados por sítio × espécie. Como
+ainda não temos validação própria, usamos as validações simuladas que vêm no
+sheepdog.
+
+```{r}
+ex <- system.file("extdata", "example", package = "sheepdog")
+val_ex <- read_validations(list.files(file.path(ex, "validation"),
+                                      full.names = TRUE))
+modelos <- calibration_models()
+esforco <- calibration_effort(val_ex, modelos$m0_global,
+                              n_train = c(5, 10, 15, 20, 25), n_reps = 15)
+esforco
+```
+
+O ponto em que a curva se achata é o esforço mínimo razoável por célula.
+
+## 4. Cortar os clipes
+
+Com o desenho escolhido, corte os clipes para a escuta da prática 3. A meta é
+de 60 a 100 clipes por pessoa. Simule primeiro: `simulate = TRUE` confere os
+caminhos sem escrever nada e mostra quantos clipes sairiam. Ajuste
+`target_total` até cair nessa faixa.
+
+```{r}
+extract_validation_clips(dir_birdnet, "validacao/rodada1",
+                         sampling_mode = "random_detections",
+                         occasion_unit = "file", threshold = limiar,
+                         n_top = 1, target_total = 5, seed = 2026,
+                         simulate = TRUE) |>
+  nrow()
+```
+
+Se tudo estiver certo, rode de novo com `simulate = FALSE`. A função escreve
+`validacao/rodada1/clip_manifest.csv` e uma pasta de clipes por espécie.
+
+```{r}
+extract_validation_clips(dir_birdnet, "validacao/rodada1",
+                         sampling_mode = "random_detections",
+                         occasion_unit = "file", threshold = limiar,
+                         n_top = 1, target_total = 5, seed = 2026,
+                         make_zip = FALSE,
+                         classifier = "AnuraSet 4 spp., BirdNET-Analyzer 3.0.0")
+list.files("validacao/rodada1", recursive = TRUE) |> head()
+```
+
+**Para a concordância entre revisores (prática 3):** cada dupla corta também
+um conjunto pequeno (cerca de 20 clipes) e idêntico, com a mesma semente:
+
+```{r}
+extract_validation_clips(dir_birdnet, "validacao/dupla",
+                         sampling_mode = "random_detections",
+                         occasion_unit = "file", threshold = limiar,
+                         n_top = 1, target_total = 1, seed = 1,
+                         make_zip = FALSE)
+```
+
+## Para discutir
+
+1. Seu objetivo é saber se a espécie ocorre num sítio, ou estimar a ocupação
+   num gradiente? Que desenho atende cada um?
+2. Com os seus clipes e 16 células (4 sítios × 4 espécies), quantos caem em
+   cada célula? É suficiente pela curva de esforço?
+3. Estratificar pela covariável de interesse (por exemplo, umidade) muda o
+   quê? Veja `strata` e `covariates` em `?select_clips`.

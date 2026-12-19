@@ -1,0 +1,113 @@
+---
+title: "Prática 5: históricos de detecção e exportação para o crywolf"
+subtitle: "Dia 1 · 16:30–17:15 · sheepdog"
+execute:
+  eval: false
+---
+
+## Objetivo
+
+Fechar o dia 1 com os dois produtos que o dia 2 usa:
+
+1. **históricos de detecção por noite**, a partir das detecções calibradas;
+2. a **pasta de exportação** que o crywolf lê com `fp_read_sheepdog()`:
+   ocasiões, detecções, escores, validação e sítios, num formato documentado.
+
+**Funções:** `score_detections()`, `detection_history()`,
+`summarise_history()`, `export_occupancy_data()`.
+**Vinheta:** [*Integration with crywolf*](https://provetelab.org/sheepdog/articles/crywolf-integration.html).
+
+```{r}
+library(sheepdog)
+library(dplyr)
+
+dir_birdnet <- "anuraset-curso/birdnet"   # ⚙️ ou a pasta dos seus dados
+det <- read_selection_tables(dir_birdnet)
+arquivos <- list.files("validacao", "validation_by_clip\\.csv$",
+                       recursive = TRUE, full.names = TRUE)
+val <- read_validations(arquivos)
+
+# o modelo escolhido na prática 4
+modelos <- calibration_models()
+cv <- compare_calibration_models(val, modelos, k_folds = 5, seed = 2026)
+fit <- fit_calibration(val, modelos[[select_calibration_model(cv, k_folds = 5)]])
+```
+
+## 1. Do escore à detecção por noite
+
+`score_detections()` dá a cada detecção a probabilidade de ser verdadeira
+(`p_tp`). `detection_history()` resume por sítio, espécie e noite: a noite tem
+detecção quando há pelo menos `min_detections_night` detecções com
+`p_tp >= p_min`.
+
+```{r}
+pontuadas <- score_detections(det, fit, min_confidence = 0.1)
+historico <- detection_history(pontuadas, p_min = 0.95, min_detections_night = 1)
+historico
+summarise_history(historico)
+```
+
+Quanto o histórico depende de `p_min`?
+
+```{r}
+purrr::map(c(0.80, 0.90, 0.95, 0.99), \(p) {
+  detection_history(pontuadas, p_min = p) |>
+    summarise(p_min = p, noites_com_deteccao = sum(detection_k1))
+}) |>
+  purrr::list_rbind()
+```
+
+::: {.callout-warning}
+## Um limiar não elimina os falsos positivos
+Mesmo com `p_min = 0.99`, parte das noites "com detecção" é falsa, e a fração
+pode mudar ao longo do gradiente ambiental. Por isso, amanhã, em vez de
+limpar os dados com um limiar e ajustar um modelo de ocupação comum, vamos
+modelar os falsos positivos junto com a ocupação.
+:::
+
+## 2. Exportar para o crywolf
+
+A exportação junta as detecções, a lista de todas as gravações (as ocasiões,
+inclusive as sem detecção) e os clipes revisados.
+
+```{r}
+out <- export_occupancy_data(
+  "export_sheepdog", det,
+  recordings = "validacao/recordings.csv",
+  validation = arquivos
+)
+vapply(out$tables, nrow, integer(1))
+list.files("export_sheepdog")
+```
+
+Confira o `schema.json`: ele descreve cada tabela e cada coluna.
+
+```{r}
+jsonlite::read_json("export_sheepdog/schema.json") |> str(max.level = 1)
+```
+
+::: {.callout-note}
+## Exportação com calibração (opcional)
+`export_occupancy_data()` também grava sorteios da calibração (`fit`), mas só
+de um modelo ajustado com `brms` (`fit_calibration(..., engine = "brms")`).
+Isso leva a incerteza da calibração para o modelo de ocupação. Veja a vinheta
+*Bayesian calibration with brms*; não faremos isso no curso.
+:::
+
+## 3. Para amanhã
+
+- **Trilha "seus dados":** a pasta `export_sheepdog/` é a entrada da prática
+  6. Confira que ela tem `schema.json`, `occasions.csv`, `detections.csv`,
+  `validation.csv` e `sites.csv`, e acrescente as covariáveis de sítio em
+  `sites.csv`.
+- **Trilha do curso:** o AnuraSet tem só 4 sítios, pouco para um modelo de
+  ocupação. Amanhã usamos o **curiango** (Piatti et al. 2026), que vem no
+  crywolf, e a exportação de exemplo do crywolf
+  (`system.file("extdata", "sheepdog-export", package = "crywolf")`).
+
+## Para discutir
+
+1. Que `p_min` você usaria no seu estudo, e por quê?
+2. Uma noite sem detecção num sítio quer dizer que a espécie estava ausente?
+3. O que a exportação guarda que um histórico de detecção já filtrado não
+   guarda?

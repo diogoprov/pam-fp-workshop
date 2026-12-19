@@ -1,0 +1,131 @@
+---
+title: "Prática 1: ler as saídas do BirdNET"
+subtitle: "Dia 1 · 09:45–10:30 · sheepdog"
+execute:
+  eval: false
+---
+
+## Objetivo
+
+Ler as tabelas de seleção do BirdNET de um estudo inteiro, inventariar as
+gravações e olhar a distribuição dos escores antes de amostrar qualquer clipe.
+
+**Funções:** `read_selection_tables()`, `list_recordings()`.
+**Vinheta:** [*Organising the data*](https://provetelab.org/sheepdog/articles/organising-data.html).
+
+## Escolha a trilha
+
+Toda prática começa com o mesmo bloco de configuração. Deixe sem comentário só
+a trilha que você vai usar.
+
+```{r}
+library(sheepdog)
+library(dplyr)
+
+# ⚙️ Trilha "curso": o recorte do AnuraSet (veja a página Dados).
+# Descompacte anuraset-curso.zip na pasta do seu projeto do RStudio.
+dir_birdnet <- "anuraset-curso/birdnet"
+dir_audio   <- "anuraset-curso/audio"
+
+# ⚙️ Trilha "seus dados": aponte para as suas pastas.
+# dir_birdnet <- "caminho/para/saidas_birdnet"   # uma subpasta por sítio
+# dir_audio   <- "caminho/para/audio"            # uma subpasta por sítio
+
+# ⚙️ Trilha "exemplo": dados simulados que vêm no sheepdog, sem áudio.
+# ex <- system.file("extdata", "example", package = "sheepdog")
+# dir_birdnet <- file.path(ex, "birdnet")
+# dir_audio   <- NULL
+```
+
+## 1. Ler as tabelas de seleção
+
+O sheepdog procura todas as tabelas de seleção (formato do Raven) dentro da
+pasta, empilha as tabelas e tira o sítio do nome da subpasta. Funciona com a
+tabela combinada por sítio (`BirdNET_SelectionTable.txt`, padrão do
+BirdNET-Analyzer 3.0) e com uma tabela por arquivo de áudio.
+
+```{r}
+det <- read_selection_tables(dir_birdnet)
+glimpse(det)
+```
+
+Confira o básico: quantos sítios, quantas espécies, quantas predições.
+
+```{r}
+count(det, site)
+count(det, species_code, sort = TRUE)
+```
+
+::: {.callout-note}
+## Se o sítio saiu errado
+Se você rodou o BirdNET uma vez só, com todos os sítios na mesma pasta de
+saída, o sítio não está no nome da pasta. Use `site_pattern` ou `site_from` em
+`?read_selection_tables` para tirá-lo do nome do arquivo de áudio.
+:::
+
+## 2. Inventariar as gravações
+
+A lista de **todas** as gravações, com ou sem predição, é necessária para os
+desenhos aleatórios (prática 2) e para a exportação (prática 5). Gravações sem
+nenhuma predição também são dados: são ocasiões em que o classificador ficou
+em silêncio.
+
+```{r}
+dir.create("validacao", showWarnings = FALSE)
+if (!is.null(dir_audio)) {
+  rec <- list_recordings(dir_audio, predictions = det,
+                         file = "validacao/recordings.csv")
+} else {
+  # trilha "exemplo": sem áudio, a lista de gravações vem pronta
+  rec <- readr::read_csv(file.path(ex, "recordings.csv"), show_col_types = FALSE)
+  readr::write_csv(rec, "validacao/recordings.csv")
+}
+count(rec, site, name = "gravacoes")
+```
+
+Quantas gravações têm pelo menos uma predição?
+
+```{r}
+rec |>
+  mutate(com_predicao = source_audio %in% det$begin_path) |>
+  count(site, com_predicao)
+```
+
+::: {.callout-warning}
+## Caminhos das gravações
+A coluna `begin_path` guarda o caminho do áudio **no computador em que o
+BirdNET rodou**. Se os seus arquivos mudaram de lugar (outro disco, outro
+computador), use `remap_from` e `remap_to` em `list_recordings()` e, depois,
+em `select_clips()`. No pacote do curso os caminhos já são relativos à pasta
+`anuraset-curso/`.
+:::
+
+## 3. Olhar os escores
+
+Antes de escolher um limiar ou um desenho, veja como os escores se distribuem
+por espécie.
+
+```{r}
+library(ggplot2)
+ggplot(det, aes(confidence)) +
+  geom_histogram(binwidth = 0.05, boundary = 0) +
+  facet_wrap(~ species_code, scales = "free_y") +
+  labs(x = "Escore do BirdNET", y = "Predições") +
+  theme_minimal()
+```
+
+```{r}
+det |>
+  summarise(n = n(),
+            mediana = median(confidence),
+            acima_05 = mean(confidence >= 0.5),
+            .by = species_code)
+```
+
+## Para discutir
+
+1. Em que espécies a maioria das predições tem escore baixo? O que isso diz
+   sobre o limiar que você usaria?
+2. Um escore de 0,9 em duas espécies diferentes significa a mesma coisa?
+   (Volte a esta pergunta na prática 4.)
+3. Quantas gravações não têm predição nenhuma? Elas entram na análise?

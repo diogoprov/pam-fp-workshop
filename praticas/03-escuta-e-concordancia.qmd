@@ -1,0 +1,154 @@
+---
+title: "Prática 3: escuta e concordância entre revisores"
+subtitle: "Dia 1 · 13:30–15:00 · sheepdog"
+execute:
+  eval: false
+---
+
+## Objetivo
+
+Revisar os clipes cortados na prática 2, medir a concordância entre dois
+revisores e, na trilha do curso, comparar o seu veredito com o do especialista
+que anotou o AnuraSet.
+
+**Funções:** `run_app()`, `app_verdicts()`, `post_validation()`,
+`reviewer_agreement()`, `consensus_verdicts()`.
+**Artigo:** [*Reviewing clips*](https://provetelab.org/sheepdog/articles/reviewing-clips.html).
+
+**Traga fones de ouvido.** O app precisa dos pacotes `shiny` e `av`.
+
+```{r}
+library(sheepdog)
+library(dplyr)
+
+eu <- "seu_nome"   # ⚙️ seu nome, sem espaços: fica gravado em cada veredito
+```
+
+## 1. Revisar no app
+
+O app mostra o espectrograma e um player para cada clipe, com sítio, noite,
+hora e escore. Para cada clipe, marque **Positive**, **Negative** ou
+**Uncertain**. Cada veredito é gravado na hora em `verdicts_file`: se o R
+travar, nada se perde, e o app retoma de onde parou.
+
+```{r}
+run_app("validacao/rodada1/clip_manifest.csv", "validacao/rodada1/clips",
+        verdicts_file = paste0("validacao/rodada1/verdicts_", eu, ".csv"),
+        reviewer = eu, max_freq = 8)   # 8 kHz: faixa da maioria dos anuros
+```
+
+::: {.callout-tip}
+## Como decidir
+- **Positive:** você ouve e vê o canto da espécie no clipe.
+- **Negative:** não há canto da espécie. Se reconhecer o que é (outra espécie,
+  chuva, inseto), preencha **Identity** *antes* de clicar.
+- **Uncertain:** não dá para decidir. É melhor que chutar; esses clipes ficam
+  fora da calibração.
+
+Ouça o clipe inteiro. Não olhe o escore antes de decidir: ele puxa o veredito.
+:::
+
+## 2. Da revisão à tabela de validação
+
+`post_validation()` junta os vereditos ao manifesto e escreve as tabelas que as
+práticas 4 e 5 usam, a principal delas `validation_by_clip.csv`.
+
+```{r}
+res <- post_validation(manifest_path = "validacao/rodada1/clip_manifest.csv",
+                       output_dir = "validacao/rodada1/resultados",
+                       verdicts_file = paste0("validacao/rodada1/verdicts_", eu, ".csv"),
+                       reviewer = eu)
+list.files("validacao/rodada1/resultados")
+```
+
+```{r}
+val <- readr::read_csv("validacao/rodada1/resultados/validation_by_clip.csv",
+                       show_col_types = FALSE)
+count(val, species_folder, verdict)
+```
+
+## 3. Concordância na dupla
+
+Cada pessoa da dupla revisa os mesmos ~20 clipes de `validacao/dupla`
+(cortados com a mesma semente na prática 2), no próprio computador:
+
+```{r}
+run_app("validacao/dupla/clip_manifest.csv", "validacao/dupla/clips",
+        verdicts_file = paste0("validacao/dupla/verdicts_", eu, ".csv"),
+        reviewer = eu, max_freq = 8)
+```
+
+Depois, troquem os arquivos `verdicts_<nome>.csv` (pendrive, e-mail, pasta
+compartilhada) e coloquem os dois em `validacao/dupla/`. Então:
+
+```{r}
+vereditos <- list.files("validacao/dupla", "^verdicts_.*\\.csv$",
+                        full.names = TRUE) |>
+  lapply(readr::read_csv, col_types = readr::cols(.default = "c")) |>
+  bind_rows()
+readr::write_csv(vereditos, "validacao/dupla/verdicts.csv")
+
+revisoes <- app_verdicts("validacao/dupla/clip_manifest.csv",
+                         "validacao/dupla/verdicts.csv",
+                         clips_dir = "validacao/dupla/clips") |>
+  filter(!is.na(reviewer))
+
+reviewer_agreement(revisoes)
+consenso <- consensus_verdicts(revisoes)
+count(consenso, verdict)
+```
+
+Discutam os clipes em que vocês discordaram: ouçam de novo, juntos.
+
+## 4. Trilha do curso: seu veredito contra o gabarito
+
+O AnuraSet tem rótulos fortes: o especialista marcou o início e o fim de cada
+canto. Um clipe é **verdadeiro** quando algum canto da espécie, no gabarito, se
+sobrepõe à janela do clipe.
+
+```{r}
+gabarito <- readr::read_csv("anuraset-curso/gabarito.csv", show_col_types = FALSE)
+
+clipes <- val |>
+  mutate(recording = tools::file_path_sans_ext(basename(source_audio)),
+         code = sub(".*_", "", species_code))   # "Physalaemus cuvieri_PHYCUV" -> "PHYCUV"
+
+verdade <- clipes |>
+  select(clip_file, recording, code, clip_start, clip_end) |>
+  inner_join(gabarito, by = c("recording", "code"),
+             relationship = "many-to-many") |>
+  filter(start < clip_end, end > clip_start) |>   # sobreposição
+  distinct(clip_file) |>
+  mutate(gabarito = "positive")
+
+comparacao <- clipes |>
+  left_join(verdade, by = "clip_file") |>
+  mutate(gabarito = coalesce(gabarito, "negative"))
+
+count(comparacao, verdict, gabarito)
+```
+
+```{r}
+comparacao |>
+  filter(verdict %in% c("positive", "negative")) |>
+  summarise(n = n(),
+            acerto = mean(verdict == gabarito),
+            .by = species_folder)
+```
+
+::: {.callout-note}
+## O gabarito também tem limites
+Os rótulos fortes foram feitos por especialistas, mas cantos fracos ou
+sobrepostos podem ter escapado, e o critério de sobreposição usado aqui é o mais
+simples possível. Discordar do gabarito nem sempre é erro seu. Ouça de novo os
+clipes em que vocês divergem.
+:::
+
+## Para discutir
+
+1. Quais espécies tiveram mais discordância, entre revisores e contra o
+   gabarito? São espécies com cantos parecidos?
+2. Quanto tempo você levou por clipe? Com esse ritmo, quantos clipes cabem no
+   seu projeto?
+3. O que fazer com os clipes **Uncertain**? Eles somem da calibração; isso
+   pode enviesar alguma coisa?
