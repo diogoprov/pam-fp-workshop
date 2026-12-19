@@ -9,7 +9,7 @@
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
   <meta name="generator" content="quarto-1.11.9">
 
-  <title>Falsos positivos em monitoramento acústico passivo – Escore, validação e falsos positivos</title>
+  <title>Falsos positivos em monitoramento acústico passivo – Do escore à probabilidade</title>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -101,6 +101,7 @@
     code span.wa { color: #5e5e5e; font-style: italic; } /* Warning */
   </style>
   <link rel="stylesheet" href="../site_libs/revealjs/dist/theme/quarto-1ddb21c2f84686f497aff9e1fdc170fd.css">
+  <link rel="stylesheet" href="estilo.css">
   <link href="../site_libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
   <link href="../site_libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
   <link href="../site_libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
@@ -198,23 +199,22 @@
     <div class="slides">
 
 <section id="title-slide" class="quarto-title-block center">
-  <h1 class="title">Escore, validação e falsos positivos</h1>
-  <p class="subtitle">Aula 1 · Mini-curso sheepdog + crywolf</p>
+  <h1 class="title">Do escore à probabilidade</h1>
+  <p class="subtitle">Aula 1 · Escore, validação e falsos positivos · Mini-curso sheepdog + crywolf</p>
 
 <div class="quarto-title-authors">
 </div>
 
 </section>
-<section id="o-problema" class="slide level2">
-<h2>O problema</h2>
-<ul>
-<li>O BirdNET devolve, para cada janela de 3 s, um <strong>escore</strong> entre 0 e 1 por classe.</li>
-<li>Com um limiar, o escore vira detecção/não detecção.</li>
-<li>Toda detecção acima do limiar pode ser <strong>falsa</strong>: outra espécie, ruído, chuva, inseto.</li>
-<li>Em ocupação, uma única detecção falsa num sítio vazio já o marca como ocupado.</li>
+<section id="o-caminho-dos-dois-dias" class="slide level2">
+<h2>O caminho dos dois dias</h2>
+
+<img data-src="figuras/esquema_fluxo_curso.png" class="quarto-figure quarto-figure-center r-stretch"><ul>
+<li>Hoje: das gravações aos históricos de detecção, com o <strong>sheepdog</strong>.</li>
+<li>Amanhã: ocupação com falsos positivos e comunidades, com o <strong>crywolf</strong>.</li>
 </ul>
 <aside class="notes">
-<p>Perguntar à turma: quantos já validaram detecções? Como escolheram o limiar?</p>
+<p>Rodada rápida antes: quem já validou detecções? Como escolheu o limiar?</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -227,98 +227,235 @@
           display:block!important;
       }</style></aside>
 </section>
-<section id="o-escore-não-é-uma-probabilidade" class="slide level2">
-<h2>O escore não é uma probabilidade</h2>
+<section id="o-birdnet-devolve-um-escore-não-uma-detecção" class="slide level2">
+<h2>O BirdNET devolve um escore, não uma detecção</h2>
 <ul>
-<li>O escore é a saída do classificador, <strong>não</strong> a probabilidade de a detecção estar certa.</li>
-<li>O mesmo escore significa precisões diferentes entre espécies, sítios e classificadores.</li>
-<li>Para virar probabilidade, ele precisa ser <strong>calibrado</strong> com detecções validadas: regressão logística do veredito (verdadeiro/falso) sobre o escore (Wood &amp; Kahl 2024).</li>
+<li>Para cada janela de 3 s, um <strong>escore</strong> entre 0 e 1 por classe (Kahl et al.&nbsp;2021).</li>
+<li>Um limiar transforma o escore em detecção / não detecção.</li>
+<li>Toda detecção acima do limiar pode ser <strong>falsa</strong>: outra espécie, ruído, chuva, inseto.</li>
 </ul>
+<div class="fragment">
+<p>Em ocupação, <strong>uma</strong> detecção falsa num sítio vazio basta para marcá-lo como ocupado.</p>
+</div>
 </section>
-<section id="precisão-e-recall" class="slide level2">
-<h2>Precisão e recall</h2>
-<table class="caption-top">
-<colgroup>
-<col style="width: 33%">
-<col style="width: 33%">
-<col style="width: 33%">
-</colgroup>
-<thead>
-<tr class="header">
-<th></th>
-<th>Espécie presente no clipe</th>
-<th>Ausente</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td><strong>Detecção acima do limiar</strong></td>
-<td>verdadeiro positivo</td>
-<td><strong>falso positivo</strong></td>
-</tr>
-<tr class="even">
-<td><strong>Abaixo do limiar</strong></td>
-<td>falso negativo</td>
-<td>verdadeiro negativo</td>
-</tr>
-</tbody>
-</table>
+<section id="uma-detecção-falsa-basta" class="slide level2">
+<h2>Uma detecção falsa basta</h2>
+
+<img data-src="figuras/esquema_fp_sitio_vazio.png" class="r-stretch quarto-figure quarto-figure-center"><div class="credito">
+<p>Valores ilustrativos.</p>
+</div>
+<aside class="notes">
+<p>Modelos de ocupação padrão supõem zero falsos positivos. Com 20 noites por sítio, a chance de pelo menos uma detecção falsa num sítio vazio cresce rápido, mesmo com taxa baixa por noite.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="verdadeiros-e-falsos-se-sobrepõem-no-escore" class="slide level2">
+<h2>Verdadeiros e falsos se sobrepõem no escore</h2>
+
+<img data-src="figuras/sheepdog_score_overlap.png" class="r-stretch quarto-figure quarto-figure-center"><ul>
+<li>O escore é a saída do classificador, <strong>não</strong> a probabilidade de a detecção estar certa.</li>
+<li>O mesmo escore significa precisões diferentes entre espécies, sítios e meses.</li>
+</ul>
+<div class="credito">
+<p>Esquema do site do sheepdog.</p>
+</div>
+</section>
+<section id="o-limiar-troca-precisão-por-recall" class="slide level2">
+<h2>O limiar troca precisão por recall</h2>
+
+<img data-src="figuras/esquema_limiar.png" class="r-stretch quarto-figure quarto-figure-center"><div class="pequeno">
 <ul>
 <li><strong>Precisão</strong> = VP / (VP + FP): das detecções, quantas são reais.</li>
 <li><strong>Recall</strong> = VP / (VP + FN): dos cantos, quantos foram detectados.</li>
-<li>Subir o limiar troca recall por precisão. Nenhum limiar zera os falsos positivos sem perder muitos verdadeiros.</li>
+</ul>
+</div>
+<div class="credito">
+<p>Valores ilustrativos.</p>
+</div>
+</section>
+<section id="um-caso-real-o-curiango-no-pantanal" class="slide level2">
+<h2>Um caso real: o curiango no Pantanal</h2>
+
+<img data-src="figuras/piatti2026_fig3_desempenho.jpg" class="r-stretch quarto-figure quarto-figure-center"><div class="credito">
+<p>Piatti et al.&nbsp;(2026), <em>J. Avian Biol.</em>, Fig. 3, CC BY 4.0. BirdNET (azul) contra um classificador treinado para a espécie (vermelho).</p>
+</div>
+<aside class="notes">
+<p>O classificador próprio discrimina melhor (AUC 0,971 contra 0,869, na figura), mas os dois perdem recall à medida que o limiar sobe.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="o-limiar-muda-a-ecologia" class="slide level2">
+<h2>O limiar muda a ecologia</h2>
+
+<img data-src="figuras/piatti2026_fig4_efeitos.png" class="r-stretch quarto-figure quarto-figure-center"><div class="credito">
+<p>Piatti et al.&nbsp;(2026), <em>J. Avian Biol.</em>, Fig. 4, CC BY 4.0. Efeitos de temperatura, umidade e lua sobre o estado noturno, por classificador e limiar.</p>
+</div>
+<aside class="notes">
+<p>A escolha do limiar e do classificador mexeu nos efeitos ambientais estimados. É a pergunta que motiva os dois pacotes: quanto da “ecologia” vem do classificador?</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="calibrar-do-escore-à-probabilidade" class="slide level2">
+<h2>Calibrar: do escore à probabilidade</h2>
+
+<img data-src="figuras/sheepdog_schematic_curve.png" class="r-stretch quarto-figure quarto-figure-center"><ul>
+<li>Regressão logística do veredito (verdadeiro / falso) sobre o logito do escore (Wood &amp; Kahl 2024).</li>
+<li>No sheepdog: interceptos e inclinações por espécie e sítio, comparados por validação cruzada; no brms, com priori explícita.</li>
 </ul>
 </section>
-<section id="o-que-falsos-positivos-fazem-com-a-ocupação" class="slide level2">
-<h2>O que falsos positivos fazem com a ocupação</h2>
+<section id="que-clipes-revisar" class="slide level2">
+<h2>Que clipes revisar?</h2>
+
+<img data-src="figuras/sheepdog_schematic_selection.png" class="r-stretch quarto-figure quarto-figure-center"><div class="pequeno">
 <ul>
-<li>Modelos de ocupação padrão supõem <strong>zero</strong> falsos positivos.</li>
-<li>Com falsos positivos, a ocupação é superestimada.</li>
-<li>Pior: se a taxa de falsos positivos <strong>acompanha o gradiente ambiental</strong>, o efeito da covariável sobre a ocupação fica enviesado.</li>
-<li>Exemplo: o classificador confunde a espécie com outra que vive nas áreas mais úmidas. A “ocupação” sobe com a umidade, mesmo sem a espécie responder a ela.</li>
+<li><code>"top"</code>: os maiores escores. Confirma presença, mas <strong>não é amostra probabilística</strong> e tem menos falsos positivos que o conjunto.</li>
+<li><code>"random_detections"</code>, <code>"random_recordings"</code>, <code>"score_bands"</code>: cada clipe leva a sua <strong>probabilidade de inclusão</strong>.</li>
 </ul>
+</div>
 </section>
-<section id="a-saída-dois-métodos" class="slide level2">
-<h2>A saída: dois métodos</h2>
-<p>Desenho de <strong>múltiplos métodos</strong> (Miller et al.&nbsp;2011):</p>
+<section id="por-que-a-probabilidade-de-inclusão-importa" class="slide level2 smaller">
+<h2>Por que a probabilidade de inclusão importa</h2>
 <ul>
-<li><strong>Método automático</strong> (BirdNET): muitas ocasiões, pode errar nas duas direções.</li>
-<li><strong>Método verificado</strong> (especialista ouve o clipe): poucas ocasiões, sem falsos positivos.</li>
-<li>O modelo usa a parte verificada para separar a detecção verdadeira (p₁₁) da falsa (p₁₀).</li>
+<li>Os modelos que corrigem falsos positivos supõem que os clipes revisados <strong>representam</strong> as predições.</li>
+<li>Isso só vale quando os clipes foram sorteados num desenho conhecido.</li>
+<li>Clipes escolhidos pelo escore, ou depois de ouvir, inflam a precisão.</li>
 </ul>
-<p>Variante: <strong>confirmação de observações</strong> (Chambert et al.&nbsp;2015), em que parte das próprias detecções automáticas é conferida.</p>
+<div class="fragment">
+<p>No curiango, 239 minutos foram acrescentados pelo escore para ter mais presenças. Eles ficaram de fora da calibração, porque a probabilidade de inclusão deles é desconhecida (Provete, Piatti &amp; Sugai 2026).</p>
+</div>
 </section>
-<section id="verificar-mais-nem-sempre-basta" class="slide level2">
-<h2>Verificar mais nem sempre basta</h2>
-<p>Resultados de simulação (Provete et al., em preparação):</p>
+<section id="revisar-em-rodadas" class="slide level2">
+<h2>Revisar em rodadas</h2>
+
+<img data-src="figuras/sheepdog_schematic_rounds.png" class="r-stretch quarto-figure quarto-figure-center"><ul>
+<li>A segunda rodada deixa de fora o que já foi sorteado: as rodadas juntas continuam sendo uma amostra aleatória simples de cada estrato.</li>
+<li><a href="https://provetelab.org/sheepdog/reference/review_support.html" title="sheepdog::review_support"><code>review_support()</code></a> diz onde revisar mais.</li>
+</ul>
+</section>
+<section id="a-revisão" class="slide level2">
+<h2>A revisão</h2>
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="figuras/sheepdog_schematic_review.png" class="quarto-figure quarto-figure-center" style="width:75.0%"></p>
+</figure>
+</div>
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="figuras/sheepdog_schematic_reviewers.png" class="quarto-figure quarto-figure-center" style="width:75.0%"></p>
+</figure>
+</div>
+<div class="credito">
+<p><a href="https://provetelab.org/sheepdog/reference/run_app.html" title="sheepdog::run_app"><code>run_app(blind = TRUE)</code></a> esconde o escore e o desenho do revisor.</p>
+</div>
+</section>
+<section id="uma-calibração-que-se-confere" class="slide level2">
+<h2>Uma calibração que se confere</h2>
+
+<img data-src="figuras/sheepdog-preprint_fig2_curiango.png" class="r-stretch quarto-figure quarto-figure-center"><div class="credito">
+<p>Provete, Piatti &amp; Sugai (2026), EcoEvoRxiv, Fig. 2, CC BY 4.0.</p>
+</div>
+<aside class="notes">
+<ol type="a">
+<li>Os dois classificadores reproduzem a fração total de verdadeiros positivos (0,083 observado contra 0,084 previsto no classificador próprio; 0,458 contra 0,458 no BirdNET), mas calibration_ppc() marcou meses que fogem: a probabilidade de ser verdadeiro parece seguir a atividade de canto.</li>
+<li>Fração da variância posterior de cada parâmetro que vem da calibração.</li>
+</ol>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="quanto-da-incerteza-vem-do-classificador" class="slide level2">
+<h2>Quanto da incerteza vem do classificador?</h2>
 <ul>
-<li>Falsos positivos <strong>homogêneos</strong>: o modelo de taxa constante é calibrado.</li>
-<li>Falsos positivos que <strong>acompanham o gradiente</strong>: a cobertura do declive cai a 0,08–0,20 (p₁₀ = 0,05), e verificar até 90% dos sítios não resolve.</li>
-<li>Pôr a covariável de ocupação no submodelo de falsos positivos (<code>fp = ~ x</code>) reduz o viés em 34–62%; pôr um correlato medido da confusão ajuda mais.</li>
+<li>Cada versão dos históricos sorteia cada predição como verdadeira com a sua probabilidade (<a href="https://provetelab.org/sheepdog/reference/occasion_draws.html" title="sheepdog::occasion_draws"><code>occasion_draws()</code></a>).</li>
+<li>Ajustar o modelo a cada versão e juntar as posteriores leva a incerteza da calibração até a ocupação.</li>
+<li>No curiango, a calibração respondeu por <strong>63%</strong> (classificador próprio) e <strong>84%</strong> (BirdNET, com 59 clipes revisados) da variância posterior do intercepto da ocupação.</li>
 </ul>
-<p><strong>Moral:</strong> o desenho da validação e a estrutura do modelo importam mais que a quantidade de clipes.</p>
+<div class="credito">
+<p>Provete, Piatti &amp; Sugai (2026), EcoEvoRxiv.</p>
+</div>
 </section>
-<section id="o-pipeline-do-curso" class="slide level2">
-<h2>O pipeline do curso</h2>
+<section id="se-você-precisa-de-um-limiar" class="slide level2">
+<h2>Se você precisa de um limiar</h2>
+
+<img data-src="figuras/sheepdog_thresholds.png" class="r-stretch quarto-figure quarto-figure-center"><div class="pequeno">
+<ul>
+<li><a href="https://provetelab.org/sheepdog/reference/suggest_thresholds.html" title="sheepdog::suggest_thresholds"><code>suggest_thresholds()</code></a>: menor escore em que a precisão ponderada atinge a meta, por sítio × espécie.</li>
+<li><a href="https://provetelab.org/sheepdog/reference/threshold_bootstrap.html" title="sheepdog::threshold_bootstrap"><code>threshold_bootstrap()</code></a>: intervalo e limiar conservador.</li>
+<li><a href="https://provetelab.org/sheepdog/reference/warning_signs.html" title="sheepdog::warning_signs"><code>warning_signs()</code></a>: heterogeneidade que o modelo ecológico terá de absorver.</li>
+</ul>
+</div>
+</section>
+<section id="das-detecções-às-noites" class="slide level2">
+<h2>Das detecções às noites</h2>
+
+<img data-src="figuras/sheepdog_schematic_nights.png" class="r-stretch quarto-figure quarto-figure-center"><ul>
+<li>A ocasião é a noite; a unidade do modelo pode ser o sítio ou o sítio-noite.</li>
+<li><a href="https://provetelab.org/sheepdog/reference/detection_history.html" title="sheepdog::detection_history"><code>detection_history()</code></a> e <a href="https://provetelab.org/sheepdog/reference/export_occupancy_data.html" title="sheepdog::export_occupancy_data"><code>export_occupancy_data()</code></a> levam tudo ao crywolf.</li>
+</ul>
+</section>
+<section id="o-que-o-sheepdog-entrega" class="slide level2">
+<h2>O que o sheepdog entrega</h2>
+
+<img data-src="figuras/sheepdog-preprint_fig1_fluxo.png" class="r-stretch quarto-figure quarto-figure-center"><div class="credito">
+<p>Provete, Piatti &amp; Sugai (2026), EcoEvoRxiv, Fig. 1, CC BY 4.0.</p>
+</div>
+</section>
+<section id="para-levar-às-práticas" class="slide level2">
+<h2>Para levar às práticas</h2>
 <ol type="1">
-<li><strong>sheepdog</strong>: amostrar clipes → validar → calibrar → históricos de detecção.</li>
-<li><strong>crywolf</strong>: ocupação com falsos positivos → onde validar na próxima rodada.</li>
-<li>Volta ao sheepdog: <a href="https://provetelab.org/sheepdog/reference/select_directed.html" title="sheepdog::select_directed"><code>select_directed()</code></a> sorteia a segunda rodada.</li>
+<li>Sorteie os clipes num desenho com probabilidade de inclusão conhecida.</li>
+<li>Revise às cegas e em rodadas.</li>
+<li>Calibre, e confira a calibração contra os clipes revisados.</li>
+<li>Leve a incerteza da calibração adiante, em vez de jogá-la fora no limiar.</li>
 </ol>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a aria-label="1"></a><span class="fu">library</span>(sheepdog)</span>
 <span id="cb1-2"><a aria-label="2"></a>det <span class="ot">&lt;-</span> <span class="fu">read_selection_tables</span>(<span class="st">"dados/birdnet"</span>)</span>
-<span id="cb1-3"><a aria-label="3"></a>clipes <span class="ot">&lt;-</span> <span class="fu">select_clips</span>(det, <span class="at">sampling_mode =</span> <span class="st">"random_detections"</span>)</span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb1-3"><a aria-label="3"></a>clipes <span class="ot">&lt;-</span> <span class="fu">select_clips</span>(det, <span class="at">sampling_mode =</span> <span class="st">"random_detections"</span>,</span>
+<span id="cb1-4"><a aria-label="4"></a>                       <span class="at">occasion_unit =</span> <span class="st">"file"</span>, <span class="at">threshold =</span> <span class="fl">0.1</span>)</span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
-<section id="referências" class="slide level2">
+<section id="referências" class="slide level2 referencias">
 <h2>Referências</h2>
 <ul>
-<li>Cañas, J. S. et al.&nbsp;(2023). A dataset for benchmarking Neotropical anuran calls identification in passive acoustic monitoring. <em>Scientific Data</em>, 10,
-<ol start="771" type="1">
-<li>doi:10.1038/s41597-023-02666-2</li>
-</ol></li>
-<li>Chambert, T., Miller, D. A. W., &amp; Nichols, J. D. (2015). Modeling false positive detections in species occurrence data under different study designs. <em>Ecology</em>, 96, 332–339. doi:10.1890/14-1507.1</li>
-<li>Miller, D. A. et al.&nbsp;(2011). Improving occupancy estimation when two types of observational error occur: non-detection and species misidentification. <em>Ecology</em>, 92, 1422–1428. doi:10.1890/10-1396.1</li>
-<li>Wood, C. M., &amp; Kahl, S. (2024). Guidelines for appropriate use of BirdNET scores and other detector outputs. <em>Journal of Ornithology</em>, 165, 777–782. doi:10.1007/s10336-024-02144-5</li>
+<li>Cañas, J. S. et al.&nbsp;(2023). A dataset for benchmarking Neotropical anuran calls identification in passive acoustic monitoring. <em>Scientific Data</em>, 10, 771. doi:10.1038/s41597-023-02666-2</li>
+<li>Kahl, S. et al.&nbsp;(2021). BirdNET: A deep learning solution for avian diversity monitoring. <em>Ecological Informatics</em>, 61, 101236. doi:10.1016/j.ecoinf.2021.101236</li>
+<li>Piatti, L. et al.&nbsp;(2026). Methodological choices influence ecological inference in passive acoustic monitoring of a Neotropical nightjar. <em>Journal of Avian Biology</em>, 2026, e03737. doi:10.1002/jav.03737</li>
+<li>Provete, D. B., Piatti, L. &amp; Sugai, L. S. M. (2026). sheepdog: probability-based validation and Bayesian calibration of automated acoustic detections for occupancy models. EcoEvoRxiv. doi:10.32942/x2h99s</li>
+<li>Wood, C. M. &amp; Kahl, S. (2024). Guidelines for appropriate use of BirdNET scores and other detector outputs. <em>Journal of Ornithology</em>, 165, 777–782. doi:10.1007/s10336-024-02144-5</li>
 </ul>
 
 
