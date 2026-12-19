@@ -50,3 +50,19 @@ branch gh-pages, com `freeze: auto`. Versão em inglês fica para depois.
 - Rejeitado: cortar para cerca de 150 gravações (poucas detecções por célula
   sítio × espécie para a calibração) e mono (os canais diferem; correlação
   entre −0,6 e 0,4; não se sabe qual canal os rótulos usaram).
+
+## 2026-12-19 01:05 America/Campo_Grande — Segundo conjunto para matrizes de comunidade: El Silencio avaliado
+
+Baixadas só as anotações do El Silencio Multi-Taxonomic (Zenodo 17064353,
+CC BY 4.0; md5 conferido) em `~/Data/elsilencio/raw/`. Achados:
+- 747 arquivos de 1 min anotados, 7 sítios, só abril e maio de 2023 (a
+  descrição do depósito fala em março a agosto); horas 05–07 e 17–19.
+- Dias com gravação por sítio: abril 6–11, maio 18–22, então os 14
+  sítio-meses passam por `min_nights_month = 5`.
+- 91 aves, 8 anuros e 1 mamífero nomeados (mais sonótipos de insetos);
+  23 aves, 4 anuros e 1 mamífero em ≥ 4 sítios.
+- BirdNET+ 3.0 (11.725 rótulos) tem 84 das 91 aves e 4 dos 8 anuros, então
+  o classificador padrão serve sem treino.
+- Para comparação, o recorte do AnuraSet tem 29 sítio-meses, 21 com ≥ 5 dias,
+  mas só 4 espécies.
+Ainda sem decisão sobre incluir no curso.
