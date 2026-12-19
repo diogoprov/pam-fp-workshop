@@ -1,0 +1,19 @@
+---
+title: "Práticas"
+---
+
+Cada prática tem um script com duas trilhas: **seus dados** e **dados do
+curso**. Os scripts estão em construção; a lista abaixo segue o
+[cronograma](../cronograma.qmd).
+
+| Prática | Tema | Pacote |
+|---|---|---|
+| 1 | Ler as saídas do BirdNET e inventariar as gravações | sheepdog |
+| 2 | Desenho da amostra de validação | sheepdog |
+| 3 | Escuta e concordância entre revisores | sheepdog |
+| 4 | Calibração dos escores e limiares | sheepdog |
+| 5 | Históricos de detecção e exportação para o crywolf | sheepdog |
+| 6 | Ajuste do modelo de taxa constante | crywolf |
+| 7 | Convergência e checagens preditivas | crywolf |
+| 8 | Modelar a taxa de falsos positivos; LOO; predição | crywolf |
+| 9 | Segunda rodada dirigida, quanto verificar, limiar | crywolf + sheepdog |

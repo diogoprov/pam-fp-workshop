@@ -1,0 +1,111 @@
+---
+title: "Escore, validação e falsos positivos"
+subtitle: "Aula 1 · Mini-curso sheepdog + crywolf"
+format:
+  revealjs:
+    theme: simple
+    slide-number: true
+    logo: ../assets/sheepdog-logo.png
+    footer: "[pam-fp-workshop](https://diogoprov.github.io/pam-fp-workshop/)"
+    chalkboard: false
+execute:
+  echo: true
+  eval: false
+---
+
+## O problema
+
+- O BirdNET devolve, para cada janela de 3 s, um **escore** entre 0 e 1 por classe.
+- Com um limiar, o escore vira detecção/não detecção.
+- Toda detecção acima do limiar pode ser **falsa**: outra espécie, ruído, chuva,
+  inseto.
+- Em ocupação, uma única detecção falsa num sítio vazio já o marca como ocupado.
+
+::: notes
+Perguntar à turma: quantos já validaram detecções? Como escolheram o limiar?
+:::
+
+## O escore não é uma probabilidade
+
+- O escore é a saída do classificador, **não** a probabilidade de a detecção
+  estar certa.
+- O mesmo escore significa precisões diferentes entre espécies, sítios e
+  classificadores.
+- Para virar probabilidade, ele precisa ser **calibrado** com detecções
+  validadas: regressão logística do veredito (verdadeiro/falso) sobre o escore
+  (Wood & Kahl 2024).
+
+## Precisão e recall
+
+| | Espécie presente no clipe | Ausente |
+|---|---|---|
+| **Detecção acima do limiar** | verdadeiro positivo | **falso positivo** |
+| **Abaixo do limiar** | falso negativo | verdadeiro negativo |
+
+- **Precisão** = VP / (VP + FP): das detecções, quantas são reais.
+- **Recall** = VP / (VP + FN): dos cantos, quantos foram detectados.
+- Subir o limiar troca recall por precisão. Nenhum limiar zera os falsos
+  positivos sem perder muitos verdadeiros.
+
+## O que falsos positivos fazem com a ocupação
+
+- Modelos de ocupação padrão supõem **zero** falsos positivos.
+- Com falsos positivos, a ocupação é superestimada.
+- Pior: se a taxa de falsos positivos **acompanha o gradiente ambiental**, o
+  efeito da covariável sobre a ocupação fica enviesado.
+- Exemplo: o classificador confunde a espécie com outra que vive nas áreas mais
+  úmidas. A "ocupação" sobe com a umidade, mesmo sem a espécie responder a ela.
+
+## A saída: dois métodos
+
+Desenho de **múltiplos métodos** (Miller et al. 2011):
+
+- **Método automático** (BirdNET): muitas ocasiões, pode errar nas duas
+  direções.
+- **Método verificado** (especialista ouve o clipe): poucas ocasiões, sem
+  falsos positivos.
+- O modelo usa a parte verificada para separar a detecção verdadeira (p₁₁) da
+  falsa (p₁₀).
+
+Variante: **confirmação de observações** (Chambert et al. 2015), em que parte
+das próprias detecções automáticas é conferida.
+
+## Verificar mais nem sempre basta
+
+Resultados de simulação (Provete et al., em preparação):
+
+- Falsos positivos **homogêneos**: o modelo de taxa constante é calibrado.
+- Falsos positivos que **acompanham o gradiente**: a cobertura do declive cai a
+  0,08–0,20 (p₁₀ = 0,05), e verificar até 90% dos sítios não resolve.
+- Pôr a covariável de ocupação no submodelo de falsos positivos (`fp = ~ x`)
+  reduz o viés em 34–62%; pôr um correlato medido da confusão ajuda mais.
+
+**Moral:** o desenho da validação e a estrutura do modelo importam mais que a
+quantidade de clipes.
+
+## O pipeline do curso
+
+1. **sheepdog**: amostrar clipes → validar → calibrar → históricos de detecção.
+2. **crywolf**: ocupação com falsos positivos → onde validar na próxima rodada.
+3. Volta ao sheepdog: `select_directed()` sorteia a segunda rodada.
+
+```r
+library(sheepdog)
+det <- read_selection_tables("dados/birdnet")
+clipes <- select_clips(det, sampling_mode = "random_detections")
+```
+
+## Referências
+
+- Cañas, J. S. et al. (2023). A dataset for benchmarking Neotropical anuran
+  calls identification in passive acoustic monitoring. *Scientific Data*, 10,
+  771. doi:10.1038/s41597-023-02666-2
+- Chambert, T., Miller, D. A. W., & Nichols, J. D. (2015). Modeling false
+  positive detections in species occurrence data under different study designs.
+  *Ecology*, 96, 332–339. doi:10.1890/14-1507.1
+- Miller, D. A. et al. (2011). Improving occupancy estimation when two types of
+  observational error occur: non-detection and species misidentification.
+  *Ecology*, 92, 1422–1428. doi:10.1890/10-1396.1
+- Wood, C. M., & Kahl, S. (2024). Guidelines for appropriate use of BirdNET
+  scores and other detector outputs. *Journal of Ornithology*, 165, 777–782.
+  doi:10.1007/s10336-024-02144-5

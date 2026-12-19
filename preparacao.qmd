@@ -1,0 +1,61 @@
+---
+title: "Preparação"
+---
+
+Faça estes passos **até uma semana antes do curso**. Compilar o CmdStan leva de
+10 a 20 minutos e é o passo que mais falha, sobretudo no Windows. Ele não pode
+ficar para o primeiro dia.
+
+## 1. R e ferramentas de compilação
+
+- R ≥ 4.2 e, de preferência, RStudio ou Positron.
+- **Windows:** [Rtools](https://cran.r-project.org/bin/windows/Rtools/) da mesma
+  versão do seu R.
+- **macOS:** as ferramentas de linha de comando do Xcode
+  (`xcode-select --install` no Terminal).
+- **Linux:** `g++` e `make`.
+
+## 2. Pacotes
+
+```r
+# sheepdog, do CRAN
+install.packages("sheepdog")
+
+# crywolf e cmdstanr, do R-universe
+install.packages("crywolf", repos = c("https://diogoprov.r-universe.dev",
+                                      "https://stan-dev.r-universe.dev",
+                                      getOption("repos")))
+
+# CmdStan (uma vez; o crywolf exige a versão 2.40 ou mais nova)
+cmdstanr::install_cmdstan()
+```
+
+## 3. Checagem
+
+Baixe e rode [`checar_instalacao.R`](preparacao/checar_instalacao.R):
+
+```r
+source("checar_instalacao.R")
+```
+
+O script confere as versões, compila o modelo do crywolf e ajusta um modelo
+pequeno com dados simulados. Ele termina com **✅ Tudo pronto**. Se parar num
+❌, mande a saída completa para os instrutores.
+
+## 4. Dados
+
+**Se você tem dados próprios**, traga:
+
+- as tabelas de seleção do BirdNET de todo o estudo;
+- o áudio de 2 a 5 sítios, para a prática de escuta;
+- uma tabela de sítios com coordenadas e covariáveis.
+
+**Se não tem**, baixe o [pacote de dados do curso](dados.qmd) antes de viajar.
+
+Traga **fones de ouvido**: a prática de escuta não funciona com caixa de som.
+
+## 5. Formulário
+
+Responda o formulário de inscrição sobre os seus dados (espécies, número de
+sítios e gravadores, versão do BirdNET, covariáveis). Ele ajuda a montar as
+duplas e a clínica do dia 2. [A DEFINIR: link do formulário]

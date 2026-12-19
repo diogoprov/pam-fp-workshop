@@ -1,0 +1,54 @@
+project:
+  type: website
+  output-dir: _site
+  render:
+    - "*.qmd"
+    - "slides/*.qmd"
+    - "praticas/*.qmd"
+    - "!data-raw/"
+    - "!archive/"
+    - "!logs/"
+  resources:
+    - preparacao/checar_instalacao.R
+
+lang: pt-BR
+
+website:
+  title: "Falsos positivos em monitoramento acústico passivo"
+  description: "Mini-curso de sheepdog e crywolf: da saída do BirdNET ao modelo de ocupação com falsos positivos."
+  site-url: https://diogoprov.github.io/pam-fp-workshop/
+  repo-url: https://github.com/diogoprov/pam-fp-workshop
+  repo-actions: [issue]
+  navbar:
+    left:
+      - href: index.qmd
+        text: Início
+      - href: cronograma.qmd
+        text: Cronograma
+      - href: preparacao.qmd
+        text: Preparação
+      - href: dados.qmd
+        text: Dados
+      - text: Slides
+        menu:
+          - href: slides/01-escore-e-falsos-positivos.qmd
+            text: "Aula 1: escore, validação e falsos positivos"
+          - href: slides/02-ocupacao-com-falsos-positivos.qmd
+            text: "Aula 2: ocupação com falsos positivos"
+      - href: praticas/index.qmd
+        text: Práticas
+    right:
+      - icon: github
+        href: https://github.com/diogoprov/pam-fp-workshop
+  page-footer:
+    left: "Material sob CC BY 4.0; código sob MIT."
+    right: "Feito com [Quarto](https://quarto.org)."
+
+format:
+  html:
+    theme: cosmo
+    toc: true
+    code-copy: true
+
+execute:
+  freeze: auto

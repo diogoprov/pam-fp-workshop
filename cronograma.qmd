@@ -1,0 +1,55 @@
+---
+title: "Cronograma"
+---
+
+Toda prática tem duas trilhas com o mesmo código: **seus dados** e **dados do
+curso** (o [recorte do AnuraSet](dados.qmd) no dia 1 e o curiango no dia 2).
+
+## Dia 1: sheepdog, da saída do BirdNET a detecções validadas e calibradas
+
+| Horário | Bloco | Conteúdo | Funções e vinhetas |
+|---|---|---|---|
+| 08:30–09:00 | Abertura | Rodada rápida: espécie, desenho e o problema que cada participante quer resolver | |
+| 09:00–09:45 | [Aula 1](slides/01-escore-e-falsos-positivos.qmd) | Por que o escore do BirdNET não é probabilidade; precisão e recall; o que falsos positivos fazem com a ocupação | |
+| 09:45–10:30 | Prática 1 | Ler as saídas do BirdNET e inventariar as gravações | `read_selection_tables()`, `list_recordings()`; vinheta *Organising the data* |
+| 10:30–10:45 | Café | | |
+| 10:45–12:15 | Prática 2 | Desenho da amostra de validação: top-score, ocasião aleatória, gravação aleatória; estratificação; quanto validar | `select_clips()`, `extract_validation_clips()`, `calibration_effort()`; vinhetas *Choosing a sampling design* e *How many clips should I validate?* |
+| 12:15–13:30 | Almoço | | |
+| 13:30–15:00 | Prática 3 | Escuta: 60–100 clipes por pessoa no app do pacote; pares revisam os mesmos 20 clipes. Quem usa o AnuraSet compara o próprio veredito com os rótulos fortes | `run_app()`, `read_validations()`, `reviewer_agreement()`, `consensus_verdicts()` |
+| 15:00–15:15 | Café | | |
+| 15:15–16:30 | Prática 4 | Calibração: do escore à probabilidade de detecção verdadeira; diagnósticos; limiares | `fit_calibration()`, `compare_calibration_models()`, `calibration_diagnostics()`, `precision_by_bin()`, `suggest_thresholds()` |
+| 16:30–17:15 | Prática 5 | Históricos de detecção noturnos e exportação para o crywolf | `detection_history()`, `export_occupancy_data()`; vinheta *Integration with crywolf* |
+| 17:15–17:30 | Fechamento | O que cada um precisa ter pronto para o dia 2 | |
+
+## Dia 2: crywolf, ocupação com falsos positivos
+
+| Horário | Bloco | Conteúdo | Funções e vinhetas |
+|---|---|---|---|
+| 08:30–09:30 | [Aula 2](slides/02-ocupacao-com-falsos-positivos.qmd) | O modelo de múltiplos métodos e o de confirmação de observações; o papel do `fp_gap`; o que a verificação resolve e o que não resolve | vinhetas *Introduction to crywolf* e *The Stan model* |
+| 09:30–10:30 | Prática 6 | Ler o export do sheepdog e ajustar o modelo de taxa constante | `fp_read_sheepdog()`, `fp_data()`, `fp_occu()` |
+| 10:30–10:45 | Café | | |
+| 10:45–12:15 | Prática 7 | Convergência e adequação antes de interpretar: R-hat, ESS, divergências, checagem preditiva | `summary()`, `fp_ppc()`, `fp_prior_predictive()` |
+| 12:15–13:30 | Almoço | Os ajustes dos participantes rodam durante o almoço | |
+| 13:30–15:00 | Prática 8 | Modelar a taxa de falsos positivos, comparar por LOO, efeitos e predição | `fp_occu(fp = ~ ...)`, `loo()`, `fp_effects()`, `predict()` |
+| 15:00–15:15 | Café | | |
+| 15:15–16:15 | Prática 9 | Fechar o ciclo: onde validar na próxima rodada, quanto verificar, que limiar usar | `fp_review_priority()`, `sheepdog::select_directed()`, `fp_verification_curve()`, `fp_threshold_sweep()`, `fp_calibrate_fit()` |
+| 16:15–17:00 | Clínica | Dados de cada um; como relatar a análise | vinheta *Reporting a crywolf analysis* |
+| 17:00–17:30 | Encerramento | Mapa das extensões: multiespécies, dinâmico, Royle-Nichols, detecções em sequência | |
+
+## Versão de 1 dia
+
+Sem escuta ao vivo e sem calibração bayesiana. Pressupõe a instalação conferida
+antes do curso e usa os dados do curso; dados próprios só para quem chegar com o
+export do sheepdog pronto.
+
+| Horário | Bloco |
+|---|---|
+| 08:30–09:15 | Aula: escore não é probabilidade; falsos positivos e ocupação; o modelo de múltiplos métodos |
+| 09:15–10:30 | sheepdog: desenhos de amostragem e `select_clips()`; demonstração do `run_app()` |
+| 10:30–10:45 | Café |
+| 10:45–12:15 | sheepdog: calibração com os clipes do AnuraSet já validados pelos rótulos fortes; limiares; `export_occupancy_data()` |
+| 12:15–13:30 | Almoço (ajustes rodando) |
+| 13:30–15:00 | crywolf: `fp_occu()` de taxa constante no curiango; convergência e `fp_ppc()` |
+| 15:00–15:15 | Café |
+| 15:15–16:30 | crywolf: `fp = ~ x`, LOO, predição; `fp_review_priority()` e a segunda rodada |
+| 16:30–17:00 | Discussão e mapa das extensões |

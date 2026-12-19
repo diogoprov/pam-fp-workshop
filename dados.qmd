@@ -1,0 +1,56 @@
+---
+title: "Dados do curso"
+---
+
+O curso usa um conjunto de dados para cada etapa, porque nenhum depósito
+público reúne áudio, saída do BirdNET, validação e desenho de ocupação.
+
+| Etapa | Conjunto | Licença |
+|---|---|---|
+| Escuta, validação e calibração (dia 1) | **Recorte do AnuraSet**, preparado para o curso | CC BY (depósito original) |
+| Ocupação (dia 2) | **curiango** (Piatti et al. 2026), que já vem no crywolf | CC BY 4.0 |
+| Sem internet | Exemplos que vêm no sheepdog e no crywolf | dos pacotes |
+
+## Recorte do AnuraSet
+
+O [AnuraSet](https://doi.org/10.5281/zenodo.8342596) (Cañas et al. 2023) tem
+1.612 gravações de 1 minuto de 4 sítios no Brasil, com rótulos fortes (início e
+fim de cada canto) para 42 espécies de anuros. Nenhuma dessas espécies está no
+modelo pré-treinado do BirdNET. Por isso o recorte traz um **classificador
+customizado** treinado sobre o BirdNET 3.0.
+
+Espécies-alvo, escolhidas por aparecerem em mais de um sítio:
+
+| Espécie | Código |
+|---|---|
+| *Physalaemus cuvieri* | PHYCUV |
+| *Dendropsophus minutus* | DENMIN |
+| *Leptodactylus latrans* | LEPLAT |
+| *Boana faber* | BOAFAB |
+
+Como o recorte foi feito:
+
+1. As gravações anotadas de cada sítio foram sorteadas em duas metades
+   disjuntas, **treino** e **curso**.
+2. Da metade de treino saíram janelas de 3 s das quatro espécies e de ruído
+   (incluindo outras espécies de anuros). Com elas foi treinado o classificador
+   customizado no BirdNET-Analyzer 3.0.0.
+3. O classificador analisou a metade do curso. As tabelas de seleção, o áudio e
+   o gabarito (rótulos fortes das quatro espécies) formam o pacote do curso.
+
+Como o gabarito é conhecido, os participantes podem comparar a própria
+validação com a do especialista e ver a calibração recuperar a precisão real.
+
+O AnuraSet tem só 4 sítios: serve para escuta e calibração, não para um modelo
+de ocupação entre sítios. A ocupação fica com o curiango.
+
+[A DEFINIR: link do pacote de dados (asset de release), tamanho e contagens
+finais, depois de rodar os scripts em `data-raw/`.]
+
+## Referências
+
+- Cañas, J. S., Toro-Gómez, M. P., Sugai, L. S. M., et al. (2023). A dataset
+  for benchmarking Neotropical anuran calls identification in passive acoustic
+  monitoring. *Scientific Data*, 10, 771. doi:10.1038/s41597-023-02666-2
+- Piatti, L. et al. (2026). Depósito de dados e código, Zenodo.
+  doi:10.5281/zenodo.21795898

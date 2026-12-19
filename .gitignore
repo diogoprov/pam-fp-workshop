@@ -1,0 +1,12 @@
+/.quarto/
+/_site/
+*_files/
+.Rhistory
+.RData
+.Rproj.user/
+.DS_Store
+# pacote de dados do curso: grande demais para o git; vai como asset de release
+/dados-curso/
+*.zip
+
+**/*.quarto_ipynb

@@ -1,0 +1,112 @@
+---
+title: "Ocupação com falsos positivos"
+subtitle: "Aula 2 · Mini-curso sheepdog + crywolf"
+format:
+  revealjs:
+    theme: simple
+    slide-number: true
+    html-math-method: katex
+    logo: ../assets/crywolf-logo.png
+    footer: "[pam-fp-workshop](https://diogoprov.github.io/pam-fp-workshop/)"
+execute:
+  echo: true
+  eval: false
+---
+
+## Onde paramos
+
+- Dia 1: detecções do BirdNET, uma amostra validada, escores calibrados,
+  históricos de detecção exportados pelo sheepdog.
+- Hoje: um modelo que **usa** a parte validada para estimar a ocupação sem
+  supor zero falsos positivos.
+
+## O modelo de múltiplos métodos
+
+Estado latente e método automático:
+
+$$
+z_i \sim \text{Bernoulli}(\psi_i), \qquad \text{logit}(\psi_i) = \mathbf{X}_i \boldsymbol{\beta}
+$$
+
+$$
+y^{\text{aut}}_{ik} \sim \text{Bernoulli}\big(z_i\, p_{11,ik} + (1 - z_i)\, p_{10,i}\big)
+$$
+
+- $p_{11}$: detectar a espécie quando ela está presente.
+- $p_{10}$: "detectar" a espécie num sítio **desocupado** (falso positivo).
+
+## O método verificado
+
+$$
+y^{\text{ver}}_{im} \sim \text{Bernoulli}(z_i\, r_{11})
+$$
+
+- O especialista não comete falsos positivos: num sítio vazio, a detecção
+  verificada é sempre 0.
+- É isso que separa $p_{11}$ de $p_{10}$. Sem verificação, $p_{10}$ só é
+  identificado pelas prioris.
+
+## Por que `fp_gap`
+
+$$
+\text{logit}(p_{10,i}) = (\alpha_1 - \text{fp\_gap}) + \mathbf{X}^{fp}_i \boldsymbol{\gamma}
+$$
+
+- Sem restrição, o modelo pode trocar os rótulos: "ocupado" com $p_{11}$ baixo
+  e "vazio" com $p_{10}$ alto descrevem os mesmos dados.
+- `fp_gap > 0` mantém $p_{11} > p_{10}$ na referência (covariáveis em 0) e
+  resolve a troca.
+
+## No crywolf
+
+```r
+library(crywolf)
+x <- fp_read_sheepdog("export_sheepdog", species = "phy_cuv")
+auto <- fp_aggregate(x$occasions, x$detections, threshold = 0.5,
+                     by = c("site", "occasion_id"), validation = x$validation)
+dados <- fp_data(auto, x$sites)
+m0 <- fp_occu(dados, occ = ~ x, fp = ~ 1)   # taxa constante
+m1 <- fp_occu(dados, occ = ~ x, fp = ~ x)   # FP acompanha o gradiente
+summary(m1)
+fp_ppc(m1)
+loo::loo_compare(loo(m0), loo(m1))
+```
+
+- Prioris explícitas em `fp_priors()`.
+- `log_lik` por sítio: o LOO deixa um sítio de fora por vez.
+
+## Antes de interpretar
+
+1. **Convergência:** R-hat ≤ 1,01, ESS suficiente, nenhuma divergência.
+2. **Adequação:** checagem preditiva posterior (`fp_ppc()`).
+3. **Prioris:** checagem preditiva a priori (`fp_prior_predictive()`).
+
+Só depois disso olhamos para $\boldsymbol{\beta}$.
+
+## O que a verificação resolve, e o que não resolve
+
+- **Resolve:** falsos positivos homogêneos entre sítios.
+- **Não resolve sozinha:** falsos positivos que acompanham o gradiente de
+  ocupação. Mais verificação não tira o viés.
+- **Ajuda:** `fp = ~ x` mais um correlato medido da fonte da confusão
+  (Provete et al., em preparação).
+
+## Fechar o ciclo
+
+```r
+unidades <- fp_review_priority(m1, species_code = "phy_cuv",
+                               validation = x$validation)
+# no sheepdog: sorteia a segunda rodada onde a incerteza é maior
+sel <- sheepdog::select_directed(pred, unidades, n_units = 10, threshold = 0.5)
+```
+
+- `fp_verification_curve()`: quanto verificar.
+- `fp_threshold_sweep()`: que limiar do classificador usar.
+- `fp_calibrate_fit()`: o desenho real recupera os parâmetros?
+
+## Referências
+
+- Chambert, T., Miller, D. A. W., & Nichols, J. D. (2015). *Ecology*, 96,
+  332–339. doi:10.1890/14-1507.1
+- Miller, D. A. et al. (2011). *Ecology*, 92, 1422–1428.
+  doi:10.1890/10-1396.1
