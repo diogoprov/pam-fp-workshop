@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # 🔎 Roda o classificador customizado no conjunto do curso
 #
-# Entrada: ~/Data/anuraset/derived/curso/audio/<sítio>/*.wav (script 01)
+# Entrada: ~/Data/anuraset/derived/curso/audio/<sítio>/*.flac (script 01)
 #          ~/Data/anuraset/derived/classificador/anuraset_4spp.tflite (script 02)
 # Saída:   ~/Data/anuraset/derived/curso/birdnet/<sítio>/*.selection.table.txt
 #          (tabelas de seleção do Raven, o formato que o sheepdog lê)

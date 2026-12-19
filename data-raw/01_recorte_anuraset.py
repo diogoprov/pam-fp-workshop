@@ -13,7 +13,7 @@
 #   (Cañas et al. 2023, Zenodo doi:10.5281/zenodo.8342596).
 # Saídas (fora do repositório, em ~/Data/anuraset/derived/):
 #   treino/<classe>/*.wav    janelas de 3 s por classe, para o birdnet-train
-#   curso/audio/<sítio>/*.wav gravações do conjunto do curso
+#   curso/audio/<sítio>/*.flac gravações do conjunto do curso (FLAC, sem perda)
 #   curso/gabarito.csv       rótulos fortes das espécies-alvo no conjunto do curso
 #   divisao.csv              gravação -> conjunto (treino ou curso)
 #   treino_inventario.csv    uma linha por janela de treino
@@ -193,12 +193,15 @@ win.to_csv(OUT / "treino_inventario.csv", index=False)
 
 curso = recs[recs["conjunto"] == "curso"]
 for i, r in enumerate(curso.itertuples(), 1):
-    path = OUT / "curso/audio" / r.site / f"{r.recording}.wav"
+    # FLAC: sem perda, sem reamostrar e com os dois canais; o pacote cai de
+    # ~3,2 GB (WAV) para ~2 GB.
+    path = OUT / "curso/audio" / r.site / f"{r.recording}.flac"
     if path.exists() and not OVERWRITE:
         continue
+    x, sr = sf.read(io.BytesIO(za.read(audio_members[r.recording])), always_2d=False)
     path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_suffix(".tmp.wav")
-    tmp.write_bytes(za.read(audio_members[r.recording]))  # cópia sem reamostrar
+    tmp = path.with_name(path.stem + ".tmp.flac")
+    sf.write(tmp, x, sr, format="FLAC", subtype="PCM_16")
     tmp.replace(path)
     if i % 100 == 0:
         log(f"   {i}/{len(curso)} gravações do curso")

@@ -17,6 +17,25 @@ DERIVED="$HOME/Data/anuraset/derived"
 OUT="$DERIVED/classificador/anuraset_4spp"
 
 ts() { TZ=America/Campo_Grande date "+%Y-%m-%d %H:%M:%S %Z"; }
+# 0. Modelo base. O birdnet baixa sozinho os 317 MB do Zenodo, mas o download
+#    dele não retoma de onde parou e falha em conexões lentas. Se o zip já foi
+#    baixado à parte (curl -C -, em MODELO_LOCAL), instalamos com o próprio
+#    instalador do birdnet, que confere o sha256 antes de extrair.
+MODELO_LOCAL="$HOME/Data/birdnet-models/BirdNET+_V3.0_Global_12K_FP32_Protobuf.zip"
+if [ -f "$MODELO_LOCAL" ]; then
+  echo "[$(ts)] 📦 instalando o modelo base a partir de $MODELO_LOCAL"
+  "$BIRDNET_BIN/python" -I - "$MODELO_LOCAL" <<'PY'
+import shutil, sys
+import birdnet.utils.downloads as dl
+from birdnet.acoustic.models.v3_0.pb import AcousticPBDownloaderV3_0 as M
+local = sys.argv[1]
+dl.download_file_tqdm = lambda url, dest, **kw: shutil.copyfile(local, dest)
+if not M._check_model_files_available():
+    M._download_model()
+print("modelo base instalado:", M._check_model_files_available())
+PY
+fi
+
 echo "[$(ts)] 🧠 treinando sobre a base BirdNET $BASE"
 mkdir -p "$(dirname "$OUT")"
 "$BIRDNET_BIN/birdnet-train" "$DERIVED/treino" \

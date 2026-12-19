@@ -38,3 +38,12 @@
   de treino (400 por espécie, 600 Noise). Corrigido o sorteio das janelas
   (`groupby().apply()` descartava a coluna `classe`; a primeira rodada, errada,
   foi movida para fora do `derived/`).
+
+## 2026-12-18 23:30 America/Campo_Grande — Pacote em FLAC, por sítio, para o Zenodo
+
+- `data-raw/01`: conjunto do curso agora em FLAC (sem perda; conferido amostra a
+  amostra contra o WAV em 13 gravações). Os WAV antigos saíram do `derived/`.
+- `data-raw/02`: instala o modelo base do BirdNET 3.0 a partir de um zip baixado
+  à parte, quando existir.
+- Novo `data-raw/04_empacotar.py` e `data-raw/LEIA-ME-pacote.md`.
+- `dados.qmd`: seção de download (DOI a definir).

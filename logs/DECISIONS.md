@@ -42,3 +42,11 @@ branch gh-pages, com `freeze: auto`. Versão em inglês fica para depois.
   caso como exercício de diagnóstico.
 - O LOO com o ajuste quebrado invertia a ordem (covariáveis 258 elpd pior);
   com o ajuste bom, covariáveis à frente da taxa constante por 11,2 (EP 6,9).
+
+## 2026-12-18 23:30 America/Campo_Grande — Pacote do AnuraSet: 604 gravações, FLAC estéreo, zip por sítio, Zenodo
+
+- Decisão do Diogo: manter as 604 gravações em FLAC (cerca de 1,95 GB no total),
+  um zip por sítio mais um comum, depositado no Zenodo.
+- Rejeitado: cortar para cerca de 150 gravações (poucas detecções por célula
+  sítio × espécie para a calibração) e mono (os canais diferem; correlação
+  entre −0,6 e 0,4; não se sabe qual canal os rótulos usaram).
