@@ -39,7 +39,7 @@
     "href": "slides/03-relatar-e-estender.html#outras-extensões",
     "title": "Relatar e estender",
     "section": "Outras extensões",
-    "text": "Outras extensões\n\nDetecção que depende da abundância: fp_occu_rn() (Royle-Nichols).\nEfeitos aleatórios de sítio na taxa de falsos positivos (random_fp = TRUE) e na detecção (random_det = TRUE).\nSem limiar: modelos que usam o escore direto, como o de escore contínuo (Rhinehart et al. 2022) e o de classificação-ocupação (Ogawa et al. 2025).\nComparar com o unmarked: fp_to_unmarked() e a vinheta Coming from unmarked::occuFP."
+    "text": "Outras extensões\n\nDetecção que depende da abundância: fp_occu_rn() (Royle-Nichols).\nEfeitos aleatórios de sítio na taxa de falsos positivos (random_fp = TRUE) e na detecção (random_det = TRUE).\nSem limiar: modelos que usam o escore direto (próximos slides).\nComparar com o unmarked: fp_to_unmarked() e a vinheta Coming from unmarked::occuFP."
   },
   {
     "objectID": "slides/03-relatar-e-estender.html#o-limiar-ainda-pesa-mesmo-modelando-os-falsos-positivos",
@@ -47,6 +47,27 @@
     "title": "Relatar e estender",
     "section": "O limiar ainda pesa, mesmo modelando os falsos positivos",
     "text": "O limiar ainda pesa, mesmo modelando os falsos positivos\n\n\nKatsis et al. (2025), Sci. Rep., Fig. 3, CC BY 4.0. Em cima, sem verificação; embaixo, com os 10 arquivos de maior escore de cada sítio verificados. Tracejado: ocupação da amostra.\n\n\nOs autores apontam a sensibilidade ao limiar como o principal limite prático dos modelos de falsos positivos. Ligar à Aula 2: fp_threshold_sweep() no crywolf mostra essa curva para os seus dados."
+  },
+  {
+    "objectID": "slides/03-relatar-e-estender.html#sem-limiar-o-escore-como-mistura",
+    "href": "slides/03-relatar-e-estender.html#sem-limiar-o-escore-como-mistura",
+    "title": "Relatar e estender",
+    "section": "Sem limiar: o escore como mistura",
+    "text": "Sem limiar: o escore como mistura\n\n\nRhinehart, Turek & Kitzes (2022), Methods Ecol. Evol., Fig. 1, CC BY 4.0. No logito, os escores formam duas normais: arquivos com e sem a espécie. (a) A sobreposição mede a qualidade do classificador; (b) ocupação e taxa de canto mudam o tamanho da componente de cima.\n\n\nÉ a mesma figura mental do “Verdadeiros e falsos se sobrepõem” da Aula 1, mas aqui o modelo de ocupação ajusta a mistura direto, sem limiar."
+  },
+  {
+    "objectID": "slides/03-relatar-e-estender.html#sem-limiar-classificar-e-ocupar-juntos",
+    "href": "slides/03-relatar-e-estender.html#sem-limiar-classificar-e-ocupar-juntos",
+    "title": "Relatar e estender",
+    "section": "Sem limiar: classificar e ocupar juntos",
+    "text": "Sem limiar: classificar e ocupar juntos\n\n\nOgawa et al. (2025), Ecology, Fig. 1a, CC BY 4.0. Linhas: limiar ou probabilidade de ser verdadeiro em função do escore; colunas: detecção perfeita ou imperfeita.\n\n\nA linha de baixo é a calibração da Aula 1 dentro do modelo de ocupação. O sheepdog faz isso em dois passos (calibrar, depois sortear históricos); o modelo de Ogawa faz num só."
+  },
+  {
+    "objectID": "slides/03-relatar-e-estender.html#mapas-diferentes-auc-parecido",
+    "href": "slides/03-relatar-e-estender.html#mapas-diferentes-auc-parecido",
+    "title": "Relatar e estender",
+    "section": "Mapas diferentes, AUC parecido",
+    "text": "Mapas diferentes, AUC parecido\n\n\nOgawa et al. (2025), Ecology, Fig. 3, CC BY 4.0. Média (em cima) e desvio padrão (embaixo) da probabilidade de ocupação da cotovia (Alauda arvensis) nos quatro modelos.\n\n\nOs autores notam que os mapas mudaram entre os modelos, enquanto o AUC ficou parecido; por isso recomendam checar o ajuste antes das métricas de discriminação. Liga com o “Antes de interpretar” da Aula 2."
   },
   {
     "objectID": "slides/03-relatar-e-estender.html#clínica-o-seu-desenho",
