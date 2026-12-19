@@ -53,3 +53,11 @@
 - `data-raw/05_zenodo_deposito.R` (zen4R 0.10.6): criou o rascunho 25403124 com DOI
   reservado 10.5281/zenodo.25403124 (não publicado); id em
   `data-raw/zenodo-deposito.txt`. Rodar de novo sobe os zips que faltam.
+
+## 2026-12-19 00:20 America/Campo_Grande — Prática 10: matrizes de comunidade
+
+- `praticas/10-matrizes-de-comunidade.qmd`: calibração com brms →
+  `history_draws()` → `community_matrices_draws()` → PCoA por sorteio com
+  Procrustes; rota do crywolf (`fp_occu_ms_dyn()`, `fp_state_draws()`) como
+  nota. Testada na trilha "exemplo" do sheepdog. Dia 2: a prática 10 ocupa
+  16:15–17:00, e a clínica junta-se ao encerramento.

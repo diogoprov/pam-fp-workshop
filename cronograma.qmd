@@ -33,8 +33,8 @@ curso** (o [recorte do AnuraSet](dados.qmd) no dia 1 e o curiango no dia 2).
 | 13:30–15:00 | Prática 8 | Modelar a taxa de falsos positivos, comparar por LOO, efeitos e predição | `fp_occu(fp = ~ ...)`, `loo()`, `fp_effects()`, `predict()` |
 | 15:00–15:15 | Café | | |
 | 15:15–16:15 | Prática 9 | Fechar o ciclo: onde validar na próxima rodada, quanto verificar, que limiar usar | `fp_review_priority()`, `sheepdog::select_directed()`, `fp_verification_curve()`, `fp_threshold_sweep()`, `fp_calibrate_fit()` |
-| 16:15–17:00 | Clínica | Dados de cada um; como relatar a análise | vinheta *Reporting a crywolf analysis* |
-| 17:00–17:30 | Encerramento | Mapa das extensões: multiespécies, dinâmico, Royle-Nichols, detecções em sequência | |
+| 16:15–17:00 | Prática 10 | Matrizes de comunidade com a incerteza da calibração: uma matriz por sorteio do posterior; ordenação por sorteio | `fit_calibration(engine = "brms")`, `history_draws()`, `community_matrices_draws()`; vinheta *From detections to community analyses* |
+| 17:00–17:30 | Clínica e encerramento | Dados de cada um; como relatar a análise; mapa das extensões: multiespécies, dinâmico, Royle-Nichols | vinheta *Reporting a crywolf analysis* |
 
 ## Versão de 1 dia
 

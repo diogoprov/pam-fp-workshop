@@ -62,6 +62,8 @@ website:
             text: "8. Taxa de FP, LOO e predição"
           - href: praticas/09-fechar-o-ciclo.qmd
             text: "9. Fechar o ciclo"
+          - href: praticas/10-matrizes-de-comunidade.qmd
+            text: "10. Matrizes de comunidade"
     right:
       - icon: github
         href: https://github.com/diogoprov/pam-fp-workshop

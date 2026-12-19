@@ -19,3 +19,4 @@ sheepdog, sem áudio, para quem estiver sem internet). A ordem segue o
 | [7](07-convergencia-e-checagens.qmd) | Convergência e checagens preditivas | crywolf |
 | [8](08-taxa-fp-loo-predicao.qmd) | Modelar a taxa de falsos positivos; LOO; predição | crywolf |
 | [9](09-fechar-o-ciclo.qmd) | Segunda rodada dirigida, quanto verificar, limiar | crywolf + sheepdog |
+| [10](10-matrizes-de-comunidade.qmd) | Matrizes de comunidade com a incerteza da calibração | sheepdog (+ crywolf) |

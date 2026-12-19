@@ -1,0 +1,196 @@
+---
+title: "Prática 10: matrizes de comunidade com a incerteza da calibração"
+subtitle: "Dia 2 · 16:15–17:00 · sheepdog (+ crywolf)"
+execute:
+  eval: false
+---
+
+## Objetivo
+
+Chegar às matrizes de comunidade (sítio × mês × espécie) que entram em
+ordenações e modelos de comunidade, **levando junto a incerteza da
+calibração**. Em vez de uma matriz, uma matriz por sorteio do posterior da
+calibração, resumida por média e intervalo.
+
+**Funções:** `fit_calibration(engine = "brms")`, `calibration_prior()`,
+`cell_status()`, `suggest_core_species()`, `score_detections()`,
+`history_draws()`, `community_matrices()`, `community_matrices_draws()`.
+**Vinhetas:** [*Bayesian calibration with brms*](https://provetelab.org/sheepdog/articles/bayesian-calibration.html),
+[*From detections to community analyses*](https://provetelab.org/sheepdog/articles/community-matrices.html),
+[*Choosing a route*](https://provetelab.org/sheepdog/articles/choosing-a-route.html).
+
+```{r}
+library(sheepdog)
+library(dplyr)
+library(ggplot2)
+
+dir_birdnet <- "anuraset-curso/birdnet"   # ⚙️ ou a pasta dos seus dados
+det <- read_selection_tables(dir_birdnet)
+arquivos <- list.files("validacao", "validation_by_clip\\.csv$",
+                       recursive = TRUE, full.names = TRUE)
+val <- read_validations(arquivos)
+# trilha "exemplo":
+# ex  <- system.file("extdata", "example", package = "sheepdog")
+# det <- read_selection_tables(file.path(ex, "birdnet"))
+# val <- read_validations(list.files(file.path(ex, "validation"), full.names = TRUE))
+```
+
+## 1. Duas rotas até a comunidade
+
+| Rota | Do que parte | O que entrega | Quando usar |
+|---|---|---|---|
+| **Históricos calibrados** (esta prática) | calibração dos escores (sheepdog) | frequência de noites com detecção confiável por sítio × mês × espécie | muitas espécies, poucos sítios; descrição e ordenação |
+| **Ocupação multiespécies** | modelo com falsos positivos (crywolf) | probabilidade de ocupação por sítio × estação × espécie | muitos sítios, validação aleatória; inferência sobre ocupação |
+
+O AnuraSet tem 4 sítios, então aqui vamos pela primeira rota. A segunda está
+no fim da página.
+
+## 2. Calibração bayesiana
+
+A calibração da prática 4 usou `lme4` e dá uma única curva por sítio e
+espécie. Com `brms`, cada sorteio do posterior é uma curva possível, e essa
+incerteza pode seguir até as matrizes.
+
+O `brms` exige que a priori seja declarada. `calibration_prior()` monta uma
+priori fracamente informativa centrada na hipótese de que o escore já está
+calibrado (P(TP) = escore); os dados mostram o quanto o classificador se
+afasta disso.
+
+```{r}
+f <- calibration_models(uncorrelated = TRUE)$m5_species_x_site_uncorrelated
+priori <- calibration_prior(f, val)
+priori
+
+fit_b <- fit_calibration(val, f, engine = "brms", prior = priori,
+                         chains = 4, cores = 4, iter = 2000,
+                         control = list(adapt_delta = 0.95),
+                         refresh = 0, silent = 2, backend = "cmdstanr",
+                         seed = 2026)
+calibration_diagnostics(fit_b)   # R-hat, ESS e divergências antes de seguir
+plot_calibration(fit_b, val)
+```
+
+No exemplo do sheepdog, o ajuste levou menos de 1 minuto num MacBook Pro M5.
+
+## 3. Quais espécies entram
+
+Uma matriz de comunidade só é tão boa quanto a regra de entrada. Uma célula
+sítio × espécie cuja curva nunca chega a `p_min`, ou com poucos clipes
+revisados, não sustenta detecções confiáveis.
+
+```{r}
+status <- cell_status(fit_b, val, p_min = 0.95, min_n = 15)
+status |>
+  select(species, site, status) |>
+  tidyr::pivot_wider(names_from = site, values_from = status)
+
+nucleo <- suggest_core_species(status)
+nucleo
+```
+
+## 4. Uma matriz por sorteio
+
+```{r}
+pontuadas <- score_detections(det, fit_b, p_min = 0.95)
+
+# um histórico noturno por sorteio do posterior da calibração
+hd <- history_draws(fit_b, pontuadas, p_min = 0.95, n_draws = 200)
+
+# as matrizes de cada sorteio, resumidas por média e intervalo de 90%
+md <- community_matrices_draws(hd, nucleo, k_min = 2, min_nights_month = 5)
+md$summary
+```
+
+- `k_min = 2`: uma noite só conta com pelo menos 2 detecções confiáveis.
+  Regras mais estritas tiram falsos positivos e também detecções verdadeiras
+  de espécies raras.
+- `min_nights_month = 5`: células sítio × mês com menos noites gravadas saem
+  da matriz (a frequência ficaria instável).
+
+Em quais células a calibração pesa?
+
+```{r}
+md$summary |>
+  mutate(largura = frequency_upper - frequency_lower) |>
+  arrange(desc(largura)) |>
+  head(10)
+
+ggplot(md$summary, aes(month, frequency_mean, colour = site, group = site)) +
+  geom_pointrange(aes(ymin = frequency_lower, ymax = frequency_upper),
+                  position = position_dodge(width = 0.5)) +
+  facet_wrap(~ species) +
+  labs(x = "Mês", y = "Frequência de noites com detecção (média e IC 90%)",
+       colour = "Sítio") +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 90, vjust = 0.5))
+```
+
+Compare com a matriz de um único histórico (a da prática 5):
+
+```{r}
+unica <- community_matrices(detection_history(pontuadas, p_min = 0.95),
+                            nucleo, k_min = 2, min_nights_month = 5)
+unica$frequency
+```
+
+## 5. A incerteza chega à ordenação
+
+`md$draws` tem a frequência de cada célula em cada sorteio. Repetir a
+ordenação em cada sorteio mostra quanto as posições das amostras dependem da
+calibração. Aqui, uma PCoA de Bray-Curtis por sorteio, alinhada à da média
+por Procrustes:
+
+```{r}
+para_matriz <- function(d) {
+  m <- d |>
+    tidyr::pivot_wider(names_from = species, values_from = frequency) |>
+    arrange(site, month)
+  x <- as.matrix(m[, nucleo])
+  rownames(x) <- paste(m$site, m$month)
+  x[rowSums(x) > 0, , drop = FALSE]   # Bray-Curtis não aceita amostras vazias
+}
+
+media <- md$summary |>
+  transmute(site, month, species, frequency = frequency_mean) |>
+  para_matriz()
+ref <- cmdscale(vegan::vegdist(media, "bray"), k = 2)
+
+sorteios <- sample(unique(md$draws$draw), 30)   # ⚙️ 30 sorteios
+nuvem <- purrr::map(sorteios, \(s) {
+  x <- md$draws |> filter(draw == s) |> select(-draw) |> para_matriz()
+  x <- x[intersect(rownames(x), rownames(ref)), , drop = FALSE]
+  pc <- cmdscale(vegan::vegdist(x, "bray"), k = 2)
+  al <- vegan::procrustes(ref[rownames(pc), ], pc)$Yrot
+  tibble(amostra = rownames(pc), eixo1 = al[, 1], eixo2 = al[, 2])
+}) |>
+  purrr::list_rbind()
+
+ggplot(nuvem, aes(eixo1, eixo2)) +
+  geom_point(alpha = 0.15, colour = "grey40") +
+  geom_point(data = tibble(amostra = rownames(ref), eixo1 = ref[, 1],
+                           eixo2 = ref[, 2]), colour = "#C2185B", size = 2) +
+  labs(x = "PCoA 1", y = "PCoA 2",
+       caption = "Rosa: matriz média. Cinza: 30 sorteios da calibração.") +
+  theme_minimal()
+```
+
+::: {.callout-note}
+## A outra rota: ocupação multiespécies no crywolf
+Com mais sítios e validação aleatória, `export_occupancy_data()` leva tudo ao
+crywolf, onde `fp_occu_ms_dyn()` (experimental) ajusta várias espécies em
+várias estações com o mesmo modelo de observação com falsos positivos.
+`fp_sites()` dá a ocupação por sítio × estação × espécie, e
+`fp_state_draws()` passa os estados de ocupação, sorteio a sorteio, a um
+modelo conjunto de distribuição de espécies (GLLVM, Hmsc). Veja a vinheta
+[*Multispecies*](https://provetelab.org/crywolf/articles/multispecies.html)
+do crywolf.
+:::
+
+## Para discutir
+
+1. Que células da matriz mudam entre sorteios? O que elas têm em comum
+   (escores perto do limiar, poucos clipes revisados)?
+2. A ordenação muda de forma qualitativa entre sorteios, ou só desloca as
+   amostras um pouco?
+3. No seu estudo, a frequência de noites com detecção basta, ou você precisa
+   de ocupação?
