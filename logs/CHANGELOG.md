@@ -77,3 +77,7 @@
 
 - `praticas/10-matrizes-de-comunidade.qmd`: nova seção 6 (núcleo vazio e núcleo com `min_n = 5` no El Silencio).
 - `data-raw/elsilencio/README.md`: título e uso no curso atualizados.
+
+## 2026-12-19 11:00 America/Campo_Grande — Citação do preprint na prática 8
+
+- `praticas/08-taxa-fp-loo-predicao.qmd`: placeholder trocado pelo DOI do bioRxiv (10.64898/2026.12.11.773427, conferido no Crossref); números antigos da simulação trocados pela síntese do resumo do preprint.

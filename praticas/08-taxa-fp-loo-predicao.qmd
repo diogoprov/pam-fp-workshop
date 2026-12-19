@@ -30,10 +30,14 @@ library(ggplot2)
 Se os falsos positivos ficam mais comuns justamente onde a covariável de
 ocupação é alta (chuva, vento, coro de outras espécies), um modelo de taxa
 constante atribui esses falsos positivos à ocupação. O declive sai
-enviesado, e **verificar mais não resolve**: no estudo de simulação de
-Provete et al. (preprint no bioRxiv, [CITAR: DOI do preprint]), a cobertura do declive ficou entre 0,00 e
-0,20 mesmo com 90% dos sítios verificados. Pôr a covariável de ocupação na
-taxa de falsos positivos reduziu o viés em 34 a 62%.
+enviesado, e **verificar mais não resolve**. No estudo de simulação de
+Provete et al. (2026, preprint no bioRxiv,
+[doi:10.64898/2026.12.11.773427](https://doi.org/10.64898/2026.12.11.773427)),
+quando os falsos positivos acompanham de perto o gradiente, o modelo de taxa
+constante atenua ou inverte a relação, com intervalos estreitos que raramente
+contêm o valor verdadeiro, mesmo com até 90% dos sítios verificados. Modelar a
+taxa de falsos positivos com a covariável de ocupação recupera parte da
+calibração; com o gradiente que causa a confusão, recupera toda.
 
 $$
 \text{logit}(p_{10,i}) = (\alpha_1 - \text{fp\_gap}) + \gamma_1\,\text{temp}_i + \gamma_2\,\text{rh}_i + \gamma_3\,\text{moon}_i
