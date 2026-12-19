@@ -144,9 +144,9 @@ caminhos sem escrever nada e mostra quantos clipes sairiam. Ajuste
 extract_validation_clips(dir_birdnet, "validacao/rodada1",
                          sampling_mode = "random_detections",
                          occasion_unit = "file", threshold = limiar,
-                         n_top = 1, target_total = 5, seed = 2026,
+                         n_top = 1, target_total = 3, seed = 2026,
                          simulate = TRUE) |>
-  nrow()
+  nrow()   # no recorte do AnuraSet: 82 clipes (5 dariam 146)
 ```
 
 Se tudo estiver certo, rode de novo com `simulate = FALSE`. A função escreve
@@ -156,7 +156,7 @@ Se tudo estiver certo, rode de novo com `simulate = FALSE`. A função escreve
 extract_validation_clips(dir_birdnet, "validacao/rodada1",
                          sampling_mode = "random_detections",
                          occasion_unit = "file", threshold = limiar,
-                         n_top = 1, target_total = 5, seed = 2026,
+                         n_top = 1, target_total = 3, seed = 2026,
                          make_zip = FALSE,
                          classifier = "AnuraSet 4 spp., BirdNET-Analyzer 3.0.0")
 list.files("validacao/rodada1", recursive = TRUE) |> head()

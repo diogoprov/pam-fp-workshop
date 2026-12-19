@@ -146,11 +146,9 @@ det_v |>
 Sobreponha a curva verdadeira (pontos) à estimada (linha) de cada espécie:
 
 ```{r}
-# score_detections() usa o código da pasta de cada espécie (ex.: "phy_cuv");
-# o gabarito usa o código do AnuraSet (ex.: "PHYCUV")
-codigos <- tibble(species = c("phy_cuv", "den_min", "lep_lat", "boa_fab"),
-                  code    = c("PHYCUV", "DENMIN", "LEPLAT", "BOAFAB"))
-estimada <- inner_join(pontuadas, codigos, by = "species")
+# no recorte do curso, a pasta de cada espécie é o código do AnuraSet
+# (ex.: "PHYCUV"), o mesmo do gabarito
+estimada <- mutate(pontuadas, code = species)
 
 ggplot() +
   stat_summary_bin(data = det_v, aes(confidence, tp), fun = mean,

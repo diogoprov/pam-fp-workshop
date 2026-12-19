@@ -61,3 +61,14 @@
   Procrustes; rota do crywolf (`fp_occu_ms_dyn()`, `fp_state_draws()`) como
   nota. Testada na trilha "exemplo" do sheepdog. Dia 2: a prática 10 ocupa
   16:15–17:00, e a clínica junta-se ao encerramento.
+
+## 2026-12-19 00:40 America/Campo_Grande — Classificador, análise, pacote e teste da trilha do curso
+
+- `02`: classificador treinado (early stopping na época 10, pesos da época 5;
+  val_AUPRC 0,88, otimista). `03`: 9.534 predições (≥ 0,1) nos 4 sítios.
+- `04`: 4 zips por sítio (350–748 MB) e o comum (75 MB); log em `logs/04_empacotar.log`.
+- Trilha do curso testada a partir dos zips descompactados: práticas 1, 2, 4 e 5
+  rodam. Na 3, a comparação com o gabarito roda; para a 4 e a 5, os vereditos do
+  teste vieram do gabarito (só para o teste). `target_total = 3` dá 82 clipes por
+  pessoa. A pasta de espécie é o código do AnuraSet; a tabela de correspondência
+  da prática 4 saiu.
