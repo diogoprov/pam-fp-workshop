@@ -1,0 +1,247 @@
+[
+  {
+    "objectID": "slides/02-ocupacao-com-falsos-positivos.html#onde-paramos",
+    "href": "slides/02-ocupacao-com-falsos-positivos.html#onde-paramos",
+    "title": "Ocupação com falsos positivos",
+    "section": "Onde paramos",
+    "text": "Onde paramos\n\nDia 1: detecções do BirdNET, uma amostra validada, escores calibrados, históricos de detecção exportados pelo sheepdog.\nHoje: um modelo que usa a parte validada para estimar a ocupação sem supor zero falsos positivos."
+  },
+  {
+    "objectID": "slides/02-ocupacao-com-falsos-positivos.html#o-modelo-de-múltiplos-métodos",
+    "href": "slides/02-ocupacao-com-falsos-positivos.html#o-modelo-de-múltiplos-métodos",
+    "title": "Ocupação com falsos positivos",
+    "section": "O modelo de múltiplos métodos",
+    "text": "O modelo de múltiplos métodos\nEstado latente e método automático:\n\nz_i \\sim \\text{Bernoulli}(\\psi_i), \\qquad \\text{logit}(\\psi_i) = \\mathbf{X}_i \\boldsymbol{\\beta}\n\n\ny^{\\text{aut}}_{ik} \\sim \\text{Bernoulli}\\big(z_i\\, p_{11,ik} + (1 - z_i)\\, p_{10,i}\\big)\n\n\np_{11}: detectar a espécie quando ela está presente.\np_{10}: “detectar” a espécie num sítio desocupado (falso positivo)."
+  },
+  {
+    "objectID": "slides/02-ocupacao-com-falsos-positivos.html#o-método-verificado",
+    "href": "slides/02-ocupacao-com-falsos-positivos.html#o-método-verificado",
+    "title": "Ocupação com falsos positivos",
+    "section": "O método verificado",
+    "text": "O método verificado\n\ny^{\\text{ver}}_{im} \\sim \\text{Bernoulli}(z_i\\, r_{11})\n\n\nO especialista não comete falsos positivos: num sítio vazio, a detecção verificada é sempre 0.\nÉ isso que separa p_{11} de p_{10}. Sem verificação, p_{10} só é identificado pelas prioris."
+  },
+  {
+    "objectID": "slides/02-ocupacao-com-falsos-positivos.html#por-que-fp_gap",
+    "href": "slides/02-ocupacao-com-falsos-positivos.html#por-que-fp_gap",
+    "title": "Ocupação com falsos positivos",
+    "section": "Por que fp_gap",
+    "text": "Por que fp_gap\n\n\\text{logit}(p_{10,i}) = (\\alpha_1 - \\text{fp\\_gap}) + \\mathbf{X}^{fp}_i \\boldsymbol{\\gamma}\n\n\nSem restrição, o modelo pode trocar os rótulos: “ocupado” com p_{11} baixo e “vazio” com p_{10} alto descrevem os mesmos dados.\nfp_gap &gt; 0 mantém p_{11} &gt; p_{10} na referência (covariáveis em 0) e resolve a troca."
+  },
+  {
+    "objectID": "slides/02-ocupacao-com-falsos-positivos.html#no-crywolf",
+    "href": "slides/02-ocupacao-com-falsos-positivos.html#no-crywolf",
+    "title": "Ocupação com falsos positivos",
+    "section": "No crywolf",
+    "text": "No crywolf\nlibrary(crywolf)\nx &lt;- fp_read_sheepdog(\"export_sheepdog\", species = \"phy_cuv\")\nauto &lt;- fp_aggregate(x$occasions, x$detections, threshold = 0.5,\n                     by = c(\"site\", \"occasion_id\"), validation = x$validation)\ndados &lt;- fp_data(auto, x$sites)\nm0 &lt;- fp_occu(dados, occ = ~ x, fp = ~ 1)   # taxa constante\nm1 &lt;- fp_occu(dados, occ = ~ x, fp = ~ x)   # FP acompanha o gradiente\nsummary(m1)\nfp_ppc(m1)\nloo::loo_compare(loo(m0), loo(m1))\n\nPrioris explícitas em fp_priors().\nlog_lik por sítio: o LOO deixa um sítio de fora por vez."
+  },
+  {
+    "objectID": "slides/02-ocupacao-com-falsos-positivos.html#antes-de-interpretar",
+    "href": "slides/02-ocupacao-com-falsos-positivos.html#antes-de-interpretar",
+    "title": "Ocupação com falsos positivos",
+    "section": "Antes de interpretar",
+    "text": "Antes de interpretar\n\nConvergência: R-hat ≤ 1,01, ESS suficiente, nenhuma divergência.\nAdequação: checagem preditiva posterior (fp_ppc()).\nPrioris: checagem preditiva a priori (fp_prior_predictive()).\n\nSó depois disso olhamos para \\boldsymbol{\\beta}."
+  },
+  {
+    "objectID": "slides/02-ocupacao-com-falsos-positivos.html#o-que-a-verificação-resolve-e-o-que-não-resolve",
+    "href": "slides/02-ocupacao-com-falsos-positivos.html#o-que-a-verificação-resolve-e-o-que-não-resolve",
+    "title": "Ocupação com falsos positivos",
+    "section": "O que a verificação resolve, e o que não resolve",
+    "text": "O que a verificação resolve, e o que não resolve\n\nResolve: falsos positivos homogêneos entre sítios.\nNão resolve sozinha: falsos positivos que acompanham o gradiente de ocupação. Mais verificação não tira o viés.\nAjuda: fp = ~ x mais um correlato medido da fonte da confusão (Provete et al., em preparação)."
+  },
+  {
+    "objectID": "slides/02-ocupacao-com-falsos-positivos.html#fechar-o-ciclo",
+    "href": "slides/02-ocupacao-com-falsos-positivos.html#fechar-o-ciclo",
+    "title": "Ocupação com falsos positivos",
+    "section": "Fechar o ciclo",
+    "text": "Fechar o ciclo\nunidades &lt;- fp_review_priority(m1, species_code = \"phy_cuv\",\n                               validation = x$validation)\n# no sheepdog: sorteia a segunda rodada onde a incerteza é maior\nsel &lt;- sheepdog::select_directed(pred, unidades, n_units = 10, threshold = 0.5)\n\nfp_verification_curve(): quanto verificar.\nfp_threshold_sweep(): que limiar do classificador usar.\nfp_calibrate_fit(): o desenho real recupera os parâmetros?"
+  },
+  {
+    "objectID": "slides/02-ocupacao-com-falsos-positivos.html#referências",
+    "href": "slides/02-ocupacao-com-falsos-positivos.html#referências",
+    "title": "Ocupação com falsos positivos",
+    "section": "Referências",
+    "text": "Referências\n\nChambert, T., Miller, D. A. W., & Nichols, J. D. (2015). Ecology, 96, 332–339. doi:10.1890/14-1507.1\nMiller, D. A. et al. (2011). Ecology, 92, 1422–1428. doi:10.1890/10-1396.1"
+  },
+  {
+    "objectID": "preparacao.html",
+    "href": "preparacao.html",
+    "title": "Preparação",
+    "section": "",
+    "text": "Faça estes passos até uma semana antes do curso. Compilar o CmdStan leva de 10 a 20 minutos e é o passo que mais falha, sobretudo no Windows. Ele não pode ficar para o primeiro dia."
+  },
+  {
+    "objectID": "preparacao.html#r-e-ferramentas-de-compilação",
+    "href": "preparacao.html#r-e-ferramentas-de-compilação",
+    "title": "Preparação",
+    "section": "1. R e ferramentas de compilação",
+    "text": "1. R e ferramentas de compilação\n\nR ≥ 4.2 e, de preferência, RStudio ou Positron.\nWindows: Rtools da mesma versão do seu R.\nmacOS: as ferramentas de linha de comando do Xcode (xcode-select --install no Terminal).\nLinux: g++ e make."
+  },
+  {
+    "objectID": "preparacao.html#pacotes",
+    "href": "preparacao.html#pacotes",
+    "title": "Preparação",
+    "section": "2. Pacotes",
+    "text": "2. Pacotes\n# sheepdog, do CRAN\ninstall.packages(\"sheepdog\")\n\n# crywolf e cmdstanr, do R-universe\ninstall.packages(\"crywolf\", repos = c(\"https://diogoprov.r-universe.dev\",\n                                      \"https://stan-dev.r-universe.dev\",\n                                      getOption(\"repos\")))\n\n# CmdStan (uma vez; o crywolf exige a versão 2.40 ou mais nova)\ncmdstanr::install_cmdstan()"
+  },
+  {
+    "objectID": "preparacao.html#checagem",
+    "href": "preparacao.html#checagem",
+    "title": "Preparação",
+    "section": "3. Checagem",
+    "text": "3. Checagem\nBaixe e rode checar_instalacao.R:\nsource(\"checar_instalacao.R\")\nO script confere as versões, compila o modelo do crywolf e ajusta um modelo pequeno com dados simulados. Ele termina com ✅ Tudo pronto. Se parar num ❌, mande a saída completa para os instrutores."
+  },
+  {
+    "objectID": "preparacao.html#dados",
+    "href": "preparacao.html#dados",
+    "title": "Preparação",
+    "section": "4. Dados",
+    "text": "4. Dados\nSe você tem dados próprios, traga:\n\nas tabelas de seleção do BirdNET de todo o estudo;\no áudio de 2 a 5 sítios, para a prática de escuta;\numa tabela de sítios com coordenadas e covariáveis.\n\nSe não tem, baixe o pacote de dados do curso antes de viajar.\nTraga fones de ouvido: a prática de escuta não funciona com caixa de som."
+  },
+  {
+    "objectID": "preparacao.html#formulário",
+    "href": "preparacao.html#formulário",
+    "title": "Preparação",
+    "section": "5. Formulário",
+    "text": "5. Formulário\nResponda o formulário de inscrição sobre os seus dados (espécies, número de sítios e gravadores, versão do BirdNET, covariáveis). Ele ajuda a montar as duplas e a clínica do dia 2. [A DEFINIR: link do formulário]"
+  },
+  {
+    "objectID": "index.html",
+    "href": "index.html",
+    "title": "Falsos positivos em monitoramento acústico passivo",
+    "section": "",
+    "text": "Mini-curso prático de 2 dias (ou 1 dia) para quem já faz monitoramento acústico passivo (PAM) e já roda o BirdNET. O curso segue um pipeline completo:\nCada participante sai com o pipeline rodado nos próprios dados ou num conjunto público equivalente, o recorte do AnuraSet."
+  },
+  {
+    "objectID": "index.html#público",
+    "href": "index.html#público",
+    "title": "Falsos positivos em monitoramento acústico passivo",
+    "section": "Público",
+    "text": "Público\n\nExperiência com PAM e com a saída do BirdNET, seja do modelo pré-treinado ou de um classificador customizado.\nR básico, no estilo tidyverse.\nIdealmente, dados próprios: tabelas de seleção do BirdNET, áudio de alguns sítios e uma tabela de sítios com covariáveis.\n\nNão é um curso de introdução à bioacústica nem ao R."
+  },
+  {
+    "objectID": "index.html#pacotes",
+    "href": "index.html#pacotes",
+    "title": "Falsos positivos em monitoramento acústico passivo",
+    "section": "Pacotes",
+    "text": "Pacotes\n\n\n\nPacote\nO que faz\nInstalação\n\n\n\n\nsheepdog\nAmostragem, validação e calibração de detecções do BirdNET\nCRAN\n\n\ncrywolf\nModelos bayesianos de ocupação com falsos positivos, em Stan via cmdstanr\nR-universe\n\n\n\nVeja a preparação antes do curso: o CmdStan precisa estar instalado e testado."
+  },
+  {
+    "objectID": "index.html#instrutores",
+    "href": "index.html#instrutores",
+    "title": "Falsos positivos em monitoramento acústico passivo",
+    "section": "Instrutores",
+    "text": "Instrutores\nDiogo B. Provete. [A DEFINIR: afiliação e demais instrutores]"
+  },
+  {
+    "objectID": "cronograma.html",
+    "href": "cronograma.html",
+    "title": "Cronograma",
+    "section": "",
+    "text": "Toda prática tem duas trilhas com o mesmo código: seus dados e dados do curso (o recorte do AnuraSet no dia 1 e o curiango no dia 2)."
+  },
+  {
+    "objectID": "cronograma.html#dia-1-sheepdog-da-saída-do-birdnet-a-detecções-validadas-e-calibradas",
+    "href": "cronograma.html#dia-1-sheepdog-da-saída-do-birdnet-a-detecções-validadas-e-calibradas",
+    "title": "Cronograma",
+    "section": "Dia 1: sheepdog, da saída do BirdNET a detecções validadas e calibradas",
+    "text": "Dia 1: sheepdog, da saída do BirdNET a detecções validadas e calibradas\n\n\n\nHorário\nBloco\nConteúdo\nFunções e vinhetas\n\n\n\n\n08:30–09:00\nAbertura\nRodada rápida: espécie, desenho e o problema que cada participante quer resolver\n\n\n\n09:00–09:45\nAula 1\nPor que o escore do BirdNET não é probabilidade; precisão e recall; o que falsos positivos fazem com a ocupação\n\n\n\n09:45–10:30\nPrática 1\nLer as saídas do BirdNET e inventariar as gravações\nread_selection_tables(), list_recordings(); vinheta Organising the data\n\n\n10:30–10:45\nCafé\n\n\n\n\n10:45–12:15\nPrática 2\nDesenho da amostra de validação: top-score, ocasião aleatória, gravação aleatória; estratificação; quanto validar\nselect_clips(), extract_validation_clips(), calibration_effort(); vinhetas Choosing a sampling design e How many clips should I validate?\n\n\n12:15–13:30\nAlmoço\n\n\n\n\n13:30–15:00\nPrática 3\nEscuta: 60–100 clipes por pessoa no app do pacote; pares revisam os mesmos 20 clipes. Quem usa o AnuraSet compara o próprio veredito com os rótulos fortes\nrun_app(), read_validations(), reviewer_agreement(), consensus_verdicts()\n\n\n15:00–15:15\nCafé\n\n\n\n\n15:15–16:30\nPrática 4\nCalibração: do escore à probabilidade de detecção verdadeira; diagnósticos; limiares\nfit_calibration(), compare_calibration_models(), calibration_diagnostics(), precision_by_bin(), suggest_thresholds()\n\n\n16:30–17:15\nPrática 5\nHistóricos de detecção noturnos e exportação para o crywolf\ndetection_history(), export_occupancy_data(); vinheta Integration with crywolf\n\n\n17:15–17:30\nFechamento\nO que cada um precisa ter pronto para o dia 2"
+  },
+  {
+    "objectID": "cronograma.html#dia-2-crywolf-ocupação-com-falsos-positivos",
+    "href": "cronograma.html#dia-2-crywolf-ocupação-com-falsos-positivos",
+    "title": "Cronograma",
+    "section": "Dia 2: crywolf, ocupação com falsos positivos",
+    "text": "Dia 2: crywolf, ocupação com falsos positivos\n\n\n\nHorário\nBloco\nConteúdo\nFunções e vinhetas\n\n\n\n\n08:30–09:30\nAula 2\nO modelo de múltiplos métodos e o de confirmação de observações; o papel do fp_gap; o que a verificação resolve e o que não resolve\nvinhetas Introduction to crywolf e The Stan model\n\n\n09:30–10:30\nPrática 6\nLer o export do sheepdog e ajustar o modelo de taxa constante\nfp_read_sheepdog(), fp_data(), fp_occu()\n\n\n10:30–10:45\nCafé\n\n\n\n\n10:45–12:15\nPrática 7\nConvergência e adequação antes de interpretar: R-hat, ESS, divergências, checagem preditiva\nsummary(), fp_ppc(), fp_prior_predictive()\n\n\n12:15–13:30\nAlmoço\nOs ajustes dos participantes rodam durante o almoço\n\n\n\n13:30–15:00\nPrática 8\nModelar a taxa de falsos positivos, comparar por LOO, efeitos e predição\nfp_occu(fp = ~ ...), loo(), fp_effects(), predict()\n\n\n15:00–15:15\nCafé\n\n\n\n\n15:15–16:15\nPrática 9\nFechar o ciclo: onde validar na próxima rodada, quanto verificar, que limiar usar\nfp_review_priority(), sheepdog::select_directed(), fp_verification_curve(), fp_threshold_sweep(), fp_calibrate_fit()\n\n\n16:15–17:00\nClínica\nDados de cada um; como relatar a análise\nvinheta Reporting a crywolf analysis\n\n\n17:00–17:30\nEncerramento\nMapa das extensões: multiespécies, dinâmico, Royle-Nichols, detecções em sequência"
+  },
+  {
+    "objectID": "cronograma.html#versão-de-1-dia",
+    "href": "cronograma.html#versão-de-1-dia",
+    "title": "Cronograma",
+    "section": "Versão de 1 dia",
+    "text": "Versão de 1 dia\nSem escuta ao vivo e sem calibração bayesiana. Pressupõe a instalação conferida antes do curso e usa os dados do curso; dados próprios só para quem chegar com o export do sheepdog pronto.\n\n\n\n\n\n\n\nHorário\nBloco\n\n\n\n\n08:30–09:15\nAula: escore não é probabilidade; falsos positivos e ocupação; o modelo de múltiplos métodos\n\n\n09:15–10:30\nsheepdog: desenhos de amostragem e select_clips(); demonstração do run_app()\n\n\n10:30–10:45\nCafé\n\n\n10:45–12:15\nsheepdog: calibração com os clipes do AnuraSet já validados pelos rótulos fortes; limiares; export_occupancy_data()\n\n\n12:15–13:30\nAlmoço (ajustes rodando)\n\n\n13:30–15:00\ncrywolf: fp_occu() de taxa constante no curiango; convergência e fp_ppc()\n\n\n15:00–15:15\nCafé\n\n\n15:15–16:30\ncrywolf: fp = ~ x, LOO, predição; fp_review_priority() e a segunda rodada\n\n\n16:30–17:00\nDiscussão e mapa das extensões"
+  },
+  {
+    "objectID": "dados.html",
+    "href": "dados.html",
+    "title": "Dados do curso",
+    "section": "",
+    "text": "O curso usa um conjunto de dados para cada etapa, porque nenhum depósito público reúne áudio, saída do BirdNET, validação e desenho de ocupação."
+  },
+  {
+    "objectID": "dados.html#recorte-do-anuraset",
+    "href": "dados.html#recorte-do-anuraset",
+    "title": "Dados do curso",
+    "section": "Recorte do AnuraSet",
+    "text": "Recorte do AnuraSet\nO AnuraSet (Cañas et al. 2023) tem 1.612 gravações de 1 minuto de 4 sítios no Brasil, com rótulos fortes (início e fim de cada canto) para 42 espécies de anuros. Nenhuma dessas espécies está no modelo pré-treinado do BirdNET. Por isso o recorte traz um classificador customizado treinado sobre o BirdNET 3.0.\nEspécies-alvo, escolhidas por aparecerem em mais de um sítio:\n\n\n\nEspécie\nCódigo\n\n\n\n\nPhysalaemus cuvieri\nPHYCUV\n\n\nDendropsophus minutus\nDENMIN\n\n\nLeptodactylus latrans\nLEPLAT\n\n\nBoana faber\nBOAFAB\n\n\n\nComo o recorte foi feito:\n\nAs gravações anotadas de cada sítio foram sorteadas em duas metades disjuntas, treino e curso.\nDa metade de treino saíram janelas de 3 s das quatro espécies e de ruído (incluindo outras espécies de anuros). Com elas foi treinado o classificador customizado no BirdNET-Analyzer 3.0.0.\nO classificador analisou a metade do curso. As tabelas de seleção, o áudio e o gabarito (rótulos fortes das quatro espécies) formam o pacote do curso.\n\nComo o gabarito é conhecido, os participantes podem comparar a própria validação com a do especialista e ver a calibração recuperar a precisão real.\nO AnuraSet tem só 4 sítios: serve para escuta e calibração, não para um modelo de ocupação entre sítios. A ocupação fica com o curiango.\n[A DEFINIR: link do pacote de dados (asset de release), tamanho e contagens finais, depois de rodar os scripts em data-raw/.]"
+  },
+  {
+    "objectID": "dados.html#referências",
+    "href": "dados.html#referências",
+    "title": "Dados do curso",
+    "section": "Referências",
+    "text": "Referências\n\nCañas, J. S., Toro-Gómez, M. P., Sugai, L. S. M., et al. (2023). A dataset for benchmarking Neotropical anuran calls identification in passive acoustic monitoring. Scientific Data, 10, 771. doi:10.1038/s41597-023-02666-2\nPiatti, L. et al. (2026). Depósito de dados e código, Zenodo. doi:10.5281/zenodo.21795898"
+  },
+  {
+    "objectID": "praticas/index.html",
+    "href": "praticas/index.html",
+    "title": "Práticas",
+    "section": "",
+    "text": "Cada prática tem um script com duas trilhas: seus dados e dados do curso. Os scripts estão em construção; a lista abaixo segue o cronograma.\n\n\n\n\n\n\n\n\nPrática\nTema\nPacote\n\n\n\n\n1\nLer as saídas do BirdNET e inventariar as gravações\nsheepdog\n\n\n2\nDesenho da amostra de validação\nsheepdog\n\n\n3\nEscuta e concordância entre revisores\nsheepdog\n\n\n4\nCalibração dos escores e limiares\nsheepdog\n\n\n5\nHistóricos de detecção e exportação para o crywolf\nsheepdog\n\n\n6\nAjuste do modelo de taxa constante\ncrywolf\n\n\n7\nConvergência e checagens preditivas\ncrywolf\n\n\n8\nModelar a taxa de falsos positivos; LOO; predição\ncrywolf\n\n\n9\nSegunda rodada dirigida, quanto verificar, limiar\ncrywolf + sheepdog"
+  },
+  {
+    "objectID": "slides/01-escore-e-falsos-positivos.html#o-problema",
+    "href": "slides/01-escore-e-falsos-positivos.html#o-problema",
+    "title": "Escore, validação e falsos positivos",
+    "section": "O problema",
+    "text": "O problema\n\nO BirdNET devolve, para cada janela de 3 s, um escore entre 0 e 1 por classe.\nCom um limiar, o escore vira detecção/não detecção.\nToda detecção acima do limiar pode ser falsa: outra espécie, ruído, chuva, inseto.\nEm ocupação, uma única detecção falsa num sítio vazio já o marca como ocupado.\n\n\nPerguntar à turma: quantos já validaram detecções? Como escolheram o limiar?"
+  },
+  {
+    "objectID": "slides/01-escore-e-falsos-positivos.html#o-escore-não-é-uma-probabilidade",
+    "href": "slides/01-escore-e-falsos-positivos.html#o-escore-não-é-uma-probabilidade",
+    "title": "Escore, validação e falsos positivos",
+    "section": "O escore não é uma probabilidade",
+    "text": "O escore não é uma probabilidade\n\nO escore é a saída do classificador, não a probabilidade de a detecção estar certa.\nO mesmo escore significa precisões diferentes entre espécies, sítios e classificadores.\nPara virar probabilidade, ele precisa ser calibrado com detecções validadas: regressão logística do veredito (verdadeiro/falso) sobre o escore (Wood & Kahl 2024)."
+  },
+  {
+    "objectID": "slides/01-escore-e-falsos-positivos.html#precisão-e-recall",
+    "href": "slides/01-escore-e-falsos-positivos.html#precisão-e-recall",
+    "title": "Escore, validação e falsos positivos",
+    "section": "Precisão e recall",
+    "text": "Precisão e recall\n\n\n\n\n\n\n\n\n\nEspécie presente no clipe\nAusente\n\n\n\n\nDetecção acima do limiar\nverdadeiro positivo\nfalso positivo\n\n\nAbaixo do limiar\nfalso negativo\nverdadeiro negativo\n\n\n\n\nPrecisão = VP / (VP + FP): das detecções, quantas são reais.\nRecall = VP / (VP + FN): dos cantos, quantos foram detectados.\nSubir o limiar troca recall por precisão. Nenhum limiar zera os falsos positivos sem perder muitos verdadeiros."
+  },
+  {
+    "objectID": "slides/01-escore-e-falsos-positivos.html#o-que-falsos-positivos-fazem-com-a-ocupação",
+    "href": "slides/01-escore-e-falsos-positivos.html#o-que-falsos-positivos-fazem-com-a-ocupação",
+    "title": "Escore, validação e falsos positivos",
+    "section": "O que falsos positivos fazem com a ocupação",
+    "text": "O que falsos positivos fazem com a ocupação\n\nModelos de ocupação padrão supõem zero falsos positivos.\nCom falsos positivos, a ocupação é superestimada.\nPior: se a taxa de falsos positivos acompanha o gradiente ambiental, o efeito da covariável sobre a ocupação fica enviesado.\nExemplo: o classificador confunde a espécie com outra que vive nas áreas mais úmidas. A “ocupação” sobe com a umidade, mesmo sem a espécie responder a ela."
+  },
+  {
+    "objectID": "slides/01-escore-e-falsos-positivos.html#a-saída-dois-métodos",
+    "href": "slides/01-escore-e-falsos-positivos.html#a-saída-dois-métodos",
+    "title": "Escore, validação e falsos positivos",
+    "section": "A saída: dois métodos",
+    "text": "A saída: dois métodos\nDesenho de múltiplos métodos (Miller et al. 2011):\n\nMétodo automático (BirdNET): muitas ocasiões, pode errar nas duas direções.\nMétodo verificado (especialista ouve o clipe): poucas ocasiões, sem falsos positivos.\nO modelo usa a parte verificada para separar a detecção verdadeira (p₁₁) da falsa (p₁₀).\n\nVariante: confirmação de observações (Chambert et al. 2015), em que parte das próprias detecções automáticas é conferida."
+  },
+  {
+    "objectID": "slides/01-escore-e-falsos-positivos.html#verificar-mais-nem-sempre-basta",
+    "href": "slides/01-escore-e-falsos-positivos.html#verificar-mais-nem-sempre-basta",
+    "title": "Escore, validação e falsos positivos",
+    "section": "Verificar mais nem sempre basta",
+    "text": "Verificar mais nem sempre basta\nResultados de simulação (Provete et al., em preparação):\n\nFalsos positivos homogêneos: o modelo de taxa constante é calibrado.\nFalsos positivos que acompanham o gradiente: a cobertura do declive cai a 0,08–0,20 (p₁₀ = 0,05), e verificar até 90% dos sítios não resolve.\nPôr a covariável de ocupação no submodelo de falsos positivos (fp = ~ x) reduz o viés em 34–62%; pôr um correlato medido da confusão ajuda mais.\n\nMoral: o desenho da validação e a estrutura do modelo importam mais que a quantidade de clipes."
+  },
+  {
+    "objectID": "slides/01-escore-e-falsos-positivos.html#o-pipeline-do-curso",
+    "href": "slides/01-escore-e-falsos-positivos.html#o-pipeline-do-curso",
+    "title": "Escore, validação e falsos positivos",
+    "section": "O pipeline do curso",
+    "text": "O pipeline do curso\n\nsheepdog: amostrar clipes → validar → calibrar → históricos de detecção.\ncrywolf: ocupação com falsos positivos → onde validar na próxima rodada.\nVolta ao sheepdog: select_directed() sorteia a segunda rodada.\n\nlibrary(sheepdog)\ndet &lt;- read_selection_tables(\"dados/birdnet\")\nclipes &lt;- select_clips(det, sampling_mode = \"random_detections\")"
+  },
+  {
+    "objectID": "slides/01-escore-e-falsos-positivos.html#referências",
+    "href": "slides/01-escore-e-falsos-positivos.html#referências",
+    "title": "Escore, validação e falsos positivos",
+    "section": "Referências",
+    "text": "Referências\n\nCañas, J. S. et al. (2023). A dataset for benchmarking Neotropical anuran calls identification in passive acoustic monitoring. Scientific Data, 10,\n\ndoi:10.1038/s41597-023-02666-2\n\nChambert, T., Miller, D. A. W., & Nichols, J. D. (2015). Modeling false positive detections in species occurrence data under different study designs. Ecology, 96, 332–339. doi:10.1890/14-1507.1\nMiller, D. A. et al. (2011). Improving occupancy estimation when two types of observational error occur: non-detection and species misidentification. Ecology, 92, 1422–1428. doi:10.1890/10-1396.1\nWood, C. M., & Kahl, S. (2024). Guidelines for appropriate use of BirdNET scores and other detector outputs. Journal of Ornithology, 165, 777–782. doi:10.1007/s10336-024-02144-5"
+  }
+]
