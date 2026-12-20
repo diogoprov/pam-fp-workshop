@@ -128,3 +128,10 @@ em vez do filtro manual. Resultado idêntico ao filtro: 3, 4 e 8 espécies com
 `min_n` 15, 10 e 5; com 5, as mesmas 8 espécies e a mesma matriz (112
 células, 15 variam). Das 55 células "fewer than min_n" com `min_n = 15`, 29
 têm menos de 15 detecções no total.
+
+## 2026-12-19 21:23 America/Campo_Grande — Liliana Piatti aprovou os dados e o cronograma
+
+Segundo o Diogo, a Liliana Piatti (co-instrutora) revisou o site e o curso e
+aprovou a escolha dos conjuntos de dados (recorte do AnuraSet com o
+classificador customizado; curiango para a ocupação; dados de exemplo do
+sheepdog na prática 10; El Silencio como demonstração) e o cronograma.
