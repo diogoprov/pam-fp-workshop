@@ -7,6 +7,7 @@ público reúne áudio, saída do BirdNET, validação e desenho de ocupação.
 
 | Etapa | Conjunto | Licença |
 |---|---|---|
+| Anotação e treino (dia 0, opcional) | O mesmo recorte, com as anotações do especialista | CC BY (depósito original) |
 | Escuta, validação e calibração (dia 1) | **Recorte do AnuraSet**, preparado para o curso | CC BY (depósito original) |
 | Ocupação (dia 2) | **curiango** (Piatti et al. 2026), que já vem no crywolf | CC BY 4.0 |
 | Sem internet | Exemplos que vêm no sheepdog e no crywolf | dos pacotes |

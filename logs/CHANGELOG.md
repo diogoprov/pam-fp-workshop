@@ -112,3 +112,11 @@
 
 - Depósito 10.5281/zenodo.25403124 publicado pelo Diogo (v1.0.0, CC BY 4.0); md5 dos 6 arquivos conferidos contra os zips locais. `dados.qmd` sem o aviso de rascunho, com o tamanho real do zip comum (75 MB) e a citação do depósito.
 - `.gitignore`: `/logs/*.log` (logs de execução dos scripts de data-raw ficam só no disco).
+
+## 2026-12-22 07:49 America/Campo_Grande — Dia 0: aula e prática sobre dados e classificadores
+
+- Novos `slides/00-dados-e-classificadores.qmd` e `praticas/00-dados-e-classificador.qmd`, com `annotations_to_clips()`; no menu, no índice, no cronograma e na página inicial.
+- Prática testada com os zips do Zenodo e o sheepdog 3.4.1.9001: trilha do curso (partes 1 a 6) no INCT20955 e partes 1 a 5 no INCT4, com marcas do Audacity fabricadas a partir do gabarito, só para o teste. A leitura do Raven foi testada só com uma tabela sintética.
+- Figuras: três esquemas novos em `esquemas.R` e `anuraset_espectrograma_anotado.png` (`espectrograma_anotado.R`).
+- `preparacao.qmd` e `checar_instalacao.R`: sheepdog do R-universe, pacotes auxiliares e aviso se faltar `annotations_to_clips()`.
+- `filters/funcoes.json`: entrada de `annotations_to_clips()`.

@@ -1,4 +1,8 @@
 {
+ "annotations_to_clips": {
+  "pkg": "sheepdog",
+  "url": "https://provetelab.org/sheepdog/reference/annotations_to_clips.html"
+ },
  "annotations_to_windows": {
   "pkg": "sheepdog",
   "url": "https://provetelab.org/sheepdog/reference/annotations_to_windows.html"

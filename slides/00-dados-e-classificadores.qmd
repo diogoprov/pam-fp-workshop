@@ -1,0 +1,312 @@
+---
+title: "Dos arquivos ao classificador"
+subtitle: "Aula 0 (dia opcional) · Dados, anotação e treino · Mini-curso sheepdog + crywolf"
+format:
+  revealjs:
+    theme: simple
+    css: estilo.css
+    slide-number: true
+    logo: ../assets/sheepdog-logo.png
+    footer: "[pam-fp-workshop](https://provetelab.org/pam-fp-workshop/)"
+    chalkboard: false
+execute:
+  echo: true
+  eval: false
+---
+
+## Para quem é este dia
+
+- Você tem gravações (ou vai ter), mas ainda não começou a analisar.
+- Ou já começou, e a pasta se chama `final_v2_agora_vai`.
+
+. . .
+
+No fim do dia você sai com:
+
+1. um plano de organização para os seus dados;
+2. um protocolo de anotação;
+3. clipes de treino com a origem registrada;
+4. um critério para dizer se um classificador é bom.
+
+::: notes
+Rodada rápida: quantas horas de gravação cada um tem? Onde estão guardadas?
+Alguém já perdeu um cartão?
+:::
+
+## O caminho de hoje
+
+![](figuras/esquema_dia0.png){fig-align="center"}
+
+Amanhã o ponto de partida é a **saída** do classificador. Hoje é tudo o que vem
+antes dela.
+
+# Parte 1: gerenciar os dados {.smaller}
+
+## Três regras
+
+1. **O áudio original é intocável.** Nada se renomeia, corta ou apaga ali.
+2. **Tudo o que não é original pode ser refeito** por um script, a partir do
+   original.
+3. **Toda informação tem um lugar só.** O que está na planilha não se repete no
+   nome da pasta.
+
+. . .
+
+Um teste: se o seu computador sumir hoje, o que não dá para refazer?
+
+::: notes
+Resposta esperada: áudio, anotações, vereditos e metadados de campo. É isso que
+precisa de cópia. Clipes, tabelas do BirdNET e figuras se refazem.
+:::
+
+## Uma pasta por papel
+
+```
+projeto/
+├── audio/        gravações originais, uma subpasta por sítio
+├── anotacoes/    tabelas de anotação (Raven, Audacity ou csv)
+├── birdnet/      saídas do BirdNET, uma subpasta por sítio
+├── validacao/    o que o sheepdog escreve
+├── treino/       clipes de treino e o classificador
+├── metadados/    sitios.csv, instalacoes.csv, LEIA-ME
+└── R/            scripts numerados
+```
+
+::: {.pequeno}
+O nome do sítio tem de ser **idêntico** no áudio, no BirdNET e nas tabelas.
+`INCT04` e `INCT4` são dois sítios para o computador, e o próprio AnuraSet tem
+os dois.
+:::
+
+::: notes
+O INCT04/INCT4 é real: está em data-raw/README.md do repositório do curso.
+:::
+
+## O nome do arquivo já é um dado
+
+::: {style="text-align: center; font-size: 1.3em;"}
+`SITIO_AAAAMMDD_HHMMSS.wav`
+:::
+
+- É o que a maioria dos gravadores escreve, e é de onde o sheepdog tira a
+  **noite** e a **hora**.
+- **Não renomeie depois de rodar o BirdNET:** as tabelas guardam o caminho
+  antigo.
+- Se o caminho mudou (outro disco, outro computador), use `remap_from` e
+  `remap_to`.
+- Uma gravação das 2h pertence à noite **anterior**.
+
+## Metadados: o que o nome não diz {.smaller}
+
+| `sitios.csv` | `instalacoes.csv` |
+|---|---|
+| sítio, latitude, longitude, datum | sítio, gravador, número de série |
+| hábitat, covariáveis | início e fim, **fuso do relógio** |
+| | taxa de amostragem, ganho |
+| | agenda (minutos por hora) |
+| | falhas: bateria, chuva, cartão cheio |
+
+::: {.pequeno}
+Uma linha por instalação, uma informação por célula, data em AAAA-MM-DD, sem
+cor com significado (Broman & Woo 2018). Para trocar dados com outros grupos há
+padrões: Camtrap DP (Bubnicki et al. 2024) e a adaptação dele para áudio, usada
+pelo pamflow (Betancourt et al. 2026), que `read_pamdp()` lê.
+:::
+
+## Gravação sem canto também é dado
+
+- O esforço é a lista de **todas** as gravações, não só as que tiveram
+  detecção.
+- Sem ela, "não detectei" e "não gravei" viram a mesma coisa.
+- Em ocupação, essa diferença é o modelo inteiro.
+
+```r
+rec <- list_recordings("audio", file = "metadados/recordings.csv")
+```
+
+::: notes
+Ligar com a disciplina de ocupação: NA contra 0 no histórico de detecção.
+:::
+
+## Antes de analisar, confira
+
+- Nomes fora do padrão, nomes repetidos em pastas diferentes.
+- Arquivos vazios ou truncados.
+- Buracos na agenda: noites e horas que faltam.
+- Relógio: a hora faz sentido? Ouça um amanhecer.
+- Soma MD5 na cópia do cartão; **3** cópias, em **2** tipos de mídia, **1** fora
+  do prédio.
+
+[→ Prática 0, parte 1]{.destaque}
+
+# Parte 2: anotar {.smaller}
+
+## O que é um evento?
+
+![](figuras/anuraset_espectrograma_anotado.png){.r-stretch fig-align="center"}
+
+::: {.credito}
+*Boana faber* no AnuraSet (Cañas et al. 2023), CC BY. Barras: início e fim
+anotados pelo especialista. Três cantos isolados e, depois, um trecho contínuo.
+:::
+
+::: notes
+Por que o último evento não foi dividido? Os intervalos ficaram mais curtos. É
+uma decisão de protocolo: não há resposta certa, há resposta escrita. A
+decisão muda o número de "cantos" e o número de clipes de treino.
+:::
+
+## O protocolo cabe em um parágrafo
+
+- **Lista de espécies** procuradas em toda gravação.
+- **Evento:** nota, canto ou coro; silêncio mínimo entre dois eventos.
+- **Qualidade:** critério para forte, médio e fraco.
+- **Dúvida:** um rótulo próprio, não um palpite.
+- **Quem** anotou, em que programa, com que espectrograma.
+
+. . .
+
+Dois anotadores nas mesmas gravações, no começo. Se vocês não concordam, o
+classificador não vai resolver.
+
+## Completa ou parcial?
+
+| | Todos os cantos marcados | Só alguns |
+|---|---|---|
+| Clipes de treino | sim | sim |
+| Ruído (ausência conferida) | sim | **não** |
+| Recall do classificador | sim | **não** |
+
+O argumento `complete` de `read_annotation_tables()` guarda essa informação.
+
+::: notes
+O erro comum: anotar os dez cantos mais bonitos e depois calcular recall, ou
+tirar "ruído" de onde há canto não marcado.
+:::
+
+[→ Prática 0, parte 2]{.destaque}
+
+# Parte 3: construir o classificador {.smaller}
+
+## Preciso treinar um?
+
+- O modelo do BirdNET já tem a sua espécie? **Teste antes de treinar.**
+- Nenhuma das 42 espécies do AnuraSet estava no BirdNET 2.4.
+- Treinar um classificador customizado é aprender uma camada nova sobre as
+  características que o BirdNET já extrai. Por isso centenas de clipes podem
+  bastar, e não milhões.
+
+::: {.pequeno}
+A recomendação da documentação do BirdNET-Analyzer é de pelo menos 100 arquivos
+por espécie.
+:::
+
+::: notes
+"BirdNET 2.4": conferido para o curso em 18/12/2026, está em DECISIONS.md.
+:::
+
+## Da anotação ao clipe
+
+Exportar seleções pelo programa de anotação costuma dar nomes novos aos
+arquivos, e a ligação com a gravação se perde. `annotations_to_clips()` não
+deixa:
+
+![](figuras/esquema_nome_clipe.png){fig-align="center"}
+
+```r
+anot <- read_annotation_tables("anotacoes", keep = "quality")
+annotations_to_clips(anot, "treino/clipes", audio_dir = "audio",
+                     clip_length = 3, name_fields = "quality",
+                     species_map = c(BOAFAB = "Boana faber_BOAFAB"))
+```
+
+::: {.pequeno}
+E a tabela `annotation_clips.csv`: gravação, tempos na gravação e no clipe,
+faixa de frequência, anotador, tabela de origem.
+:::
+
+## Para que serve saber a origem?
+
+- **Separar por noite** o treino do teste.
+- **Tirar da validação** as gravações usadas no treino
+  (`exclude_training_clips()`).
+- **Voltar à gravação** quando um clipe parece errado.
+- **Contar** quantas noites, sítios e indivíduos há por trás de "300 clipes".
+
+## O que pôr no treino {.smaller}
+
+- **Variedade antes de quantidade:** noites, sítios, distâncias, coros.
+  Trezentos clipes de um coro são quase um clipe.
+- **Também os fracos:** só com cantos perfeitos, ele não reconhece os outros.
+- **Ruído de verdade:** chuva, insetos e, sobretudo, as espécies **parecidas**.
+- **Duas espécies no mesmo clipe:** pasta com os dois rótulos, separados por
+  vírgula. Senão, o treino aprende que uma delas não está ali. Num dos sítios
+  do curso, **43%** dos clipes são assim.
+
+::: notes
+43%: 496 dos 1.155 clipes cortados na prática 0 (INCT20955) tocam cantos de
+mais de uma das quatro espécies-alvo.
+:::
+
+## O teste não pode ter visto o treino
+
+![](figuras/esquema_vazamento.png){.r-stretch fig-align="center"}
+
+::: {.credito}
+Esquema ilustrativo. Vazamento de dados: Kapoor & Narayanan (2023); validação
+em blocos para dados com estrutura: Roberts et al. (2017).
+:::
+
+::: notes
+É a mesma ideia da validação cruzada em blocos em modelos de distribuição, e da
+pseudorreplicação em ANOVA. Com split = "site", o teste mede a transferência
+para um sítio novo.
+:::
+
+## Treinar {.smaller}
+
+```bash
+birdnet-train treino/train --birdnet 3.0 --test_data treino/test \
+  -o classificador/meu_classificador
+```
+
+- Guarde, juntos: o classificador, `*.train-params.csv` e `training_set.csv`.
+- A validação interna separa por **arquivo**, e cada clipe é um arquivo: as
+  métricas da tela são otimistas. Olhe as do **teste**.
+- O classificador só funciona com a versão do BirdNET sobre a qual foi treinado.
+- Classificador novo, escore novo: limiar e calibração antigos não valem mais.
+
+## Ele é bom?
+
+- **Precisão e recall por limiar**, não um número só.
+- **Por espécie**, e de preferência por sítio.
+- **Com intervalo:** o que se reamostra é a gravação, não a janela.
+- Em gravações como as **suas**, na proporção em que os cantos aparecem.
+
+```r
+annotations_to_windows(anot, det, recording_duration = 60) |>
+  window_performance()
+```
+
+## E quando não dá para anotar tudo?
+
+Quase nunca dá. Então a precisão sai de uma **amostra** de detecções revisadas:
+
+- que detecções ouvir?
+- quantas?
+- o que fazer com as falsas que sobram?
+
+. . .
+
+É o curso de amanhã.
+
+[→ Prática 0, partes 3 a 6]{.destaque}
+
+## Referências {.referencias}
+
+- Betancourt, N., Toro-Gómez, M., Cañas, J., Barona-Cortés, E. et al. (2026). pamflow: an open-source workflow for simplified passive acoustic monitoring data analysis. *Methods in Ecology and Evolution*. doi:10.1111/2041-210x.70432
+- Broman, K. W. & Woo, K. H. (2018). Data organization in spreadsheets. *The American Statistician*, 72, 2–10. doi:10.1080/00031305.2017.1375989
+- Bubnicki, J. W., Norton, B., Baskauf, S. J., Bruce, T. et al. (2024). Camtrap DP: an open standard for the FAIR exchange and archiving of camera trap data. *Remote Sensing in Ecology and Conservation*, 10, 283–295. doi:10.1002/rse2.374
+- Cañas, J. S. et al. (2023). A dataset for benchmarking Neotropical anuran calls identification in passive acoustic monitoring. *Scientific Data*, 10, 771. doi:10.1038/s41597-023-02666-2
+- Kapoor, S. & Narayanan, A. (2023). Leakage and the reproducibility crisis in machine-learning-based science. *Patterns*, 4, 100804. doi:10.1016/j.patter.2023.100804
+- Roberts, D. R. et al. (2017). Cross-validation strategies for data with temporal, spatial, hierarchical, or phylogenetic structure. *Ecography*, 40, 913–929. doi:10.1111/ecog.02881

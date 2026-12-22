@@ -135,3 +135,23 @@ Segundo o Diogo, a Liliana Piatti (co-instrutora) revisou o site e o curso e
 aprovou a escolha dos conjuntos de dados (recorte do AnuraSet com o
 classificador customizado; curiango para a ocupação; dados de exemplo do
 sheepdog na prática 10; El Silencio como demonstração) e o cronograma.
+
+## 2026-12-22 07:49 America/Campo_Grande — Dia 0 opcional: dados, boas práticas e classificador
+
+Sugestão da Liliana Piatti, repassada pelo Diogo: o ideal são 2 dias; se a
+turma ainda não começou a trabalhar com os dados, cabe um dia anterior sobre
+gerenciamento de dados, boas práticas e construção de classificadores.
+- O dia 0 é **opcional** e vem antes dos dias 1 e 2, que não mudam. A versão de
+  1 dia continua no cronograma como alternativa.
+- Uma prática (0) e um deck (Aula 0), numerados com zero para não renumerar o resto.
+- O material passa a pedir o sheepdog do R-universe: `annotations_to_clips()`
+  não está na versão 3.4.1 do CRAN. Voltar ao CRAN quando sair a próxima versão.
+- A trilha do curso corta clipes do conjunto do **curso**, porque a metade de
+  treino não está no Zenodo. A prática avisa que o classificador treinado ali
+  não serve para os dias 1 e 2.
+- O treino (Python) é demonstração do instrutor, para não exigir mais uma
+  instalação.
+- Clipes com mais de uma espécie-alvo vão para pastas com rótulos separados por
+  vírgula, aceitas pelo BirdNET-Analyzer 3.0.0 (conferido em
+  `train/utils.py`). No INCT20955 são 496 de 1.155 (43%). O
+  `data-raw/01_recorte_anuraset.py` usou um rótulo só por janela.
