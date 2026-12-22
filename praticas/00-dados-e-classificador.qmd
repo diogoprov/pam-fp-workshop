@@ -1,0 +1,492 @@
+---
+title: "Prática 0: dos arquivos ao conjunto de treino"
+subtitle: "Dia 0 (opcional) · sheepdog + BirdNET-Analyzer"
+execute:
+  eval: false
+---
+
+## Objetivo
+
+Para quem ainda não começou a trabalhar com os próprios dados. Você vai:
+
+1. conferir e inventariar as gravações antes de analisar qualquer coisa;
+2. anotar cantos à mão, com um protocolo escrito;
+3. cortar um clipe por canto **sem perder a origem de cada um**;
+4. montar as pastas de treino, com ruído e com teste separado por noite;
+5. treinar um classificador customizado e medir o desempenho dele.
+
+**Funções:** `list_recordings()`, `read_annotation_tables()`,
+`annotations_to_clips()`, `build_training_set()`, `annotations_to_windows()`,
+`window_performance()`.
+**Vinhetas:** [*Organising the data*](https://provetelab.org/sheepdog/articles/organising-data.html),
+[*Retraining the classifier with validated clips*](https://provetelab.org/sheepdog/articles/retraining.html).
+**Slides:** [Aula 0](../slides/00-dados-e-classificadores.qmd).
+
+::: {.callout-important}
+## Versão do sheepdog
+`annotations_to_clips()` ainda não está na versão do CRAN (3.4.1). Instale a de
+desenvolvimento, como na página de [preparação](../preparacao.qmd):
+
+```r
+install.packages("sheepdog", repos = c("https://diogoprov.r-universe.dev",
+                                       getOption("repos")))
+```
+:::
+
+## Escolha a trilha
+
+```{r}
+library(sheepdog)
+library(dplyr)
+library(ggplot2)
+stopifnot("annotations_to_clips" %in% getNamespaceExports("sheepdog"))
+
+# ⚙️ Trilha "curso": o recorte do AnuraSet (zip comum + INCT20955).
+dir_audio <- "anuraset-curso/audio"
+sitios    <- "INCT20955"        # o único sítio com as quatro espécies
+trilha    <- "curso"
+
+# ⚙️ Trilha "seus dados": uma subpasta de áudio por sítio.
+# dir_audio <- "caminho/para/audio"
+# sitios    <- c("SITIO1", "SITIO2")
+# trilha    <- "seus dados"
+
+dir.create("dia0", showWarnings = FALSE)   # tudo o que esta prática escreve
+```
+
+Sem internet e sem o pacote do curso? Rode o exemplo da ajuda,
+`example("annotations_to_clips")`: ele cria uma gravação silenciosa e uma
+tabela do Raven, e corta dois clipes.
+
+## 1. Inventariar as gravações
+
+A pasta de áudio é **somente leitura**: nada se renomeia, corta ou apaga ali.
+O que sai das análises vai para outra pasta (aqui, `dia0/`).
+
+```
+projeto/
+├── audio/        gravações originais, uma subpasta por sítio
+├── anotacoes/    tabelas de anotação (Raven, Audacity ou csv)
+├── birdnet/      saídas do BirdNET, uma subpasta por sítio
+├── validacao/    o que o sheepdog escreve
+├── treino/       clipes de treino e o classificador
+├── metadados/    sitios.csv, instalacoes.csv, LEIA-ME
+└── R/            scripts numerados
+```
+
+```{r}
+rec <- list_recordings(dir_audio) |>
+  filter(site %in% sitios) |>
+  mutate(recording = tools::file_path_sans_ext(basename(source_audio)),
+         carimbo   = stringr::str_extract(recording, "\\d{8}_\\d{6}"),
+         inicio    = as.POSIXct(carimbo, format = "%Y%m%d_%H%M%S", tz = "UTC"),
+         # antes do meio-dia, a gravação pertence à noite anterior
+         noite     = as.Date(inicio - 12 * 3600),
+         mb        = file.size(source_audio) / 1e6)
+rec
+```
+
+O fuso `"UTC"` aqui só impede o R de aplicar horário de verão: a hora continua
+sendo a do relógio do gravador. **Anote nos metadados** em que fuso ele estava.
+
+Quatro conferências que evitam a maioria dos problemas mais adiante:
+
+```{r}
+rec |>
+  summarise(gravacoes   = n(),
+            sem_data    = sum(is.na(inicio)),          # nome fora do padrão
+            repetidas   = sum(duplicated(recording)),  # mesmo nome em duas pastas
+            suspeitas   = sum(mb < 0.1 * median(mb)),  # vazias ou truncadas
+            noites      = n_distinct(noite),
+            .by = site)
+```
+
+E o esforço, que nunca é tão regular quanto o planejado:
+
+```{r}
+ggplot(rec, aes(noite, as.integer(format(inicio, "%H")))) +
+  geom_point(alpha = 0.5) +
+  facet_wrap(~ site) +
+  labs(x = "Noite", y = "Hora de início") +
+  theme_minimal()
+```
+
+::: {.callout-tip}
+## Some a verificação de integridade
+Ao copiar os cartões, guarde a soma MD5 de cada arquivo. Se um arquivo mudar ou
+se corromper, você descobre comparando as somas:
+`readr::write_csv(tibble(arquivo = rec$source_audio, md5 = unname(tools::md5sum(rec$source_audio))), "dia0/md5.csv")`.
+:::
+
+## 2. Anotar
+
+Em duplas, com fones. Primeiro escrevam o protocolo, em um parágrafo:
+
+- **Que espécies** são procuradas em toda gravação? Só para essas a ausência de
+  anotação quer dizer ausência de canto.
+- **O que é um evento:** uma nota, um canto ou um trecho de coro? Que intervalo
+  de silêncio separa dois eventos?
+- **Qualidade:** o que é L, M e H?
+- **Canto duvidoso:** como registrar?
+
+Depois, anotem três gravações sorteadas:
+
+```{r}
+set.seed(2026)
+minhas <- slice_sample(rec, n = 3)
+minhas$source_audio
+```
+
+- **Raven:** crie a coluna `Species` (e `Quality`) na tabela de seleção e salve
+  uma tabela por gravação em `dia0/raven/`.
+- **Audacity** (gratuito): marque o trecho, `Ctrl+B` (`Cmd+B` no Mac), escreva
+  `CÓDIGO_QUALIDADE` (por exemplo, `LEPLAT_M`) e exporte as marcas para
+  `dia0/audacity/<nome da gravação>.txt`.
+
+### Ler as anotações
+
+`read_annotation_tables()` lê tabelas do Raven e csv, e devolve sempre o mesmo
+formato: uma linha por canto, e uma linha por gravação anotada **sem** canto.
+
+```{r}
+# Raven
+minhas_anot <- read_annotation_tables("dia0/raven", format = "raven",
+                                      keep = "quality")
+```
+
+As marcas do Audacity (início, fim e texto, sem cabeçalho) viram um csv:
+
+```{r}
+# Audacity -> csv
+marcas <- list.files("dia0/audacity", "\\.txt$", full.names = TRUE)
+lapply(marcas, \(f) {
+  linhas <- grep("^\\\\", readLines(f), value = TRUE, invert = TRUE)  # tira as linhas de frequência
+  if (length(linhas) == 0) {                 # anotada, sem nenhum canto
+    return(tibble(recording = tools::file_path_sans_ext(basename(f))))
+  }
+  x <- read.delim(text = linhas, header = FALSE)
+  tibble(recording = tools::file_path_sans_ext(basename(f)),
+         begin_time = x$V1, end_time = x$V2,
+         species = sub("_.*", "", x$V3), quality = sub(".*_", "", x$V3))
+}) |>
+  bind_rows() |>
+  readr::write_csv("dia0/minhas_anotacoes.csv", na = "")
+
+minhas_anot <- read_annotation_tables("dia0/minhas_anotacoes.csv",
+                                      format = "csv", keep = "quality")
+```
+
+### Trilha do curso: usar as anotações do especialista
+
+Três gravações não treinam um classificador. Daqui em diante a trilha do curso
+usa o gabarito do AnuraSet, no mesmo formato csv. As gravações sem nenhum canto
+das quatro espécies não aparecem no gabarito, mas foram anotadas; entram com as
+colunas vazias, para contar como **ausência conferida**.
+
+```{r}
+if (trilha == "curso") {
+  gab <- readr::read_csv("anuraset-curso/gabarito.csv", show_col_types = FALSE) |>
+    filter(site %in% sitios) |>
+    select(recording, begin_time = start, end_time = end, species = code, quality)
+  bind_rows(gab, tibble(recording = setdiff(rec$recording, gab$recording))) |>
+    readr::write_csv("dia0/anotacoes.csv", na = "")
+}
+
+anot <- read_annotation_tables("dia0/anotacoes.csv", format = "csv",
+                               keep = "quality")
+count(anot, species_label, has_call)
+```
+
+Que fração dos cantos do especialista vocês também marcaram?
+
+```{r}
+do_especialista <- filter(anot, has_call, recording %in% minhas$recording)
+achados <- semi_join(do_especialista, filter(minhas_anot, has_call),
+                     by = join_by(recording, species_label,
+                                  overlaps(begin_time, end_time, begin_time, end_time)))
+c(especialista = nrow(do_especialista), voces_tambem = nrow(achados))
+```
+
+::: {.callout-warning}
+## `complete` só vale para quem anotou tudo
+Por padrão, `read_annotation_tables()` supõe que toda gravação foi anotada **por
+inteiro** para as espécies listadas. Se em alguma você marcou só alguns cantos,
+passe em `complete` os nomes das gravações completas. As outras servem para
+cortar clipes de treino, mas não para medir recall nem para tirar ruído.
+:::
+
+## 3. Um clipe por canto, sem perder a origem
+
+Exportar as seleções como clipes pelo programa de anotação costuma renomear os
+arquivos, e a ligação com a gravação original tem de ser refeita à mão.
+`annotations_to_clips()` corta os clipes e guarda a origem em dois lugares: no
+nome do arquivo e na tabela `annotation_clips.csv`.
+
+O BirdNET usa o nome da pasta como rótulo da classe, e a forma recomendada é
+`<nome científico>_<nome comum ou código>`. O `species_map` faz a tradução:
+
+```{r}
+rotulos <- c(PHYCUV = "Physalaemus cuvieri_PHYCUV",
+             DENMIN = "Dendropsophus minutus_DENMIN",
+             LEPLAT = "Leptodactylus latrans_LEPLAT",
+             BOAFAB = "Boana faber_BOAFAB")
+```
+
+### Cantos longos
+
+O BirdNET trabalha com janelas de 3 s. Com `clip_length = 3`, o clipe é
+centrado no meio do canto, e um coro de 40 s renderia um clipe só. Antes de
+cortar, dividimos os eventos longos em até três trechos de 3 s, como foi feito
+no treino do classificador do curso:
+
+```{r}
+janela <- 3   # s
+trechos <- anot |>
+  filter(has_call) |>
+  mutate(longo = end_time - begin_time > janela,
+         k = pmin(pmax((end_time - begin_time) %/% janela, 1), 3)) |>
+  tidyr::uncount(k, .id = "trecho") |>
+  mutate(begin_time = if_else(longo, begin_time + janela * (trecho - 1), begin_time),
+         # 1 ms a menos: evita o aviso de "maior que clip_length" por arredondamento
+         end_time   = if_else(longo, begin_time + janela - 0.001, end_time))
+```
+
+### Simular, depois cortar
+
+```{r}
+clipes <- annotations_to_clips(trechos, "dia0/clipes",
+                               audio_dir   = file.path(dir_audio, sitios),
+                               clip_length = janela,
+                               species_map = rotulos,
+                               name_fields = "quality",
+                               simulate    = TRUE)
+count(clipes, species_folder, status)
+clipes$clip_file[1:3]
+```
+
+O nome diz a gravação, o segundo em que o canto começa, a espécie e o que mais
+você puser em `name_fields`. Se estiver tudo certo, corte:
+
+```{r}
+clipes <- annotations_to_clips(trechos, "dia0/clipes",
+                               audio_dir   = file.path(dir_audio, sitios),
+                               clip_length = janela,
+                               species_map = rotulos,
+                               name_fields = "quality")
+count(clipes, status)
+```
+
+Escolha um clipe e volte dele à gravação, só com a tabela:
+
+```{r}
+readr::read_csv("dia0/clipes/annotation_clips.csv", show_col_types = FALSE) |>
+  slice_sample(n = 1) |>
+  select(clip_file, source_audio, clip_start, begin_time, end_time,
+         call_start_in_clip, quality) |>
+  glimpse()
+```
+
+Abra a gravação em `begin_time` e o clipe em `call_start_in_clip`: é o mesmo
+canto.
+
+::: {.callout-note}
+## `clip_length` ou `padding`?
+Para **treinar o BirdNET**, `clip_length = 3`. Para **medir** o canto
+(duração, frequência dominante) ou montar uma coleção de referência, use o
+padrão, `clip_length = NULL`, com uma folga: `padding = 0.5` corta o canto
+inteiro mais meio segundo de cada lado.
+:::
+
+## 4. Montar as pastas de treino
+
+### Quando há mais de uma espécie no clipe
+
+O clipe vai para a pasta de uma espécie, mas outra pode estar cantando nos
+mesmos 3 s. Se ficar assim, o treino aprende que a segunda está **ausente**
+dali. O BirdNET-Analyzer aceita pastas com vários rótulos separados por
+vírgula, e as anotações dizem quais são:
+
+```{r}
+clipes <- clipes |> mutate(id = row_number(), clip_end = clip_start + duration)
+
+presentes <- clipes |>
+  select(id, recording, clip_start, clip_end) |>
+  inner_join(anot |> filter(has_call) |>
+               select(recording, outra = species_label, begin_time, end_time),
+             by = join_by(recording,
+                          overlaps(clip_start, clip_end, begin_time, end_time)),
+             relationship = "many-to-many") |>
+  summarise(classe = paste(sort(unique(rotulos[outra])), collapse = ","),
+            .by = id)
+
+clipes <- left_join(clipes, presentes, by = "id")
+count(clipes, classe, sort = TRUE)
+mean(grepl(",", clipes$classe))   # fração com mais de uma espécie
+```
+
+No INCT20955, 43% dos clipes têm mais de uma das quatro espécies.
+
+### Ruído
+
+O classificador também precisa ver o que **não** é a espécie: chuva, insetos,
+vento e outras espécies parecidas. Sorteamos janelas das gravações completas
+que nenhum canto anotado toca, e as cortamos com a mesma função, para que o
+ruído também tenha origem:
+
+```{r}
+duracao <- 60   # ⚙️ s; a duração das suas gravações
+set.seed(2026)
+ruido <- anot |>
+  filter(complete) |>
+  distinct(recording) |>
+  cross_join(tibble(begin_time = seq(0, duracao - janela, janela))) |>
+  mutate(end_time = begin_time + janela) |>
+  anti_join(filter(anot, has_call),
+            by = join_by(recording, overlaps(begin_time, end_time,
+                                             begin_time, end_time))) |>
+  slice_sample(n = 3, by = recording) |>          # poucas por gravação
+  mutate(species_label = "Noise", has_call = TRUE, complete = TRUE)
+
+clipes_ruido <- annotations_to_clips(ruido, "dia0/clipes_ruido",
+                                     audio_dir   = file.path(dir_audio, sitios),
+                                     clip_length = janela)
+```
+
+Ouça dez deles. Um canto que o anotador perdeu vira ruído no treino.
+
+### Separar o teste por noite
+
+Clipes da mesma noite têm os mesmos indivíduos, o mesmo ruído de fundo e o
+mesmo gravador. Se uns vão para o treino e outros para o teste, o teste fica
+fácil demais. `build_training_set()` sorteia **noites inteiras**:
+
+```{r}
+para_treino <- bind_rows(
+  clipes |>
+    transmute(recording, species_code = classe, clip_file, status, source_audio,
+              clip_start, clip_end,
+              reviewed_path = file.path("dia0/clipes/clips", species_folder, clip_file)),
+  clipes_ruido |>
+    transmute(recording, species_code = "Noise", clip_file, status, source_audio,
+              clip_start, clip_end = clip_start + duration,
+              reviewed_path = file.path("dia0/clipes_ruido/clips", species_folder, clip_file))) |>
+  filter(status %in% c("ok", "already_exists")) |>
+  left_join(select(rec, recording, site, noite), by = "recording") |>
+  # "positive" aqui quer dizer: o clipe contém o que o nome da pasta diz
+  mutate(verdict = "positive", night = format(noite, "%Y%m%d"))
+
+unlink("dia0/treino", recursive = TRUE)   # refaz do zero
+conjunto <- build_training_set(para_treino, "dia0/treino",
+                               split = "night", test_prop = 0.2, seed = 2026,
+                               max_per_site_species = 200)
+count(conjunto, species_code, set) |>
+  tidyr::pivot_wider(names_from = set, values_from = n, values_fill = 0)
+```
+
+O BirdNET soma, para cada espécie, os clipes de todas as pastas em que ela
+aparece:
+
+```{r}
+conjunto |>
+  tidyr::separate_longer_delim(species_code, ",") |>
+  summarise(clipes = n(), noites = n_distinct(night), .by = c(species_code, set)) |>
+  arrange(species_code, set)
+```
+
+- As conferências no fim da mensagem devem dar **0**: nenhuma noite de teste
+  no treino.
+- `max_per_site_species` põe um teto por classe e tira os clipes de **noites
+  diferentes**, em rodízio. Cem clipes de um coro só valem menos que cem de
+  vinte noites.
+- O aviso de classes com menos de 100 arquivos vem da recomendação do BirdNET.
+  Ele conta por pasta, então as combinações quase sempre aparecem nele; decida
+  pela contagem por espécie, acima.
+- `training_set.csv` é o registro do treino. Guarde-o junto do classificador:
+  sem ele, não dá para saber que clipes não podem entrar na validação.
+
+::: {.callout-important}
+## Não use este classificador nos dias 1 e 2
+Os clipes saíram das gravações do **curso**, que são o conjunto de avaliação do
+classificador que acompanha o pacote. Aqui eles servem de exercício. O
+classificador do pacote foi treinado com a outra metade das gravações, que não
+está no zip.
+:::
+
+## 5. Treinar
+
+O treino roda em Python, no BirdNET-Analyzer 3.0.0, pela interface gráfica ou
+pelo terminal. **O instrutor roda esta parte**; quem já tem o BirdNET-Analyzer
+instalado pode acompanhar. Na primeira vez ele baixa o modelo base, de mais
+de 300 MB: faça isso antes do curso.
+
+```bash
+birdnet-train dia0/treino/train \
+  --birdnet 3.0 --test_data dia0/treino/test \
+  -o dia0/classificador/meu_classificador
+
+birdnet-analyze anuraset-curso/audio/INCT20955 \
+  --birdnet 3.0 -c dia0/classificador/meu_classificador.tflite \
+  --min_conf 0.1 --rtype table -o dia0/birdnet/INCT20955
+```
+
+- O classificador só funciona com a versão do BirdNET sobre a qual foi treinado.
+- Na versão 3.0.0, `--test_data` **só avalia**. A parada antecipada e o
+  `--autotune` usam outro sorteio, por arquivo, dentro da pasta de treino
+  (`--val_split`). Por isso as métricas de validação que aparecem na tela são
+  otimistas; olhe as do teste.
+- O arquivo `*.train-params.csv` guarda os parâmetros. Relate-os.
+
+## 6. Medir o desempenho
+
+Na trilha do curso, as tabelas do classificador do pacote já estão prontas.
+`annotations_to_windows()` cruza as anotações com as predições, janela a
+janela, e `window_performance()` dá precisão e recall por limiar, com intervalo
+por bootstrap de gravações inteiras.
+
+```{r}
+det <- read_selection_tables(file.path("anuraset-curso/birdnet", sitios))
+
+janelas <- annotations_to_windows(anot, det, species = names(rotulos),
+                                  window = janela, recording_duration = duracao,
+                                  min_confidence = 0.1)
+count(janelas, species_code, label)
+
+desempenho <- window_performance(janelas, n_boot = 100)
+
+ggplot(desempenho, aes(threshold)) +
+  geom_ribbon(aes(ymin = precision_lower, ymax = precision_upper,
+                  fill = "precisão"), alpha = 0.2) +
+  geom_ribbon(aes(ymin = recall_lower, ymax = recall_upper,
+                  fill = "recall"), alpha = 0.2) +
+  geom_line(aes(y = precision, colour = "precisão")) +
+  geom_line(aes(y = recall, colour = "recall")) +
+  facet_wrap(~ species_code) +
+  labs(x = "Limiar", y = NULL, colour = NULL, fill = NULL) +
+  theme_minimal()
+```
+
+Para avaliar o classificador **que você treinou**, use só as noites de teste:
+
+```{r}
+det_meu <- read_selection_tables("dia0/birdnet/INCT20955")
+noites_teste <- unique(conjunto$night[conjunto$set == "test"])
+teste <- rec |> filter(format(noite, "%Y%m%d") %in% noites_teste)
+
+annotations_to_windows(filter(anot, recording %in% teste$recording), det_meu,
+                       species = names(rotulos), window = janela,
+                       recording_duration = duracao, min_confidence = 0.1) |>
+  window_performance(thresholds = c(0.1, 0.5, 0.9), n_boot = 100) |>
+  select(species_code, threshold, n_positive, precision, recall)
+```
+
+É aqui que o dia 1 começa. Quase ninguém tem todas as gravações anotadas, então
+a precisão tem de sair de uma **amostra** de clipes revisados, e a forma de
+sortear essa amostra decide o que dá para estimar.
+
+## Para discutir
+
+1. Um classificador treinado num sítio serve para outro? Que argumento de
+   `build_training_set()` testa isso?
+2. Vocês usariam os clipes de qualidade L no treino? E no teste?
+3. Que informação sobre cada gravador falta nos seus metadados hoje?
+4. Quantas noites diferentes você tem por espécie? E quantos clipes?

@@ -36,6 +36,8 @@ website:
         text: Dados
       - text: Slides
         menu:
+          - href: slides/00-dados-e-classificadores.qmd
+            text: "Aula 0 (opcional): dos arquivos ao classificador"
           - href: slides/01-escore-e-falsos-positivos.qmd
             text: "Aula 1: do escore à probabilidade"
           - href: slides/02-ocupacao-com-falsos-positivos.qmd
@@ -46,6 +48,8 @@ website:
         menu:
           - href: praticas/index.qmd
             text: "Visão geral"
+          - href: praticas/00-dados-e-classificador.qmd
+            text: "0. Dos arquivos ao conjunto de treino (opcional)"
           - href: praticas/01-ler-saidas-birdnet.qmd
             text: "1. Ler as saídas do BirdNET"
           - href: praticas/02-desenho-amostral.qmd

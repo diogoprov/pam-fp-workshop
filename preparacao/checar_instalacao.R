@@ -29,12 +29,20 @@ ok("R ", getRversion())
 
 # 2. Pacotes ----
 # ==============================================================================
-# sheepdog vem do CRAN; crywolf e cmdstanr vêm do R-universe.
+# sheepdog, crywolf e cmdstanr vêm do R-universe.
 for (pkg in c("sheepdog", "crywolf", "cmdstanr")) {
   if (!requireNamespace(pkg, quietly = TRUE)) {
     falhou("pacote '", pkg, "' não instalado. Veja a página de preparação.")
   }
   ok(pkg, " ", as.character(utils::packageVersion(pkg)))
+}
+
+# annotations_to_clips() (dia 0) entrou depois da versão 3.4.1 do CRAN.
+if ("annotations_to_clips" %in% getNamespaceExports("sheepdog")) {
+  ok("sheepdog com annotations_to_clips()")
+} else {
+  message("⚠️ [", agora(), "] este sheepdog não tem annotations_to_clips(), usada no ",
+          "dia 0. Instale o do R-universe (página de preparação).")
 }
 
 # 3. CmdStan ----

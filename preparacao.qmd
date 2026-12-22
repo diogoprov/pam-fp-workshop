@@ -18,13 +18,14 @@ ficar para o primeiro dia.
 ## 2. Pacotes
 
 ```r
-# sheepdog, do CRAN
-install.packages("sheepdog")
+# sheepdog, crywolf e cmdstanr, do R-universe. O sheepdog do CRAN (3.4.1) ainda
+# não tem annotations_to_clips(), usada no dia 0
+install.packages(c("sheepdog", "crywolf"), repos = c("https://diogoprov.r-universe.dev",
+                                                    "https://stan-dev.r-universe.dev",
+                                                    getOption("repos")))
 
-# crywolf e cmdstanr, do R-universe
-install.packages("crywolf", repos = c("https://diogoprov.r-universe.dev",
-                                      "https://stan-dev.r-universe.dev",
-                                      getOption("repos")))
+# usados nas práticas
+install.packages(c("dplyr", "tidyr", "readr", "stringr", "ggplot2", "av", "shiny"))
 
 # CmdStan (uma vez; o crywolf exige a versão 2.40 ou mais nova)
 cmdstanr::install_cmdstan()
@@ -54,7 +55,17 @@ pequeno com dados simulados. Ele termina com **✅ Tudo pronto**. Se parar num
 
 Traga **fones de ouvido**: a prática de escuta não funciona com caixa de som.
 
-## 5. Formulário
+## 5. Só para o dia 0 (opcional)
+
+- **Raven** ou [Audacity](https://www.audacityteam.org/) (gratuito), para
+  anotar. Abra uma das gravações do curso para testar.
+- O zip comum e o do INCT20955 do [pacote de dados](dados.qmd).
+- Se tiver, 5 a 10 gravações suas e a planilha de sítios, do jeito que está.
+- **Não é preciso** instalar o BirdNET-Analyzer: o instrutor roda o treino. Quem
+  quiser acompanhar instala a versão 3.0.0 antes, e roda um treino uma vez, para
+  o modelo base (mais de 300 MB) já ficar baixado.
+
+## 6. Formulário
 
 Responda o formulário de inscrição sobre os seus dados (espécies, número de
 sítios e gravadores, versão do BirdNET, covariáveis). Ele ajuda a montar as

@@ -10,7 +10,7 @@ toc: false
 ![](assets/crywolf-logo.png){width=140 fig-alt="Logo do pacote crywolf"}
 :::
 
-Mini-curso prático de 2 dias (ou 1 dia) para quem já faz monitoramento acústico
+Mini-curso prático de 2 dias (há uma versão de 1 dia) para quem já faz monitoramento acústico
 passivo (PAM) e já roda o BirdNET. O curso segue um pipeline completo:
 
 1. **sheepdog:** amostrar detecções do BirdNET para validação, revisar os
@@ -18,13 +18,17 @@ passivo (PAM) e já roda o BirdNET. O curso segue um pipeline completo:
 2. **crywolf:** ajustar modelos de ocupação com falsos positivos usando a parte
    validada como método sem erro, e decidir onde validar na rodada seguinte.
 
+Para turmas que ainda não começaram a trabalhar com os dados, há um **dia
+anterior opcional** ([dia 0](cronograma.qmd)): gerenciamento de
+dados, boas práticas, anotação e construção de classificadores.
+
 Cada participante sai com o pipeline rodado nos próprios dados ou num conjunto
 público equivalente, o [recorte do AnuraSet](dados.qmd).
 
 ## Público
 
 - Experiência com PAM e com a saída do BirdNET, seja do modelo pré-treinado ou
-  de um classificador customizado.
+  de um classificador customizado. Quem ainda não chegou aí começa no dia 0.
 - R básico, no estilo tidyverse.
 - Idealmente, dados próprios: tabelas de seleção do BirdNET, áudio de alguns
   sítios e uma tabela de sítios com covariáveis.
@@ -35,7 +39,7 @@ Não é um curso de introdução à bioacústica nem ao R.
 
 | Pacote | O que faz | Instalação |
 |---|---|---|
-| [sheepdog](https://provetelab.org/sheepdog/) | Amostragem, validação e calibração de detecções do BirdNET | CRAN |
+| [sheepdog](https://provetelab.org/sheepdog/) | Amostragem, validação e calibração de detecções do BirdNET | [R-universe](https://diogoprov.r-universe.dev) (a versão do CRAN não tem a função do dia 0) |
 | [crywolf](https://provetelab.org/crywolf/) | Modelos bayesianos de ocupação com falsos positivos, em Stan via cmdstanr | [R-universe](https://diogoprov.r-universe.dev) |
 
 Veja a [preparação](preparacao.qmd) antes do curso: o CmdStan precisa estar

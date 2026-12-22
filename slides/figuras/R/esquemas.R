@@ -179,3 +179,77 @@ b <- c(b,
        svg_line(25, 175, 715, 175, azul, 3), svg_text(370, 195, "dia 1 · sheepdog", 13, azul),
        svg_line(735, 175, 1215, 175, verde, 3), svg_text(975, 195, "dia 2 · crywolf (+ sheepdog)", 13, verde))
 save_schematic(b, "esquema_fluxo_curso", 1240, 210)
+
+# 6. Dia 0: das gravações ao classificador ----
+# =============================================================================
+passos <- list(
+  list("Gravações", c("list_recordings()", "inventário e metadados")),
+  list("Anotação", c("Raven ou Audacity", "read_annotation_tables()")),
+  list("Clipes", c("annotations_to_clips()", "3 s, com a origem")),
+  list("Treino e teste", c("build_training_set()", "noites separadas")),
+  list("Classificador", c("birdnet-train", "BirdNET-Analyzer")),
+  list("Desempenho", c("window_performance()", "precisão e recall")))
+xs <- seq(95, 1005, length.out = length(passos))
+icones <- list(
+  \(x) icon_folder(x - 23, 40, 46),
+  \(x) paste(svg_rect(x - 32, 38, 64, 42, azul_claro, azul, 3),
+             svg_rect(x - 24, 52, 14, 16, "none", vermelho), svg_rect(x + 2, 48, 22, 20, "none", vermelho)),
+  \(x) paste(icon_clip(x - 30, 38, 28, 18), icon_clip(x + 2, 38, 28, 18), icon_clip(x - 14, 60, 28, 18)),
+  \(x) paste(icon_folder(x - 34, 44, 30), icon_folder(x + 6, 44, 30, ocre, ocre_claro)),
+  \(x) icon_loss(x - 28, 38, 56, 40, verde),
+  \(x) paste(svg_line(x - 26, 82, x + 26, 82), svg_logistic(x - 26, x + 26, 80, 34),
+             svg_logistic(x - 26, x + 26, 34, 80, stroke = azul)))
+b <- character()
+for (k in seq_along(passos)) {
+  b <- c(b, icones[[k]](xs[k]), svg_caption(xs[k], 112, passos[[k]][[1]], passos[[k]][[2]]))
+  if (k < length(passos)) b <- c(b, svg_arrow(xs[k] + 42, 58, xs[k + 1] - 42, 58))
+}
+save_schematic(b, "esquema_dia0", 1100, 165)
+
+# 7. A origem de um clipe ----
+# =============================================================================
+# As partes do nome que annotations_to_clips() dá ao clipe. O nome é o de um
+# clipe real da prática 0 (INCT4, rótulos do AnuraSet).
+partes <- list(
+  list("INCT4_20200318_230000", "gravação de origem", azul),
+  list("17.052s", "início do canto", vermelho),
+  list("Boana faber_BOAFAB", "pasta da espécie", verde),
+  list("M", "qualidade", ocre))
+larg <- 13.3                              # largura de um caractere a 22 px, monoespaçada
+b <- character(); x <- 25
+for (k in seq_along(partes)) {
+  w <- nchar(partes[[k]][[1]]) * larg
+  b <- c(b, svg_text(x, 45, partes[[k]][[1]], 22, partes[[k]][[3]], "start", "Courier, monospace"),
+         svg_line(x, 58, x + w, 58, partes[[k]][[3]], 2),
+         svg_text(x + w / 2, 78, partes[[k]][[2]], 13, partes[[k]][[3]]))
+  x <- x + w
+  sep <- if (k < length(partes)) "_" else ".wav"
+  b <- c(b, svg_text(x, 45, sep, 22, cinza, "start", "Courier, monospace"))
+  x <- x + nchar(sep) * larg
+}
+save_schematic(b, "esquema_nome_clipe", ceiling(x + 25), 95)
+
+# 8. Sortear clipes ou sortear noites ----
+# =============================================================================
+# Oito noites com vários clipes. À esquerda o teste (ocre) é sorteado por
+# clipe e toda noite acaba nos dois lados; à direita, por noite inteira.
+n_noites <- 8; n_clipes <- 7
+por_clipe <- matrix(FALSE, n_noites, n_clipes)
+for (i in 1:n_noites) por_clipe[i, sample(n_clipes, if (i %% 2) 1 else 2)] <- TRUE
+por_noite <- matrix(rep(1:n_noites %in% c(3, 6), n_clipes), n_noites)
+grade <- function(x0, m) {
+  out <- character()
+  for (i in 1:n_noites) {
+    y <- 45 + (i - 1) * 21
+    out <- c(out, svg_text(x0 - 10, y + 13, paste("noite", i), 12, tinta, "end"))
+    for (j in 1:n_clipes) out <- c(out, svg_rect(x0 + (j - 1) * 21, y, 17, 17, if (m[i, j]) ocre else azul))
+  }
+  out
+}
+b <- c(grade(90, por_clipe), grade(400, por_noite),
+       svg_text(162, 30, "sorteio por clipe", 14, vermelho), svg_text(472, 30, "sorteio por noite", 14, verde),
+       svg_caption(162, 235, "Toda noite está nos dois lados", "o teste repete fundo e indivíduos do treino"),
+       svg_caption(472, 235, "Noites de teste nunca vistas", "build_training_set(split = \"night\")"),
+       svg_rect(590, 95, 17, 17, azul), svg_text(614, 108, "treino", 12, tinta, "start"),
+       svg_rect(590, 120, 17, 17, ocre), svg_text(614, 133, "teste", 12, tinta, "start"))
+save_schematic(b, "esquema_vazamento", 670, 265)

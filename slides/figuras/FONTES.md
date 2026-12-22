@@ -12,6 +12,12 @@ Para redesenhar, rode a partir da raiz:
 Rscript slides/figuras/R/esquemas.R
 ```
 
+O nome do clipe em `esquema_nome_clipe.png` é o de um clipe real da prática 0.
+
+## Figura com dados do AnuraSet
+
+`anuraset_espectrograma_anotado.png`: trecho de `INCT4_20200318_230000` e os rótulos fortes de *Boana faber*, do pacote do curso (doi:10.5281/zenodo.25403124; origem: AnuraSet, Cañas et al. 2023, doi:10.1038/s41597-023-02666-2), CC BY. Desenhada por `slides/figuras/R/espectrograma_anotado.R`, que precisa dos zips comum e INCT4.
+
 ## Vinhetas e site dos pacotes
 
 | Arquivo | Origem | Licença |

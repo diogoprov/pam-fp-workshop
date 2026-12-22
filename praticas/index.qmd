@@ -6,10 +6,13 @@ Cada prática tem três trilhas com o mesmo código: **dados do curso** (o
 recorte do [AnuraSet](https://soundclim.github.io/anuraweb/)), **seus dados** e **exemplo** (dados simulados que vêm no
 sheepdog, sem áudio, para quem estiver sem internet). A ordem segue o
 [cronograma](../cronograma.qmd). No dia 2, a trilha do curso usa o curiango
-(Piatti et al. 2026), que vem no crywolf.
+(Piatti et al. 2026), que vem no crywolf. A prática 0 é do dia opcional, para
+quem ainda não começou a trabalhar com os próprios dados; ela não tem a trilha
+"exemplo".
 
 | Prática | Tema | Pacote |
 |---|---|---|
+| [0](00-dados-e-classificador.qmd) (opcional) | Organizar os dados, anotar, cortar clipes com a origem e treinar um classificador | sheepdog + BirdNET-Analyzer |
 | [1](01-ler-saidas-birdnet.qmd) | Ler as saídas do BirdNET e inventariar as gravações | sheepdog |
 | [2](02-desenho-amostral.qmd) | Desenho da amostra de validação | sheepdog |
 | [3](03-escuta-e-concordancia.qmd) | Escuta e concordância entre revisores | sheepdog |
