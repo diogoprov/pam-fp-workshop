@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="pt-BR" xml:lang="pt-BR"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.11.9">
+<meta name="generator" content="quarto-1.11.10">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
@@ -43,10 +43,10 @@ ul.task-list li input[type="checkbox"] {
 <script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="../site_libs/quarto-html/anchor.min.js"></script>
 <link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-c93025ad43199b37c97217bfed81a3d5.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-43e1ce371d496c985b2730b983ed3538.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-a3e212a3e88ec142cac90d7a5c41b7af.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -116,6 +116,10 @@ ul.task-list li input[type="checkbox"] {
     </a>
     <ul class="dropdown-menu" aria-labelledby="nav-menu-slides">    
         <li>
+    <a class="dropdown-item" href="../slides/00-dados-e-classificadores.html">
+ <span class="dropdown-text">Aula 0 (opcional): dos arquivos ao classificador</span></a>
+  </li>  
+        <li>
     <a class="dropdown-item" href="../slides/01-escore-e-falsos-positivos.html">
  <span class="dropdown-text">Aula 1: do escore à probabilidade</span></a>
   </li>  
@@ -137,6 +141,10 @@ ul.task-list li input[type="checkbox"] {
         <li>
     <a class="dropdown-item" href="../praticas/index.html">
  <span class="dropdown-text">Visão geral</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../praticas/00-dados-e-classificador.html">
+ <span class="dropdown-text">0. Dos arquivos ao conjunto de treino (opcional)</span></a>
   </li>  
         <li>
     <a class="dropdown-item" href="../praticas/01-ler-saidas-birdnet.html">
@@ -224,7 +232,7 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<p>Cada prática tem três trilhas com o mesmo código: <strong>dados do curso</strong> (o recorte do <a href="https://soundclim.github.io/anuraweb/">AnuraSet</a>), <strong>seus dados</strong> e <strong>exemplo</strong> (dados simulados que vêm no sheepdog, sem áudio, para quem estiver sem internet). A ordem segue o <a href="../cronograma.html">cronograma</a>. No dia 2, a trilha do curso usa o curiango (Piatti et al.&nbsp;2026), que vem no crywolf.</p>
+<p>Cada prática tem três trilhas com o mesmo código: <strong>dados do curso</strong> (o recorte do <a href="https://soundclim.github.io/anuraweb/">AnuraSet</a>), <strong>seus dados</strong> e <strong>exemplo</strong> (dados simulados que vêm no sheepdog, sem áudio, para quem estiver sem internet). A ordem segue o <a href="../cronograma.html">cronograma</a>. No dia 2, a trilha do curso usa o curiango (Piatti et al.&nbsp;2026), que vem no crywolf. A prática 0 é do dia opcional, para quem ainda não começou a trabalhar com os próprios dados; ela não tem a trilha “exemplo”.</p>
 <table class="caption-top table">
 <thead>
 <tr class="header">
@@ -235,51 +243,56 @@ ul.task-list li input[type="checkbox"] {
 </thead>
 <tbody>
 <tr class="odd">
+<td><a href="../praticas/00-dados-e-classificador.html">0</a> (opcional)</td>
+<td>Organizar os dados, anotar, cortar clipes com a origem e treinar um classificador</td>
+<td>sheepdog + BirdNET-Analyzer</td>
+</tr>
+<tr class="even">
 <td><a href="../praticas/01-ler-saidas-birdnet.html">1</a></td>
 <td>Ler as saídas do BirdNET e inventariar as gravações</td>
 <td>sheepdog</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="../praticas/02-desenho-amostral.html">2</a></td>
 <td>Desenho da amostra de validação</td>
 <td>sheepdog</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="../praticas/03-escuta-e-concordancia.html">3</a></td>
 <td>Escuta e concordância entre revisores</td>
 <td>sheepdog</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="../praticas/04-calibracao.html">4</a></td>
 <td>Calibração dos escores e limiares</td>
 <td>sheepdog</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="../praticas/05-historicos-e-exportacao.html">5</a></td>
 <td>Históricos de detecção e exportação para o crywolf</td>
 <td>sheepdog</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="../praticas/06-modelo-taxa-constante.html">6</a></td>
 <td>Ajuste do modelo de taxa constante</td>
 <td>crywolf</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="../praticas/07-convergencia-e-checagens.html">7</a></td>
 <td>Convergência e checagens preditivas</td>
 <td>crywolf</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="../praticas/08-taxa-fp-loo-predicao.html">8</a></td>
 <td>Modelar a taxa de falsos positivos; LOO; predição</td>
 <td>crywolf</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="../praticas/09-fechar-o-ciclo.html">9</a></td>
 <td>Segunda rodada dirigida, quanto verificar, limiar</td>
 <td>crywolf + sheepdog</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="../praticas/10-matrizes-de-comunidade.html">10</a></td>
 <td>Matrizes de comunidade com a incerteza da calibração</td>
 <td>sheepdog (+ crywolf)</td>

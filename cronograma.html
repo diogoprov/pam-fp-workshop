@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="pt-BR" xml:lang="pt-BR"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.11.9">
+<meta name="generator" content="quarto-1.11.10">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
@@ -43,10 +43,10 @@ ul.task-list li input[type="checkbox"] {
 <script src="site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="site_libs/quarto-html/anchor.min.js"></script>
 <link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-c93025ad43199b37c97217bfed81a3d5.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-43e1ce371d496c985b2730b983ed3538.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-a3e212a3e88ec142cac90d7a5c41b7af.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -116,6 +116,10 @@ ul.task-list li input[type="checkbox"] {
     </a>
     <ul class="dropdown-menu" aria-labelledby="nav-menu-slides">    
         <li>
+    <a class="dropdown-item" href="./slides/00-dados-e-classificadores.html">
+ <span class="dropdown-text">Aula 0 (opcional): dos arquivos ao classificador</span></a>
+  </li>  
+        <li>
     <a class="dropdown-item" href="./slides/01-escore-e-falsos-positivos.html">
  <span class="dropdown-text">Aula 1: do escore à probabilidade</span></a>
   </li>  
@@ -137,6 +141,10 @@ ul.task-list li input[type="checkbox"] {
         <li>
     <a class="dropdown-item" href="./praticas/index.html">
  <span class="dropdown-text">Visão geral</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./praticas/00-dados-e-classificador.html">
+ <span class="dropdown-text">0. Dos arquivos ao conjunto de treino (opcional)</span></a>
   </li>  
         <li>
     <a class="dropdown-item" href="./praticas/01-ler-saidas-birdnet.html">
@@ -204,7 +212,8 @@ ul.task-list li input[type="checkbox"] {
     <h2 id="toc-title">Nesta página</h2>
    
   <ul>
-  <li><a href="#dia-1-sheepdog-da-saída-do-birdnet-a-detecções-validadas-e-calibradas" id="toc-dia-1-sheepdog-da-saída-do-birdnet-a-detecções-validadas-e-calibradas" class="nav-link active" data-scroll-target="#dia-1-sheepdog-da-saída-do-birdnet-a-detecções-validadas-e-calibradas">Dia 1: sheepdog, da saída do BirdNET a detecções validadas e calibradas</a></li>
+  <li><a href="#dia-0-opcional-dos-arquivos-ao-classificador" id="toc-dia-0-opcional-dos-arquivos-ao-classificador" class="nav-link active" data-scroll-target="#dia-0-opcional-dos-arquivos-ao-classificador">Dia 0 (opcional): dos arquivos ao classificador</a></li>
+  <li><a href="#dia-1-sheepdog-da-saída-do-birdnet-a-detecções-validadas-e-calibradas" id="toc-dia-1-sheepdog-da-saída-do-birdnet-a-detecções-validadas-e-calibradas" class="nav-link" data-scroll-target="#dia-1-sheepdog-da-saída-do-birdnet-a-detecções-validadas-e-calibradas">Dia 1: sheepdog, da saída do BirdNET a detecções validadas e calibradas</a></li>
   <li><a href="#dia-2-crywolf-ocupação-com-falsos-positivos" id="toc-dia-2-crywolf-ocupação-com-falsos-positivos" class="nav-link" data-scroll-target="#dia-2-crywolf-ocupação-com-falsos-positivos">Dia 2: crywolf, ocupação com falsos positivos</a></li>
   <li><a href="#versão-de-1-dia" id="toc-versão-de-1-dia" class="nav-link" data-scroll-target="#versão-de-1-dia">Versão de 1 dia</a></li>
   </ul>
@@ -232,7 +241,89 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<p>Toda prática tem duas trilhas com o mesmo código: <strong>seus dados</strong> e <strong>dados do curso</strong> (o <a href="./dados.html">recorte do AnuraSet</a> no dia 1 e o curiango no dia 2).</p>
+<p>Toda prática tem duas trilhas com o mesmo código: <strong>seus dados</strong> e <strong>dados do curso</strong> (o <a href="./dados.html">recorte do AnuraSet</a> nos dias 0 e 1 e o curiango no dia 2).</p>
+<p>O curso são os <strong>dias 1 e 2</strong>. O dia 0 é opcional, para turmas que ainda não começaram a trabalhar com os próprios dados.</p>
+<section id="dia-0-opcional-dos-arquivos-ao-classificador" class="level2">
+<h2 class="anchored" data-anchor-id="dia-0-opcional-dos-arquivos-ao-classificador">Dia 0 (opcional): dos arquivos ao classificador</h2>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Horário</th>
+<th>Bloco</th>
+<th>Conteúdo</th>
+<th>Funções e vinhetas</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>08:30–09:00</td>
+<td>Abertura</td>
+<td>Rodada rápida: que dados cada um tem, onde estão, o que falta; instalação de quem não conseguiu antes</td>
+<td></td>
+</tr>
+<tr class="even">
+<td>09:00–09:45</td>
+<td><a href="./slides/00-dados-e-classificadores.html">Aula 0</a>, parte 1</td>
+<td>Gerenciar os dados: áudio intocável, pastas, nomes, metadados, esforço, cópias</td>
+<td>vinheta <em>Organising the data</em></td>
+</tr>
+<tr class="odd">
+<td>09:45–10:30</td>
+<td><a href="./praticas/00-dados-e-classificador.html">Prática 0</a>, parte 1</td>
+<td>Inventariar e conferir as gravações</td>
+<td><a href="https://provetelab.org/sheepdog/reference/list_recordings.html" title="sheepdog::list_recordings"><code>list_recordings()</code></a></td>
+</tr>
+<tr class="even">
+<td>10:30–10:45</td>
+<td>Café</td>
+<td></td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>10:45–12:15</td>
+<td>Aula 0, parte 2, e prática 0, parte 2</td>
+<td>O que é um evento; escrever o protocolo; anotar em duplas no Raven ou no Audacity; comparar com o especialista</td>
+<td><a href="https://provetelab.org/sheepdog/reference/read_annotation_tables.html" title="sheepdog::read_annotation_tables"><code>read_annotation_tables()</code></a></td>
+</tr>
+<tr class="even">
+<td>12:15–13:30</td>
+<td>Almoço</td>
+<td></td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>13:30–14:15</td>
+<td>Aula 0, parte 3</td>
+<td>Construir um classificador: o que pôr no treino, ruído, vazamento entre treino e teste, desempenho</td>
+<td></td>
+</tr>
+<tr class="even">
+<td>14:15–15:30</td>
+<td>Prática 0, partes 3 e 4</td>
+<td>Um clipe por canto, com a origem registrada; ruído; pastas de treino e teste separados por noite</td>
+<td><a href="https://provetelab.org/sheepdog/reference/annotations_to_clips.html" title="sheepdog::annotations_to_clips"><code>annotations_to_clips()</code></a>, <a href="https://provetelab.org/sheepdog/reference/build_training_set.html" title="sheepdog::build_training_set"><code>build_training_set()</code></a></td>
+</tr>
+<tr class="odd">
+<td>15:30–15:45</td>
+<td>Café</td>
+<td></td>
+<td></td>
+</tr>
+<tr class="even">
+<td>15:45–16:45</td>
+<td>Prática 0, partes 5 e 6</td>
+<td>Treinar (demonstração do instrutor); precisão e recall por limiar</td>
+<td><a href="https://provetelab.org/sheepdog/reference/annotations_to_windows.html" title="sheepdog::annotations_to_windows"><code>annotations_to_windows()</code></a>, <a href="https://provetelab.org/sheepdog/reference/window_performance.html" title="sheepdog::window_performance"><code>window_performance()</code></a>; vinheta <em>Retraining the classifier</em></td>
+</tr>
+<tr class="odd">
+<td>16:45–17:30</td>
+<td>Clínica e fechamento</td>
+<td>O plano de dados de cada um; o que trazer para o dia 1</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+</section>
 <section id="dia-1-sheepdog-da-saída-do-birdnet-a-detecções-validadas-e-calibradas" class="level2">
 <h2 class="anchored" data-anchor-id="dia-1-sheepdog-da-saída-do-birdnet-a-detecções-validadas-e-calibradas">Dia 1: sheepdog, da saída do BirdNET a detecções validadas e calibradas</h2>
 <table class="caption-top table">

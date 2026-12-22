@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="pt-BR" xml:lang="pt-BR"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.11.9">
+<meta name="generator" content="quarto-1.11.10">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
@@ -78,10 +78,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <script src="site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="site_libs/quarto-html/anchor.min.js"></script>
 <link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-c93025ad43199b37c97217bfed81a3d5.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-43e1ce371d496c985b2730b983ed3538.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-a3e212a3e88ec142cac90d7a5c41b7af.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -151,6 +151,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     </a>
     <ul class="dropdown-menu" aria-labelledby="nav-menu-slides">    
         <li>
+    <a class="dropdown-item" href="./slides/00-dados-e-classificadores.html">
+ <span class="dropdown-text">Aula 0 (opcional): dos arquivos ao classificador</span></a>
+  </li>  
+        <li>
     <a class="dropdown-item" href="./slides/01-escore-e-falsos-positivos.html">
  <span class="dropdown-text">Aula 1: do escore à probabilidade</span></a>
   </li>  
@@ -172,6 +176,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
         <li>
     <a class="dropdown-item" href="./praticas/index.html">
  <span class="dropdown-text">Visão geral</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./praticas/00-dados-e-classificador.html">
+ <span class="dropdown-text">0. Dos arquivos ao conjunto de treino (opcional)</span></a>
   </li>  
         <li>
     <a class="dropdown-item" href="./praticas/01-ler-saidas-birdnet.html">
@@ -243,7 +251,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#pacotes" id="toc-pacotes" class="nav-link" data-scroll-target="#pacotes">2. Pacotes</a></li>
   <li><a href="#checagem" id="toc-checagem" class="nav-link" data-scroll-target="#checagem">3. Checagem</a></li>
   <li><a href="#dados" id="toc-dados" class="nav-link" data-scroll-target="#dados">4. Dados</a></li>
-  <li><a href="#formulário" id="toc-formulário" class="nav-link" data-scroll-target="#formulário">5. Formulário</a></li>
+  <li><a href="#só-para-o-dia-0-opcional" id="toc-só-para-o-dia-0-opcional" class="nav-link" data-scroll-target="#só-para-o-dia-0-opcional">5. Só para o dia 0 (opcional)</a></li>
+  <li><a href="#formulário" id="toc-formulário" class="nav-link" data-scroll-target="#formulário">6. Formulário</a></li>
   </ul>
 <div class="toc-actions"><ul><li><a href="https://github.com/diogoprov/pam-fp-workshop/issues/new" class="toc-action"><i class="bi bi-github"></i>Criar uma issue</a></li></ul></div></nav>
     </div>
@@ -281,16 +290,17 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="pacotes" class="level2">
 <h2 class="anchored" data-anchor-id="pacotes">2. Pacotes</h2>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># sheepdog, do CRAN</span></span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="st">"sheepdog"</span>)</span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="co"># crywolf e cmdstanr, do R-universe</span></span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="st">"crywolf"</span>, <span class="at">repos =</span> <span class="fu">c</span>(<span class="st">"https://diogoprov.r-universe.dev"</span>,</span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>                                      <span class="st">"https://stan-dev.r-universe.dev"</span>,</span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>                                      <span class="fu">getOption</span>(<span class="st">"repos"</span>)))</span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="co"># CmdStan (uma vez; o crywolf exige a versão 2.40 ou mais nova)</span></span>
-<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>cmdstanr<span class="sc">::</span><span class="fu">install_cmdstan</span>()</span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># sheepdog, crywolf e cmdstanr, do R-universe. O sheepdog do CRAN (3.4.1) ainda</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="co"># não tem annotations_to_clips(), usada no dia 0</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="fu">c</span>(<span class="st">"sheepdog"</span>, <span class="st">"crywolf"</span>), <span class="at">repos =</span> <span class="fu">c</span>(<span class="st">"https://diogoprov.r-universe.dev"</span>,</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>                                                    <span class="st">"https://stan-dev.r-universe.dev"</span>,</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>                                                    <span class="fu">getOption</span>(<span class="st">"repos"</span>)))</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="co"># usados nas práticas</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="fu">c</span>(<span class="st">"dplyr"</span>, <span class="st">"tidyr"</span>, <span class="st">"readr"</span>, <span class="st">"stringr"</span>, <span class="st">"ggplot2"</span>, <span class="st">"av"</span>, <span class="st">"shiny"</span>))</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="co"># CmdStan (uma vez; o crywolf exige a versão 2.40 ou mais nova)</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>cmdstanr<span class="sc">::</span><span class="fu">install_cmdstan</span>()</span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="checagem" class="level2">
 <h2 class="anchored" data-anchor-id="checagem">3. Checagem</h2>
@@ -309,8 +319,17 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p><strong>Se não tem</strong>, baixe o <a href="./dados.html">pacote de dados do curso</a> antes de viajar.</p>
 <p>Traga <strong>fones de ouvido</strong>: a prática de escuta não funciona com caixa de som.</p>
 </section>
+<section id="só-para-o-dia-0-opcional" class="level2">
+<h2 class="anchored" data-anchor-id="só-para-o-dia-0-opcional">5. Só para o dia 0 (opcional)</h2>
+<ul>
+<li><strong>Raven</strong> ou <a href="https://www.audacityteam.org/">Audacity</a> (gratuito), para anotar. Abra uma das gravações do curso para testar.</li>
+<li>O zip comum e o do INCT20955 do <a href="./dados.html">pacote de dados</a>.</li>
+<li>Se tiver, 5 a 10 gravações suas e a planilha de sítios, do jeito que está.</li>
+<li><strong>Não é preciso</strong> instalar o BirdNET-Analyzer: o instrutor roda o treino. Quem quiser acompanhar instala a versão 3.0.0 antes, e roda um treino uma vez, para o modelo base (mais de 300 MB) já ficar baixado.</li>
+</ul>
+</section>
 <section id="formulário" class="level2">
-<h2 class="anchored" data-anchor-id="formulário">5. Formulário</h2>
+<h2 class="anchored" data-anchor-id="formulário">6. Formulário</h2>
 <p>Responda o formulário de inscrição sobre os seus dados (espécies, número de sítios e gravadores, versão do BirdNET, covariáveis). Ele ajuda a montar as duplas e a clínica do dia 2. [A DEFINIR: link do formulário]</p>
 
 
