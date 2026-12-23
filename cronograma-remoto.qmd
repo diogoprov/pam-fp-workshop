@@ -125,7 +125,7 @@ já prontos: basta instalar o sheepdog.
 
 ## Webinar {#webinar}
 
-Aberto e gravado. Não é preciso instalar nada.
+Aberto e gravado. Não é preciso instalar nada. [Slides](slides/webinar.qmd).
 
 | Min | Bloco |
 |---|---|

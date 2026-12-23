@@ -37,3 +37,13 @@ O nome do clipe em `esquema_nome_clipe.png` é o de um clipe real da prática 0.
 | `katsis2025_fig3_limiar.png`, `katsis2025_fig4a_verificacao.png` | Katsis et al. (2025), *Scientific Reports*, 15, 14700, doi:10.1038/s41598-025-95207-3, Fig. 3 e painel (a) da Fig. 4, extraídas com `pdfimages` do PDF do site da Nature (licença CC BY 4.0 declarada no artigo e no Crossref) |
 | `rhinehart2022_fig1_mistura.png` | Rhinehart, Turek & Kitzes (2022), *Methods in Ecology and Evolution*, 13, 1778–1789, doi:10.1111/2041-210x.13905, Fig. 1, extraída com `pdfimages` do PDF publicado (baixado pelo Diogo; CC BY 4.0 declarada no artigo e no Crossref) |
 | `ogawa2025_fig1a_modelos.png`, `ogawa2025_fig3_mapas.png` | Ogawa et al. (2025), *Ecology*, 106, e70086, doi:10.1002/ecy.70086, painel (a) da Fig. 1 (recortado) e Fig. 3, extraídas com `pdfimages` do PDF publicado (baixado pelo Diogo; CC BY 4.0 declarada no artigo e no Crossref) |
+
+## Webinar
+
+| Arquivo | Fonte |
+|---|---|
+| `curiango_com_sem_fp.png` | `R/curiango_com_sem_fp.R`; dados `curiango` do crywolf (Piatti et al. 2026, CC BY 4.0) |
+| `anuraset_precisao_por_escore.png` | `R/precisao_por_escore.R`; recorte do AnuraSet no Zenodo, doi:10.5281/zenodo.25403124 |
+| `sheepdog_calibracao_exemplo.png` | `R/calibracao_exemplo.R`; dados de exemplo do sheepdog |
+| `crywolf-preprint_fig4cd_intervalos.png` | Recorte (painéis c e d) de `crywolf-preprint_fig4_intervalos.png`, CC BY 4.0 |
+| `sheepdog_run_app.png` | Captura do `run_app()` do sheepdog com clipes do sítio INCT4 |

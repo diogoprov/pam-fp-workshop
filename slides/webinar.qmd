@@ -1,0 +1,329 @@
+---
+title: "Uma detecção falsa basta"
+subtitle: "Do BirdNET à ocupação, com sheepdog e crywolf · Webinar"
+author: "Diogo B. Provete e Liliana Piatti"
+format:
+  revealjs:
+    theme: simple
+    css: estilo.css
+    slide-number: true
+    logo: ../assets/sheepdog-logo.png
+    footer: "[pam-fp-workshop](https://provetelab.org/pam-fp-workshop/)"
+execute:
+  echo: true
+  eval: false
+---
+
+## Quantas noites o curiango usou?
+
+Pantanal, 7 pontos de gravação, 439 sítios-noite, um classificador treinado
+para a espécie.
+
+. . .
+
+::: {style="font-size: 1.5em; text-align: center; margin-top: 1em;"}
+Supondo zero falsos positivos: [**25%**]{.destaque}
+
+Com os falsos positivos no modelo: [**7%**]{style="color: #1f5c8b;"}
+:::
+
+. . .
+
+Mesmas gravações, mesmo classificador, mesmo limiar.
+
+::: {.credito}
+Dados: Piatti et al. (2026), CC BY 4.0, 1 noite em cada 4. Limiar 0,40. Modelos com temperatura, umidade e luar.
+:::
+
+::: notes
+Abertura, 5 min. Antes de mostrar os números, peça um palpite no chat.
+Médias a posteriori: 25% (IC 95% 21 a 29) e 7% (5 a 9). O script é
+slides/figuras/R/curiango_com_sem_fp.R.
+:::
+
+## Hoje
+
+1. Por que isso acontece
+2. **sheepdog**: que clipes ouvir, e o que o escore quer dizer
+3. **crywolf**: ocupação sem supor zero falsos positivos
+4. Quando você **não** precisa disto
+
+Deixe as perguntas no chat. Os slides e o código estão no site.
+
+# O problema
+
+## Uma detecção falsa basta
+
+![](figuras/esquema_fp_sitio_vazio.png){.r-stretch fig-align="center"}
+
+::: {.credito}
+Valores ilustrativos.
+:::
+
+::: notes
+O problema: 10 min no total. Modelos de ocupação padrão supõem zero falsos
+positivos.
+:::
+
+## Meio por cento parece pouco
+
+No curiango, o classificador erra em cerca de **0,5%** dos minutos de uma
+noite sem a espécie.
+
+. . .
+
+Mas uma noite tem uns 56 minutos gravados:
+
+```r
+1 - (1 - 0.005)^56
+#> [1] 0.2447
+```
+
+. . .
+
+Uma em cada **quatro** noites vazias teria ao menos uma detecção falsa.
+
+::: notes
+p10 = 0,0050 (IC 95% 0,0041 a 0,0060), estimado pelo crywolf no mesmo ajuste
+da abertura.
+:::
+
+## "Então eu subo o limiar"
+
+![](figuras/anuraset_precisao_por_escore.png){.r-stretch fig-align="center"}
+
+O escore perto de 0,3 acerta 97% das vezes em *Boana faber* e 22% em
+*Leptodactylus latrans*.
+
+::: {.credito}
+AnuraSet (Cañas et al. 2023), sítio INCT20955, classificador do curso, gravações fora do treino. Faixas com 20 janelas ou mais;
+sombra: intervalo de 95%; tracejado: escore igual à precisão.
+:::
+
+::: notes
+O escore não é uma probabilidade, e o que ele vale muda com a espécie. Um
+limiar único, copiado de outro estudo, não resolve. E subir o limiar também
+joga fora detecções verdadeiras.
+:::
+
+# sheepdog: do escore à probabilidade
+
+## Três passos
+
+![](figuras/sheepdog_schematic_selection.png){.r-stretch fig-align="center"}
+
+**Sortear** clipes, **ouvir**, **calibrar**.
+
+::: notes
+sheepdog: 20 min, com demonstração ao vivo. Nesta figura: "top" só olha os
+clipes mais fáceis e superestima a precisão. Para calibrar, sorteie.
+:::
+
+## 1. Sortear
+
+```r
+library(sheepdog)
+
+det <- read_selection_tables("anuraset-curso/birdnet")
+
+clipes <- select_clips(det, sampling_mode = "random_detections",
+                       occasion_unit = "file", threshold = 0.1,
+                       target_total = 25, seed = 2026)
+clipes <- cut_clips(clipes, "validacao")
+```
+
+- Lê direto as tabelas do BirdNET.
+- Guarda a **probabilidade de inclusão** de cada clipe.
+
+::: notes
+Demonstração: rode antes o corte dos clipes; ao vivo, só mostre a tabela.
+:::
+
+## 2. Ouvir
+
+![](figuras/sheepdog_run_app.png){.r-stretch fig-align="center"}
+
+::: notes
+Demonstração ao vivo do run_app(): ouvir uns cinco clipes e pedir o veredito
+no chat. Teste o compartilhamento de som antes. Teclas: p, n, u. Com
+blind = TRUE, o escore fica escondido, para não influenciar o ouvinte.
+Plano B, se o som falhar: esta captura.
+:::
+
+## 3. Calibrar
+
+```r
+val <- read_validations(arquivos)          # os seus vereditos
+
+modelos <- calibration_models()
+cv <- compare_calibration_models(val, modelos)
+m <- select_calibration_model(cv)
+
+fit <- fit_calibration(val, modelos[[m]])
+plot_calibration(fit, val, p_min = 0.95)
+```
+
+- Cada escore vira **P(verdadeira)**, por sítio e espécie.
+- O limiar passa a ser uma escolha sua: "quero 95% de chance de acerto".
+
+## Cada espécie tem a sua curva
+
+![](figuras/sheepdog_calibracao_exemplo.png){.r-stretch fig-align="center"}
+
+::: {.credito}
+Dados de exemplo do sheepdog: 8 espécies, 4 sítios. Tracejado: probabilidade de 0,95.
+:::
+
+::: notes
+Em pse_pla nenhuma curva chega a 0,95: nenhum limiar garante essa precisão.
+É melhor saber disso antes de rodar o modelo de ocupação.
+:::
+
+## O que sai do sheepdog
+
+- `calibrated_thresholds()`: o limiar de cada espécie em cada sítio
+- `detection_history()`: histórico de detecção por noite
+- `export_occupancy_data()`: tudo pronto para o modelo de ocupação
+
+. . .
+
+Escolher bem o limiar **diminui** os falsos positivos. Não os zera.
+
+# crywolf: ocupação com falsos positivos
+
+## Dois métodos, um estado
+
+![](figuras/esquema_dois_metodos.png){.r-stretch fig-align="center"}
+
+::: {.credito}
+Desenho de Miller et al. (2011) e Chambert et al. (2015).
+:::
+
+::: notes
+crywolf: 20 min. A parte que alguém ouviu ancora a taxa de falsos positivos.
+As gravações verificadas têm de ser sorteadas sem olhar o classificador.
+:::
+
+## Uma linha a mais
+
+```r
+library(crywolf)
+
+d <- fp_data(auto, sitios, verificados, site = "site_night")
+
+# supõe zero falsos positivos
+m0 <- fp_occu(d, occ = ~ temp + rh + moon, fp = NULL)
+
+# estima os falsos positivos
+m1 <- fp_occu(d, occ = ~ temp + rh + moon, fp = ~ 1)
+```
+
+- Fórmulas como as de um GLM; o Stan fica por baixo.
+- 439 sítios-noite e 24.509 minutos: cerca de 1 minuto por ajuste.
+
+## A conclusão muda
+
+![](figuras/curiango_com_sem_fp.png){.r-stretch fig-align="center"}
+
+::: {.credito}
+Média a posteriori e intervalo de 95%. Azul: crywolf; vermelho: supondo zero falsos positivos. Dados: Piatti et al. (2026).
+:::
+
+::: notes
+A ocupação cai de 25% para 7%. O efeito do luar, invisível no modelo padrão
+(0,07; -0,16 a 0,33), aparece (0,65; 0,09 a 1,34). O da umidade quase não
+muda. Cuidado: é 1 noite em cada 4, com só 5 sítios-noite de presença
+confirmada pelo especialista. Com outros limiares os efeitos mudam; veja a
+Fig. 7 do preprint.
+:::
+
+## E se o erro segue o ambiente?
+
+Se mais chuva ou mais coro trouxer mais erro, a taxa constante também engana:
+
+![](figuras/crywolf-preprint_fig4cd_intervalos.png){.r-stretch fig-align="center"}
+
+::: {.credito}
+Provete, Rhinehart, Piatti & Sugai (2026), bioRxiv, Fig. 4, painéis c e d (recorte), CC BY 4.0. Simulação. Vermelho: o intervalo não contém o valor verdadeiro.
+:::
+
+::: notes
+Olhe o painel d: o efeito verdadeiro é -0,8 e o modelo diz perto de zero, com
+intervalos estreitos. Nada no ajuste avisa.
+:::
+
+## A saída: modelar a taxa
+
+```r
+m2 <- fp_occu(d, occ = ~ temp + rh + moon,
+              fp  = ~ temp + rh + moon, init = 0.5)
+
+loo::loo_compare(list(constante = loo(m1), ambiente = loo(m2)))
+```
+
+- Na simulação, **ouvir mais não resolveu**, nem com 90% dos sítios
+  verificados.
+- Pôr no modelo o gradiente que causa o erro resolveu.
+
+::: {.credito}
+Provete et al. (2026), bioRxiv.
+:::
+
+# Para levar
+
+## Da espécie à comunidade
+
+![](figuras/sheepdog_schematic_draws.png){.r-stretch fig-align="center"}
+
+Matrizes de sítios por espécies com a **incerteza** da calibração:
+`history_draws()` e `community_matrices_draws()`.
+
+## Quando você **não** precisa disto
+
+- Você vai **ouvir todas** as detecções que entram na análise.
+- Você só quer uma **lista de espécies**, e confirma cada uma.
+- A sua pergunta não é de ocupação nem de comunidade: talvez baste a
+  calibração.
+
+E quando os pacotes não salvam: poucos sítios, nenhuma gravação ouvida ao
+acaso, espécie que o classificador quase nunca acerta.
+
+## Comece hoje
+
+```r
+install.packages("sheepdog")
+install.packages("crywolf", repos = c("https://diogoprov.r-universe.dev",
+                                      "https://stan-dev.r-universe.dev",
+                                      "https://cloud.r-project.org"))
+```
+
+- [provetelab.org/sheepdog](https://provetelab.org/sheepdog/) ·
+  [provetelab.org/crywolf](https://provetelab.org/crywolf/)
+- Práticas completas: [provetelab.org/pam-fp-workshop](https://provetelab.org/pam-fp-workshop/)
+- Oficina e curso remotos: [formatos e programa](../cronograma-remoto.qmd)
+
+Usou? Cite os pacotes: `citation("sheepdog")`, `citation("crywolf")`.
+
+::: notes
+Ponha no chat o link do formulário de inscrição.
+:::
+
+## Perguntas?
+
+::: {style="text-align: center; margin-top: 1em;"}
+![](../assets/sheepdog-logo.png){height="260"} ![](../assets/crywolf-logo.png){height="260"}
+:::
+
+::: notes
+15 min. Se o chat estiver calado: "que espécie o BirdNET mais erra nos seus
+dados?"
+:::
+
+## Referências {.referencias}
+
+- Cañas, J. S. et al. (2023). A dataset for benchmarking Neotropical anuran calls identification in passive acoustic monitoring. *Scientific Data*, 10, 771. doi:10.1038/s41597-023-02666-2
+- Chambert, T., Miller, D. A. W. & Nichols, J. D. (2015). Modeling false positive detections in species occurrence data under different study designs. *Ecology*, 96, 332–339. doi:10.1890/14-1507.1
+- Miller, D. A. et al. (2011). Improving occupancy estimation when two types of observational error occur: non-detection and species misidentification. *Ecology*, 92, 1422–1428. doi:10.1890/10-1396.1
+- Piatti, L. et al. (2026). Methodological choices influence ecological inference in passive acoustic monitoring of a Neotropical nightjar. *Journal of Avian Biology*, 2026, e03737. doi:10.1002/jav.03737
+- Provete, D. B., Piatti, L. & Sugai, L. S. M. (2026). sheepdog: probability-based validation and Bayesian calibration of automated acoustic detections for occupancy models. EcoEvoRxiv. doi:10.32942/x2h99s
+- Provete, D. B., Rhinehart, T., Piatti, L. & Sugai, L. S. M. (2026). Verifying more is not enough when false positives strongly track the environmental gradient in occupancy models. bioRxiv. doi:10.64898/2026.12.11.773427
