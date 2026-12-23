@@ -11,6 +11,8 @@ Site: <https://provetelab.org/pam-fp-workshop/>
 |---|---|
 | `index.qmd`, `cronograma.qmd`, `preparacao.qmd`, `dados.qmd` | Páginas do site (Quarto) |
 | `slides/` | Aulas em Quarto revealjs (Aula 0 do dia opcional, Aula 1, Aula 2, encerramento); figuras em `slides/figuras/`, com a origem e a licença de cada uma em `slides/figuras/FONTES.md` e os esquemas novos em `slides/figuras/R/esquemas.R`; o espectrograma da Aula 0 em `slides/figuras/R/espectrograma_anotado.R` |
+| `cronograma-remoto.qmd` | Formatos remotos: webinar, oficina, curso e módulo 0 |
+| `divulgacao/` | Script que cria o formulário de inscrição no Google Forms |
 | `praticas/` | Roteiros das práticas |
 | `preparacao/checar_instalacao.R` | Script que os participantes rodam antes do curso |
 | `data-raw/` | Scripts numerados que montam o recorte do AnuraSet (ver `data-raw/README.md`) |

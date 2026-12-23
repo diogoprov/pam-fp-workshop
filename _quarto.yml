@@ -30,6 +30,8 @@ website:
         text: Início
       - href: cronograma.qmd
         text: Cronograma
+      - href: cronograma-remoto.qmd
+        text: Versão remota
       - href: preparacao.qmd
         text: Preparação
       - href: dados.qmd
