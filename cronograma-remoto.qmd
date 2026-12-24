@@ -1,0 +1,137 @@
+---
+title: "Versão remota"
+---
+
+O mesmo conteúdo dos [dias 1 e 2](cronograma.qmd), em sessões mais curtas. A
+escuta e os ajustes demorados ficam para os intervalos entre elas. As datas da
+primeira turma ainda não estão definidas.
+
+| Formato | Duração | Para quem | O que você leva |
+|---|---|---|---|
+| [Webinar](#webinar) | 1h15 | quem usa ou pretende usar o BirdNET | entender o que os falsos positivos fazem com a sua conclusão |
+| [Oficina](#oficina) | 3h30 | quem quer experimentar os pacotes | o sheepdog rodando no seu computador |
+| [Curso](#curso) | 5 sessões de 3h | quem vai analisar os próprios dados | o pipeline completo, da saída do BirdNET à ocupação |
+| [Módulo 0](#modulo-0) (opcional) | 2 sessões de 3h | quem ainda não rodou um classificador | dados organizados, protocolo de anotação e pastas de treino |
+
+## Curso {#curso}
+
+Cinco sessões ao vivo de 3 horas, em duas semanas e meia. Horário previsto: 14h às
+17h, de Brasília. Entre as sessões, reserve de 1 a 2 horas para a tarefa.
+
+| Encontro | Quando | Tema |
+|---|---|---|
+| Plantão de instalação (1h) | uma semana antes | R, pacotes e CmdStan funcionando |
+| Sessão 1 | semana 1, terça | O problema e os dados |
+| Sessão 2 | semana 1, quinta | Que clipes ouvir, e como |
+| Sessão 3 | semana 2, terça | Do escore à probabilidade |
+| Sessão 4 | semana 2, quinta | Ocupação com falsos positivos |
+| Sessão 5 | semana 3, terça | Fechar o ciclo e os seus dados |
+
+### Antes: plantão de instalação
+
+Siga a [preparação](preparacao.qmd) e rode `checar_instalacao.R`. Quem chegar ao
+**✅ Tudo pronto** não precisa vir ao plantão. Baixe também o
+[pacote de dados](dados.qmd): o zip comum e o do INCT20955.
+
+### Sessão 1: o problema e os dados
+
+| Min | Bloco |
+|---|---|
+| 10 | Abertura |
+| 15 | Demonstração no curiango: a mesma análise com e sem os falsos positivos |
+| 50 | [Aula 1](slides/01-escore-e-falsos-positivos.qmd): do escore à probabilidade |
+| 10 | Pausa |
+| 45 | [Prática 1](praticas/01-ler-saidas-birdnet.qmd): ler as saídas do BirdNET |
+| 35 | [Prática 2](praticas/02-desenho-amostral.qmd), começo: os quatro desenhos |
+| 15 | Dúvidas e tarefa |
+
+**Tarefa:** rodar a prática 1 nos seus dados, se tiver.
+
+### Sessão 2: que clipes ouvir, e como
+
+| Min | Bloco |
+|---|---|
+| 15 | Dúvidas da tarefa |
+| 75 | [Prática 2](praticas/02-desenho-amostral.qmd): sortear e cortar os clipes |
+| 10 | Pausa |
+| 50 | [Prática 3](praticas/03-escuta-e-concordancia.qmd): `run_app()`; os primeiros dez clipes ouvidos em grupo |
+| 20 | Formar as duplas e combinar os critérios |
+| 10 | Tarefa |
+
+**Tarefa, a mais longa do curso:** ouvir os seus clipes (de 60 a 100) e os cerca
+de 20 da dupla, com fones, e pôr os seus vereditos na pasta compartilhada.
+
+### Sessão 3: do escore à probabilidade
+
+| Min | Bloco |
+|---|---|
+| 35 | [Prática 3](praticas/03-escuta-e-concordancia.qmd): concordância na dupla e com o especialista |
+| 65 | [Prática 4](praticas/04-calibracao.qmd): calibração e limiares |
+| 10 | Pausa |
+| 50 | [Prática 5](praticas/05-historicos-e-exportacao.qmd): históricos e exportação para o crywolf |
+| 20 | Dúvidas e tarefa |
+
+**Tarefa:** terminar a exportação e compilar o modelo do crywolf com
+`fp_compile()`.
+
+### Sessão 4: ocupação com falsos positivos
+
+| Min | Bloco |
+|---|---|
+| 55 | [Aula 2](slides/02-ocupacao-com-falsos-positivos.qmd): ocupação com falsos positivos |
+| 50 | [Prática 6](praticas/06-modelo-taxa-constante.qmd): modelo de taxa constante |
+| 10 | Pausa |
+| 55 | [Prática 7](praticas/07-convergencia-e-checagens.qmd): convergência e checagens |
+| 10 | Tarefa |
+
+**Tarefa:** rodar os ajustes da [prática 8](praticas/08-taxa-fp-loo-predicao.qmd)
+e guardar os resultados; mandar uma pergunta sobre os seus dados para a clínica.
+
+### Sessão 5: fechar o ciclo e os seus dados
+
+| Min | Bloco |
+|---|---|
+| 45 | [Prática 8](praticas/08-taxa-fp-loo-predicao.qmd): interpretar os ajustes, LOO e predição |
+| 45 | [Prática 9](praticas/09-fechar-o-ciclo.qmd): onde validar na próxima rodada |
+| 10 | Pausa |
+| 30 | [Prática 10](praticas/10-matrizes-de-comunidade.qmd), em demonstração: matrizes de comunidade com incerteza |
+| 50 | Clínica com os dados dos participantes e [encerramento](slides/03-relatar-e-estender.qmd) |
+
+## Módulo 0 (opcional) {#modulo-0}
+
+Duas sessões de 3 horas, na semana anterior ao curso, para quem ainda não rodou um
+classificador.
+
+| Sessão | Conteúdo | Tarefa |
+|---|---|---|
+| 0A | [Aula 0](slides/00-dados-e-classificadores.qmd), partes 1 e 2; [prática 0](praticas/00-dados-e-classificador.qmd), parte 1; escrever o protocolo de anotação em dupla | Anotar três gravações no Raven ou no Audacity |
+| 0B | Comparar as anotações com as do especialista; Aula 0, parte 3; prática 0, partes 3 a 6, com o treino em demonstração | Fazer o plano de dados do seu projeto |
+
+## Oficina {#oficina}
+
+Uma sessão de 3h30. Usa só os dados do curso, com vereditos e ajustes do crywolf
+já prontos: basta instalar o sheepdog.
+
+| Min | Bloco |
+|---|---|
+| 15 | Demonstração no curiango: a mesma análise com e sem os falsos positivos |
+| 30 | Por que o escore não é probabilidade |
+| 35 | Ler as saídas do BirdNET e sortear clipes: `select_clips()` |
+| 25 | Ouvir e decidir: `run_app()` |
+| 10 | Pausa |
+| 35 | Calibrar e escolher um limiar: `fit_calibration()`, `suggest_thresholds()` |
+| 40 | Ocupação com falsos positivos, a partir de um ajuste pronto do `fp_occu()` |
+| 20 | Como levar para os seus dados; dúvidas |
+
+## Webinar {#webinar}
+
+Aberto e gravado. Não é preciso instalar nada. [Slides](slides/webinar.qmd).
+
+| Min | Bloco |
+|---|---|
+| 5 | Abertura |
+| 10 | O problema: uma detecção falsa basta para marcar um sítio vazio como ocupado |
+| 20 | sheepdog ao vivo: sortear, ouvir e calibrar |
+| 20 | crywolf: o que muda na ocupação do curiango |
+| 5 | Da espécie à comunidade, e quando você **não** precisa disto |
+| 15 | Perguntas |

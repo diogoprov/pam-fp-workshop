@@ -155,3 +155,11 @@ gerenciamento de dados, boas práticas e construção de classificadores.
   vírgula, aceitas pelo BirdNET-Analyzer 3.0.0 (conferido em
   `train/utils.py`). No INCT20955 são 496 de 1.155 (43%). O
   `data-raw/01_recorte_anuraset.py` usou um rótulo só por janela.
+
+## 2026-12-23 18:57 America/Campo_Grande — Versão remota: proposta de formatos
+
+Objetivo definido pelo Diogo: treinamento para divulgar o sheepdog e o crywolf.
+Proposta, ainda sem datas e a conferir com a Liliana: webinar aberto, oficina
+de 3h30, curso em 5 sessões de 3h e módulo 0 opcional. O curiango abre todos os
+formatos, para mostrar o resultado antes do método. A escuta e os ajustes da
+prática 8 viram tarefa; a prática 10 vira demonstração.

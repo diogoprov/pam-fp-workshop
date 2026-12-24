@@ -30,6 +30,8 @@ website:
         text: Início
       - href: cronograma.qmd
         text: Cronograma
+      - href: cronograma-remoto.qmd
+        text: Versão remota
       - href: preparacao.qmd
         text: Preparação
       - href: dados.qmd
@@ -44,6 +46,8 @@ website:
             text: "Aula 2: ocupação com falsos positivos"
           - href: slides/03-relatar-e-estender.qmd
             text: "Encerramento: relatar e estender"
+          - href: slides/webinar.qmd
+            text: "Webinar: uma detecção falsa basta"
       - text: Práticas
         menu:
           - href: praticas/index.qmd
