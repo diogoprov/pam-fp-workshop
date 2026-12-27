@@ -136,7 +136,7 @@
 - `curiango_com_sem_fp.R`: detecção com BIO e ACI e efeito aleatório do
   gravador, a especificação da Fig. 7 de Provete et al. (2026). O ajuste do
   crywolf usa 3000 iterações por cadeia depois do aquecimento, porque com 1000
-  o R-hat do intercepto da detecção foi 1,013.
+  o R-hat do intercepto da detecção foi 1,013; com 3000, o máximo foi 1,003.
 - Ocupação: 30% supondo zero falsos positivos, 14% com o crywolf (antes, com
   detecção constante, 26% e 10%). Taxa de falsos positivos: 0,35% por minuto.
 - As notas não afirmam mais um efeito do luar: o intervalo mal exclui o zero, e
