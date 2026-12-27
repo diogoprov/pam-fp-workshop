@@ -6,7 +6,7 @@
 # Detecção com BIO, ACI e efeito aleatório do gravador, como na vinheta "curiango"
 # do crywolf, mas sem o conjunto de teste 3 (veja ?curiango). As práticas 6 e 8
 # usam um modelo mais simples (detecção constante).
-# Demora: cada ajuste levou cerca de uma hora na vinheta. Os ajustes ficam em `cache`.
+# Demora: 20 a 60 minutos por ajuste, conforme a máquina. Os ajustes ficam em `cache`.
 #
 # Entrada: objeto `curiango` do crywolf (Piatti et al. 2026, CC BY 4.0)
 # Saída:   slides/figuras/curiango_com_sem_fp.png
@@ -44,18 +44,20 @@ ingenua <- mean(tapply(auto$y, auto$site_night, max))
 # 2. Ajustes ----
 # =============================================================================
 dir.create(cache, showWarnings = FALSE, recursive = TRUE)
-ajustar <- function(fp, nome) {
+ajustar <- function(fp, nome, iter = 1000) {
   arq <- file.path(cache, paste0(nome, ".rds"))
   if (file.exists(arq)) return(readRDS(arq))
   m <- fp_occu(d, occ = ~ temp + rh + moon, det = ~ bio + aci, fp = fp,
                random_recorder = TRUE, chains = 4, parallel_chains = 4,
-               threads_per_chain = 1, seed = 1)
+               threads_per_chain = 1, seed = 1,
+               iter_warmup = 1000, iter_sampling = iter)
   s <- list(resumo = summary(m), draws = as.data.frame(posterior::as_draws_df(m)))
   saveRDS(s, arq)
   s
 }
 modelos <- list(`Supondo zero falsos positivos` = ajustar(NULL, "padrao"),
-                `crywolf` = ajustar(~ 1, "constante"))
+                # com 1000 iterações, o R-hat do intercepto da detecção foi 1,013
+                `crywolf` = ajustar(~ 1, "constante", iter = 3000))
 for (m in modelos) print(m$resumo)
 
 # 3. Resumos ----
