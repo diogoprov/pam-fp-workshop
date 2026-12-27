@@ -6,6 +6,9 @@ O mesmo conteúdo dos [dias 1 e 2](cronograma.qmd), em sessões mais curtas. A
 escuta e os ajustes demorados ficam para os intervalos entre elas. As datas da
 primeira turma ainda não estão definidas.
 
+**Quer participar?** Preencha o [formulário de inscrição](https://docs.google.com/forms/d/e/1FAIpQLScAgsjEkgyZ5aIZpKyxD3TA0znaUUiFN2UwXbvZDM5arFyLHQ/viewform): leva cerca de 5
+minutos, e as respostas ajudam a escolher as datas.
+
 | Formato | Duração | Para quem | O que você leva |
 |---|---|---|---|
 | [Webinar](#webinar) | 1h15 | quem usa ou pretende usar o BirdNET | entender o que os falsos positivos fazem com a sua conclusão |
