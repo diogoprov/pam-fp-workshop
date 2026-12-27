@@ -147,3 +147,7 @@
 ## 2026-12-27 15:28 America/Campo_Grande — Link do formulário de inscrição
 
 - Formulário publicado no Google Forms; link em `cronograma-remoto.qmd`, `preparacao.qmd` (seção 6) e no fim de `slides/webinar.qmd`.
+
+## 2026-12-27 15:33 America/Campo_Grande — Nivelamento com o curso da Larissa
+
+- Nova seção "Nivelamento" em `preparacao.qmd`, com links para os capítulos do curso virtual da Larissa Sayuri Moreira Sugai (https://lsmsugai.github.io/bioacustica/). Chamadas em `index.qmd`, `cronograma.qmd` e `cronograma-remoto.qmd`.

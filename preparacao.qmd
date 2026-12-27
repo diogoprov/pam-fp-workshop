@@ -6,6 +6,25 @@ Faça estes passos **até uma semana antes do curso**. Compilar o CmdStan leva d
 10 a 20 minutos e é o passo que mais falha, sobretudo no Windows. Ele não pode
 ficar para o primeiro dia.
 
+## Nivelamento {#nivelamento}
+
+O curso supõe que você sabe o que é um escore, um limiar, precisão e recall. Para
+chegar com essa base, use o curso virtual, gratuito e em português, da Larissa
+Sayuri Moreira Sugai: [Base de conhecimento em bioacústica e monitoramento
+acústico](https://lsmsugai.github.io/bioacustica/).
+
+| Se você... | Leia antes | Leitura |
+|---|---|---|
+| vem aos dias 1 e 2 (ou ao curso remoto) | [15. Classificadores com IA](https://lsmsugai.github.io/bioacustica/#classificadores), [16. Desempenho do classificador](https://lsmsugai.github.io/bioacustica/#desempenho) e [17. Escolher o limiar](https://lsmsugai.github.io/bioacustica/#threshold) | cerca de 30 min, mais os exercícios |
+| vem ao dia 0 (ou ao módulo 0), ou ainda não tem gravações | também [3. Espectrograma](https://lsmsugai.github.io/bioacustica/#espectrograma), [11. Desenho amostral](https://lsmsugai.github.io/bioacustica/#desenho), [13. Manejo de dados](https://lsmsugai.github.io/bioacustica/#dados) e [14. Anotações](https://lsmsugai.github.io/bioacustica/#anotacoes) | mais uns 30 min |
+
+- **Já sabe tudo isso?** Faça só os quizzes dos capítulos 15 e 16. Se acertar,
+  pule a leitura.
+- Os capítulos [18](https://lsmsugai.github.io/bioacustica/#validacao), [19](https://lsmsugai.github.io/bioacustica/#inferencia) e [20](https://lsmsugai.github.io/bioacustica/#correcao)
+  tratam da amostra de validação e do efeito dos erros nas análises. É o que
+  vamos praticar: servem de revisão depois do curso.
+- Lá, *recall* aparece como **revocação**.
+
 ## 1. R e ferramentas de compilação
 
 - R ≥ 4.2 e, de preferência, RStudio ou Positron.

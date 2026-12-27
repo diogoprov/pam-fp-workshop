@@ -33,7 +33,9 @@ público equivalente, o [recorte do AnuraSet](dados.qmd).
 - Idealmente, dados próprios: tabelas de seleção do BirdNET, áudio de alguns
   sítios e uma tabela de sítios com covariáveis.
 
-Não é um curso de introdução à bioacústica nem ao R.
+Não é um curso de introdução à bioacústica nem ao R. Para a base em bioacústica e
+em monitoramento acústico, veja o [nivelamento](preparacao.qmd#nivelamento), com
+o curso virtual gratuito da Larissa Sayuri Moreira Sugai.
 
 ## Pacotes
 

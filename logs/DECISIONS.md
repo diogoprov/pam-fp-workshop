@@ -163,3 +163,14 @@ Proposta, ainda sem datas e a conferir com a Liliana: webinar aberto, oficina
 de 3h30, curso em 5 sessões de 3h e módulo 0 opcional. O curiango abre todos os
 formatos, para mostrar o resultado antes do método. A escuta e os ajustes da
 prática 8 viram tarefa; a prática 10 vira demonstração.
+
+## 2026-12-27 15:33 America/Campo_Grande — Curso da Larissa como nivelamento
+
+Pedido do Diogo, a partir da sugestão da Larissa de cobrir a pré-análise.
+- Leitura mínima: capítulos 15 a 17 (escore, desempenho, limiar). Para o dia 0,
+  também 3, 11, 13 e 14. Os capítulos 18 a 20 ficam como revisão, porque tratam
+  do que o curso pratica.
+- Só links: a autora permite compartilhar o endereço, mas não copiar textos,
+  figuras ou exercícios sem autorização.
+- Tempo de leitura estimado pela contagem de palavras (cerca de 6.200 em cada
+  grupo de capítulos, a 200 por minuto), sem os exercícios.
