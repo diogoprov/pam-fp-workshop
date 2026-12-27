@@ -30,7 +30,9 @@ Cinco sessões ao vivo de 3 horas, em duas semanas e meia. Horário previsto: 14
 | Sessão 4 | semana 2, quinta | Ocupação com falsos positivos |
 | Sessão 5 | semana 3, terça | Fechar o ciclo e os seus dados |
 
-### Antes: plantão de instalação
+### Antes: nivelamento e plantão de instalação
+
+Faça o [nivelamento](preparacao.qmd#nivelamento): cerca de 30 minutos de leitura.
 
 Siga a [preparação](preparacao.qmd) e rode `checar_instalacao.R`. Quem chegar ao
 **✅ Tudo pronto** não precisa vir ao plantão. Baixe também o
@@ -103,7 +105,8 @@ e guardar os resultados; mandar uma pergunta sobre os seus dados para a clínica
 ## Módulo 0 (opcional) {#modulo-0}
 
 Duas sessões de 3 horas, na semana anterior ao curso, para quem ainda não rodou um
-classificador.
+classificador. Antes, faça o [nivelamento](preparacao.qmd#nivelamento), incluindo
+os capítulos indicados para o módulo 0.
 
 | Sessão | Conteúdo | Tarefa |
 |---|---|---|

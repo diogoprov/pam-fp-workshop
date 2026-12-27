@@ -6,7 +6,8 @@ Toda prática tem duas trilhas com o mesmo código: **seus dados** e **dados do
 curso** (o [recorte do AnuraSet](dados.qmd) nos dias 0 e 1 e o curiango no dia 2).
 
 O curso são os **dias 1 e 2**. O dia 0 é opcional, para turmas que ainda não
-começaram a trabalhar com os próprios dados.
+começaram a trabalhar com os próprios dados. Antes de qualquer um deles, faça o
+[nivelamento](preparacao.qmd#nivelamento).
 
 ## Dia 0 (opcional): dos arquivos ao classificador
 
