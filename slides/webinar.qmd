@@ -309,7 +309,8 @@ install.packages("crywolf", repos = c("https://diogoprov.r-universe.dev",
 - [provetelab.org/sheepdog](https://provetelab.org/sheepdog/) ·
   [provetelab.org/crywolf](https://provetelab.org/crywolf/)
 - Práticas completas: [provetelab.org/pam-fp-workshop](https://provetelab.org/pam-fp-workshop/)
-- Oficina e curso remotos: [formatos e programa](../cronograma-remoto.qmd)
+- Oficina e curso remotos: [formatos e programa](../cronograma-remoto.qmd) ·
+  [**inscrição**](https://docs.google.com/forms/d/e/1FAIpQLScAgsjEkgyZ5aIZpKyxD3TA0znaUUiFN2UwXbvZDM5arFyLHQ/viewform)
 
 Usou? Cite os pacotes: `citation("sheepdog")`, `citation("crywolf")`.
 

@@ -67,6 +67,6 @@ Traga **fones de ouvido**: a prática de escuta não funciona com caixa de som.
 
 ## 6. Formulário
 
-Responda o formulário de inscrição sobre os seus dados (espécies, número de
+Responda o [formulário de inscrição](https://docs.google.com/forms/d/e/1FAIpQLScAgsjEkgyZ5aIZpKyxD3TA0znaUUiFN2UwXbvZDM5arFyLHQ/viewform) sobre os seus dados (espécies, número de
 sítios e gravadores, versão do BirdNET, covariáveis). Ele ajuda a montar as
-duplas e a clínica do dia 2. [A DEFINIR: link do formulário]
+duplas e a clínica do dia 2.

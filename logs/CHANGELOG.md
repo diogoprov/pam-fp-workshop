@@ -143,3 +143,7 @@
   Piatti et al. (2026) não acharam associação consistente.
 - A vinheta do crywolf dá valores um pouco diferentes porque inclui as 239
   gravações do `test_set` 3, escolhidas pelo classificador.
+
+## 2026-12-27 15:28 America/Campo_Grande — Link do formulário de inscrição
+
+- Formulário publicado no Google Forms; link em `cronograma-remoto.qmd`, `preparacao.qmd` (seção 6) e no fim de `slides/webinar.qmd`.
