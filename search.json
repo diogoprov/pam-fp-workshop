@@ -130,7 +130,7 @@
     "href": "slides/webinar.html#comece-hoje",
     "title": "Uma detecção falsa basta",
     "section": "Comece hoje",
-    "text": "Comece hoje\ninstall.packages(\"sheepdog\")\ninstall.packages(\"crywolf\", repos = c(\"https://diogoprov.r-universe.dev\",\n                                      \"https://stan-dev.r-universe.dev\",\n                                      \"https://cloud.r-project.org\"))\n\nprovetelab.org/sheepdog · provetelab.org/crywolf\nPráticas completas: provetelab.org/pam-fp-workshop\nOficina e curso remotos: formatos e programa\n\nUsou? Cite os pacotes: citation(\"sheepdog\"), citation(\"crywolf\").\n\nPonha no chat o link do formulário de inscrição."
+    "text": "Comece hoje\ninstall.packages(\"sheepdog\")\ninstall.packages(\"crywolf\", repos = c(\"https://diogoprov.r-universe.dev\",\n                                      \"https://stan-dev.r-universe.dev\",\n                                      \"https://cloud.r-project.org\"))\n\nprovetelab.org/sheepdog · provetelab.org/crywolf\nPráticas completas: provetelab.org/pam-fp-workshop\nOficina e curso remotos: formatos e programa · inscrição\n\nUsou? Cite os pacotes: citation(\"sheepdog\"), citation(\"crywolf\").\n\nPonha no chat o link do formulário de inscrição."
   },
   {
     "objectID": "slides/webinar.html#perguntas",
@@ -725,7 +725,7 @@
     "href": "cronograma-remoto.html",
     "title": "Versão remota",
     "section": "",
-    "text": "O mesmo conteúdo dos dias 1 e 2, em sessões mais curtas. A escuta e os ajustes demorados ficam para os intervalos entre elas. As datas da primeira turma ainda não estão definidas."
+    "text": "O mesmo conteúdo dos dias 1 e 2, em sessões mais curtas. A escuta e os ajustes demorados ficam para os intervalos entre elas. As datas da primeira turma ainda não estão definidas.\nQuer participar? Preencha o formulário de inscrição: leva cerca de 5 minutos, e as respostas ajudam a escolher as datas."
   },
   {
     "objectID": "cronograma-remoto.html#curso",
@@ -1145,7 +1145,7 @@
     "href": "preparacao.html#formulário",
     "title": "Preparação",
     "section": "6. Formulário",
-    "text": "6. Formulário\nResponda o formulário de inscrição sobre os seus dados (espécies, número de sítios e gravadores, versão do BirdNET, covariáveis). Ele ajuda a montar as duplas e a clínica do dia 2. [A DEFINIR: link do formulário]"
+    "text": "6. Formulário\nResponda o formulário de inscrição sobre os seus dados (espécies, número de sítios e gravadores, versão do BirdNET, covariáveis). Ele ajuda a montar as duplas e a clínica do dia 2."
   },
   {
     "objectID": "slides/01-escore-e-falsos-positivos.html#o-caminho-dos-dois-dias",
