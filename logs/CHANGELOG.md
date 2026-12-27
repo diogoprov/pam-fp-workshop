@@ -130,3 +130,16 @@
 ## 2026-12-27 13:22 America/Campo_Grande — Webinar: curiango com todas as noites
 
 - `curiango_com_sem_fp.R` usa agora `passo <- 1` (1.753 sítios-noite, 97.806 minutos). Ocupação: 26% supondo zero falsos positivos, 10% com o crywolf (antes, com 1 noite em cada 4: 25% e 7%); p10 = 0,42% por minuto. Figura, slides e notas atualizados.
+
+## 2026-12-27 14:31 America/Campo_Grande — Webinar: curiango com o modelo da Fig. 7 do preprint
+
+- `curiango_com_sem_fp.R`: detecção com BIO e ACI e efeito aleatório do
+  gravador, a especificação da Fig. 7 de Provete et al. (2026). O ajuste do
+  crywolf usa 3000 iterações por cadeia depois do aquecimento, porque com 1000
+  o R-hat do intercepto da detecção foi 1,013; com 3000, o máximo foi 1,003.
+- Ocupação: 30% supondo zero falsos positivos, 14% com o crywolf (antes, com
+  detecção constante, 26% e 10%). Taxa de falsos positivos: 0,35% por minuto.
+- As notas não afirmam mais um efeito do luar: o intervalo mal exclui o zero, e
+  Piatti et al. (2026) não acharam associação consistente.
+- A vinheta do crywolf dá valores um pouco diferentes porque inclui as 239
+  gravações do `test_set` 3, escolhidas pelo classificador.
