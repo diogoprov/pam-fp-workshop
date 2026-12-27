@@ -217,17 +217,17 @@ Diogo B. Provete e Liliana Piatti
 <p>Pantanal, 7 pontos de gravação, 1.753 sítios-noite, um classificador treinado para a espécie.</p>
 <div class="fragment">
 <div style="font-size: 1.5em; text-align: center; margin-top: 1em;">
-<p>Supondo zero falsos positivos: <span class="destaque"><strong>26%</strong></span></p>
-<p>Com os falsos positivos no modelo: <span style="color: #1f5c8b;"><strong>10%</strong></span></p>
+<p>Supondo zero falsos positivos: <span class="destaque"><strong>30%</strong></span></p>
+<p>Com os falsos positivos no modelo: <span style="color: #1f5c8b;"><strong>14%</strong></span></p>
 </div>
 </div>
 <div class="fragment">
 <p>Mesmas gravações, mesmo classificador, mesmo limiar.</p>
 <div class="credito">
-<p>Dados: Piatti et al.&nbsp;(2026), CC BY 4.0. Limiar 0,40. Modelos com temperatura, umidade e luar.</p>
+<p>Dados: Piatti et al.&nbsp;(2026), CC BY 4.0. Limiar 0,40. Mesmo modelo da Fig. 7 de Provete et al.&nbsp;(2026).</p>
 </div>
 <aside class="notes">
-<p>Abertura, 5 min. Antes de mostrar os números, peça um palpite no chat. Médias a posteriori: 26% (IC 95% 24 a 28) e 10% (9 a 11). O script é slides/figuras/R/curiango_com_sem_fp.R.</p>
+<p>Abertura, 5 min. Antes de mostrar os números, peça um palpite no chat. Médias a posteriori: 30% (IC 95% 28 a 33) e 14% (13 a 16). O script é slides/figuras/R/curiango_com_sem_fp.R.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -276,18 +276,18 @@ Diogo B. Provete e Liliana Piatti
           display:block!important;
       }</style></aside>
 </section>
-<section id="quatro-em-mil-parece-pouco" class="slide level2">
-<h2>Quatro em mil parece pouco</h2>
-<p>No curiango, o classificador erra em cerca de <strong>0,4%</strong> dos minutos de uma noite sem a espécie.</p>
+<section id="um-erro-raro-parece-pouco" class="slide level2">
+<h2>Um erro raro parece pouco</h2>
+<p>No curiango, o classificador erra em cerca de <strong>0,35%</strong> dos minutos de uma noite sem a espécie.</p>
 <div class="fragment">
 <p>Mas uma noite tem uns 56 minutos gravados:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a aria-label="1"></a><span class="dv">1</span> <span class="sc">-</span> (<span class="dv">1</span> <span class="sc">-</span> <span class="fl">0.0042</span>)<span class="sc">^</span><span class="dv">56</span></span>
-<span id="cb1-2"><a aria-label="2"></a><span class="co">#&gt; [1] 0.21</span></span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a aria-label="1"></a><span class="dv">1</span> <span class="sc">-</span> (<span class="dv">1</span> <span class="sc">-</span> <span class="fl">0.0035</span>)<span class="sc">^</span><span class="dv">56</span></span>
+<span id="cb1-2"><a aria-label="2"></a><span class="co">#&gt; [1] 0.1783</span></span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <div class="fragment">
-<p>Uma em cada <strong>cinco</strong> noites vazias teria ao menos uma detecção falsa.</p>
+<p>Quase uma em cada <strong>cinco</strong> noites vazias teria ao menos uma detecção falsa.</p>
 <aside class="notes">
-<p>p10 = 0,0042 (IC 95% 0,0037 a 0,0048), estimado pelo crywolf no mesmo ajuste da abertura. O cálculo supõe erros independentes entre minutos.</p>
+<p>p10 = 0,0035 (IC 95% 0,0030 a 0,0040), estimado pelo crywolf no mesmo ajuste da abertura. O cálculo supõe erros independentes entre minutos.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -465,16 +465,19 @@ Diogo B. Provete e Liliana Piatti
 <h2>Uma linha a mais</h2>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a aria-label="1"></a><span class="fu">library</span>(crywolf)</span>
 <span id="cb4-2"><a aria-label="2"></a></span>
-<span id="cb4-3"><a aria-label="3"></a>d <span class="ot">&lt;-</span> <span class="fu">fp_data</span>(auto, sitios, verificados, <span class="at">site =</span> <span class="st">"site_night"</span>)</span>
-<span id="cb4-4"><a aria-label="4"></a></span>
-<span id="cb4-5"><a aria-label="5"></a><span class="co"># supõe zero falsos positivos</span></span>
-<span id="cb4-6"><a aria-label="6"></a>m0 <span class="ot">&lt;-</span> <span class="fu">fp_occu</span>(d, <span class="at">occ =</span> <span class="sc">~</span> temp <span class="sc">+</span> rh <span class="sc">+</span> moon, <span class="at">fp =</span> <span class="cn">NULL</span>)</span>
-<span id="cb4-7"><a aria-label="7"></a></span>
-<span id="cb4-8"><a aria-label="8"></a><span class="co"># estima os falsos positivos</span></span>
-<span id="cb4-9"><a aria-label="9"></a>m1 <span class="ot">&lt;-</span> <span class="fu">fp_occu</span>(d, <span class="at">occ =</span> <span class="sc">~</span> temp <span class="sc">+</span> rh <span class="sc">+</span> moon, <span class="at">fp =</span> <span class="sc">~</span> <span class="dv">1</span>)</span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb4-3"><a aria-label="3"></a>d <span class="ot">&lt;-</span> <span class="fu">fp_data</span>(auto, sitios, verificados, <span class="at">site =</span> <span class="st">"site_night"</span>,</span>
+<span id="cb4-4"><a aria-label="4"></a>             <span class="at">recorder =</span> <span class="st">"recorder"</span>)</span>
+<span id="cb4-5"><a aria-label="5"></a></span>
+<span id="cb4-6"><a aria-label="6"></a><span class="co"># supõe zero falsos positivos</span></span>
+<span id="cb4-7"><a aria-label="7"></a>m0 <span class="ot">&lt;-</span> <span class="fu">fp_occu</span>(d, <span class="at">occ =</span> <span class="sc">~</span> temp <span class="sc">+</span> rh <span class="sc">+</span> moon, <span class="at">det =</span> <span class="sc">~</span> bio <span class="sc">+</span> aci,</span>
+<span id="cb4-8"><a aria-label="8"></a>              <span class="at">fp =</span> <span class="cn">NULL</span>)</span>
+<span id="cb4-9"><a aria-label="9"></a></span>
+<span id="cb4-10"><a aria-label="10"></a><span class="co"># estima os falsos positivos</span></span>
+<span id="cb4-11"><a aria-label="11"></a>m1 <span class="ot">&lt;-</span> <span class="fu">fp_occu</span>(d, <span class="at">occ =</span> <span class="sc">~</span> temp <span class="sc">+</span> rh <span class="sc">+</span> moon, <span class="at">det =</span> <span class="sc">~</span> bio <span class="sc">+</span> aci,</span>
+<span id="cb4-12"><a aria-label="12"></a>              <span class="at">fp =</span> <span class="sc">~</span> <span class="dv">1</span>)</span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
 <ul>
 <li>Fórmulas como as de um GLM; o Stan fica por baixo.</li>
-<li>1.753 sítios-noite e 97.806 minutos: poucos minutos por ajuste.</li>
+<li>1.753 sítios-noite e 97.806 minutos: 20 minutos ou mais por ajuste.</li>
 </ul>
 </section>
 <section id="a-conclusão-muda" class="slide level2">
@@ -484,7 +487,8 @@ Diogo B. Provete e Liliana Piatti
 <p>Média a posteriori e intervalo de 95%. Azul: crywolf; vermelho: supondo zero falsos positivos. Dados: Piatti et al.&nbsp;(2026).</p>
 </div>
 <aside class="notes">
-<p>A ocupação cai de 26% para 10%. O efeito do luar, invisível no modelo padrão (0,02; IC 95% -0,09 a 0,13), aparece (0,28; 0,07 a 0,50). Temperatura e umidade mantêm o sinal e ficam um pouco mais fortes. São todas as noites, com presença confirmada pelo especialista em 39 sítios-noite. Se perguntarem: com outros limiares os efeitos mudam (Fig. 7 do preprint), e nas práticas os números são outros porque usamos 1 noite em cada 4.</p>
+<p>A ocupação cai de 30% para 14%: menos da metade. Temperatura e umidade mantêm o sinal e ficam mais fortes (temperatura: -0,15 para -0,33; umidade: -0,71 para -0,86). Não venda o luar: o intervalo do crywolf mal exclui o zero, e Piatti et al.&nbsp;(2026) não acharam associação consistente.</p>
+<p>É a especificação da Fig. 7 do preprint: detecção com os índices acústicos BIO e ACI, efeito aleatório do gravador e só as 960 gravações verificadas ao acaso. Se perguntarem: os modelos servem para comparar, não como ocupação absoluta, porque nenhum reproduz bem o número de detecções por noite (vinheta do crywolf). Nas práticas os números são outros: 1 noite em cada 4 e detecção constante.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -520,7 +524,7 @@ Diogo B. Provete e Liliana Piatti
 </section>
 <section id="a-saída-modelar-a-taxa" class="slide level2">
 <h2>A saída: modelar a taxa</h2>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a aria-label="1"></a>m2 <span class="ot">&lt;-</span> <span class="fu">fp_occu</span>(d, <span class="at">occ =</span> <span class="sc">~</span> temp <span class="sc">+</span> rh <span class="sc">+</span> moon,</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a aria-label="1"></a>m2 <span class="ot">&lt;-</span> <span class="fu">fp_occu</span>(d, <span class="at">occ =</span> <span class="sc">~</span> temp <span class="sc">+</span> rh <span class="sc">+</span> moon, <span class="at">det =</span> <span class="sc">~</span> bio <span class="sc">+</span> aci,</span>
 <span id="cb5-2"><a aria-label="2"></a>              <span class="at">fp  =</span> <span class="sc">~</span> temp <span class="sc">+</span> rh <span class="sc">+</span> moon, <span class="at">init =</span> <span class="fl">0.5</span>)</span>
 <span id="cb5-3"><a aria-label="3"></a></span>
 <span id="cb5-4"><a aria-label="4"></a>loo<span class="sc">::</span><span class="fu">loo_compare</span>(<span class="fu">list</span>(<span class="at">constante =</span> <span class="fu">loo</span>(m1), <span class="at">ambiente =</span> <span class="fu">loo</span>(m2)))</span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
