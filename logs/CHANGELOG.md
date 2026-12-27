@@ -126,3 +126,7 @@
 - Nova página `cronograma-remoto.qmd`, no menu.
 - `divulgacao/formulario_inscricao.gs`: Apps Script que cria o formulário de inscrição e a planilha de respostas. Testado só com um simulador do FormApp, não no Google.
 - `slides/webinar.qmd`: deck do webinar (1h15), com roteiro nas notas, no menu Slides. Figuras novas: curiango com e sem falsos positivos (ajustes refeitos com 1 noite em cada 4), precisão por escore no INCT20955 e captura do `run_app()`.
+
+## 2026-12-27 13:22 America/Campo_Grande — Webinar: curiango com todas as noites
+
+- `curiango_com_sem_fp.R` usa agora `passo <- 1` (1.753 sítios-noite, 97.806 minutos). Ocupação: 26% supondo zero falsos positivos, 10% com o crywolf (antes, com 1 noite em cada 4: 25% e 7%); p10 = 0,42% por minuto. Figura, slides e notas atualizados.

@@ -3,7 +3,7 @@
 #
 # A mesma análise do curiango com e sem falsos positivos (webinar): ocupação
 # ingênua, modelo padrão (fp = NULL) e crywolf com taxa constante (fp = ~ 1).
-# Mesmos dados e ajustes das práticas 6 e 8.
+# Mesmos modelos das práticas 6 e 8, com todas as noites (passo <- 1).
 #
 # Entrada: objeto `curiango` do crywolf (Piatti et al. 2026, CC BY 4.0)
 # Saída:   slides/figuras/curiango_com_sem_fp.png
@@ -12,7 +12,7 @@
 
 # ⚙️ Settings ----
 # =============================================================================
-passo  <- 4      # 1 noite em cada `passo`, como na prática 6
+passo  <- 1      # 1 = todas as noites; as práticas 6 e 8 usam 4
 limiar <- 0.40   # MaxF1 em Piatti et al. (2026)
 
 library(crywolf)
