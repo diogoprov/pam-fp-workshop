@@ -16,15 +16,15 @@ execute:
 
 ## Quantas noites o curiango usou?
 
-Pantanal, 7 pontos de gravação, 439 sítios-noite, um classificador treinado
+Pantanal, 7 pontos de gravação, 1.753 sítios-noite, um classificador treinado
 para a espécie.
 
 . . .
 
 ::: {style="font-size: 1.5em; text-align: center; margin-top: 1em;"}
-Supondo zero falsos positivos: [**25%**]{.destaque}
+Supondo zero falsos positivos: [**26%**]{.destaque}
 
-Com os falsos positivos no modelo: [**7%**]{style="color: #1f5c8b;"}
+Com os falsos positivos no modelo: [**10%**]{style="color: #1f5c8b;"}
 :::
 
 . . .
@@ -32,12 +32,12 @@ Com os falsos positivos no modelo: [**7%**]{style="color: #1f5c8b;"}
 Mesmas gravações, mesmo classificador, mesmo limiar.
 
 ::: {.credito}
-Dados: Piatti et al. (2026), CC BY 4.0, 1 noite em cada 4. Limiar 0,40. Modelos com temperatura, umidade e luar.
+Dados: Piatti et al. (2026), CC BY 4.0. Limiar 0,40. Modelos com temperatura, umidade e luar.
 :::
 
 ::: notes
 Abertura, 5 min. Antes de mostrar os números, peça um palpite no chat.
-Médias a posteriori: 25% (IC 95% 21 a 29) e 7% (5 a 9). O script é
+Médias a posteriori: 26% (IC 95% 24 a 28) e 10% (9 a 11). O script é
 slides/figuras/R/curiango_com_sem_fp.R.
 :::
 
@@ -65,9 +65,9 @@ O problema: 10 min no total. Modelos de ocupação padrão supõem zero falsos
 positivos.
 :::
 
-## Meio por cento parece pouco
+## Quatro em mil parece pouco
 
-No curiango, o classificador erra em cerca de **0,5%** dos minutos de uma
+No curiango, o classificador erra em cerca de **0,4%** dos minutos de uma
 noite sem a espécie.
 
 . . .
@@ -75,17 +75,17 @@ noite sem a espécie.
 Mas uma noite tem uns 56 minutos gravados:
 
 ```r
-1 - (1 - 0.005)^56
-#> [1] 0.2447
+1 - (1 - 0.0042)^56
+#> [1] 0.21
 ```
 
 . . .
 
-Uma em cada **quatro** noites vazias teria ao menos uma detecção falsa.
+Uma em cada **cinco** noites vazias teria ao menos uma detecção falsa.
 
 ::: notes
-p10 = 0,0050 (IC 95% 0,0041 a 0,0060), estimado pelo crywolf no mesmo ajuste
-da abertura.
+p10 = 0,0042 (IC 95% 0,0037 a 0,0048), estimado pelo crywolf no mesmo ajuste
+da abertura. O cálculo supõe erros independentes entre minutos.
 :::
 
 ## "Então eu subo o limiar"
@@ -219,7 +219,7 @@ m1 <- fp_occu(d, occ = ~ temp + rh + moon, fp = ~ 1)
 ```
 
 - Fórmulas como as de um GLM; o Stan fica por baixo.
-- 439 sítios-noite e 24.509 minutos: cerca de 1 minuto por ajuste.
+- 1.753 sítios-noite e 97.806 minutos: poucos minutos por ajuste.
 
 ## A conclusão muda
 
@@ -230,11 +230,12 @@ Média a posteriori e intervalo de 95%. Azul: crywolf; vermelho: supondo zero fa
 :::
 
 ::: notes
-A ocupação cai de 25% para 7%. O efeito do luar, invisível no modelo padrão
-(0,07; -0,16 a 0,33), aparece (0,65; 0,09 a 1,34). O da umidade quase não
-muda. Cuidado: é 1 noite em cada 4, com só 5 sítios-noite de presença
-confirmada pelo especialista. Com outros limiares os efeitos mudam; veja a
-Fig. 7 do preprint.
+A ocupação cai de 26% para 10%. O efeito do luar, invisível no modelo padrão
+(0,02; IC 95% -0,09 a 0,13), aparece (0,28; 0,07 a 0,50). Temperatura e
+umidade mantêm o sinal e ficam um pouco mais fortes. São todas as noites, com
+presença confirmada pelo especialista em 39 sítios-noite. Se perguntarem: com
+outros limiares os efeitos mudam (Fig. 7 do preprint), e nas práticas os
+números são outros porque usamos 1 noite em cada 4.
 :::
 
 ## E se o erro segue o ambiente?
